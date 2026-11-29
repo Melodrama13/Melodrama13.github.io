@@ -3159,6 +3159,15 @@
           "天马司",
           "草薙宁宁"
         ]
+      },
+      {
+        "vocal_id": 2137,
+        "type": "streaming_live",
+        "released_at": "",
+        "characters": [
+          "白石杏",
+          "神代类"
+        ]
       }
     ]
   },
@@ -7812,6 +7821,17 @@
         "characters": [
           "青柳冬弥"
         ]
+      },
+      {
+        "vocal_id": 2133,
+        "type": "streaming_live",
+        "released_at": "",
+        "characters": [
+          "MEIKO",
+          "白石杏",
+          "东云彰人",
+          "神代类"
+        ]
       }
     ]
   },
@@ -8307,6 +8327,21 @@
         "characters": [
           "GUMI"
         ]
+      },
+      {
+        "vocal_id": 2134,
+        "type": "streaming_live",
+        "released_at": "",
+        "characters": [
+          "镜音连",
+          "MEIKO",
+          "日野森志步",
+          "桐谷遥",
+          "白石杏",
+          "东云彰人",
+          "神代类",
+          "东云绘名"
+        ]
       }
     ]
   },
@@ -8735,6 +8770,15 @@
         "type": "another_vocal",
         "released_at": "2021/12/28",
         "characters": [
+          "神代类"
+        ]
+      },
+      {
+        "vocal_id": 2131,
+        "type": "streaming_live",
+        "released_at": "",
+        "characters": [
+          "东云彰人",
           "神代类"
         ]
       }
@@ -13859,6 +13903,15 @@
         ]
       },
       {
+        "vocal_id": 2128,
+        "type": "streaming_live",
+        "released_at": "",
+        "characters": [
+          "白石杏",
+          "东云绘名"
+        ]
+      },
+      {
         "vocal_id": 1599,
         "type": "april_fool_2025",
         "released_at": "2025/4/1",
@@ -14054,6 +14107,15 @@
         "released_at": "2023/6/9",
         "characters": [
           "桃井爱莉"
+        ]
+      },
+      {
+        "vocal_id": 2135,
+        "type": "streaming_live",
+        "released_at": "",
+        "characters": [
+          "MEIKO",
+          "桐谷遥"
         ]
       }
     ]
@@ -14462,6 +14524,17 @@
         "characters": [
           "KAITO"
         ]
+      },
+      {
+        "vocal_id": 2139,
+        "type": "streaming_live",
+        "released_at": "",
+        "characters": [
+          "MEIKO",
+          "日野森志步",
+          "神代类",
+          "东云绘名"
+        ]
       }
     ]
   },
@@ -14556,6 +14629,15 @@
           "MEIKO",
           "小豆泽心羽",
           "白石杏"
+        ]
+      },
+      {
+        "vocal_id": 2130,
+        "type": "streaming_live",
+        "released_at": "",
+        "characters": [
+          "镜音连",
+          "MEIKO"
         ]
       }
     ]
@@ -25504,6 +25586,15 @@
         "characters": [
           "镜音连"
         ]
+      },
+      {
+        "vocal_id": 2136,
+        "type": "streaming_live",
+        "released_at": "",
+        "characters": [
+          "镜音连",
+          "东云彰人"
+        ]
       }
     ]
   },
@@ -28706,6 +28797,17 @@
           "东云彰人",
           "青柳冬弥"
         ]
+      },
+      {
+        "vocal_id": 2140,
+        "type": "streaming_live",
+        "released_at": "",
+        "characters": [
+          "镜音连",
+          "桐谷遥",
+          "白石杏",
+          "东云彰人"
+        ]
       }
     ]
   },
@@ -29267,6 +29369,15 @@
           "桃井爱莉",
           "日野森雫"
         ]
+      },
+      {
+        "vocal_id": 2129,
+        "type": "streaming_live",
+        "released_at": "",
+        "characters": [
+          "日野森志步",
+          "桐谷遥"
+        ]
       }
     ]
   },
@@ -29475,6 +29586,15 @@
         "released_at": "2025/8/22",
         "characters": [
           "KAITO"
+        ]
+      },
+      {
+        "vocal_id": 2138,
+        "type": "streaming_live",
+        "released_at": "",
+        "characters": [
+          "日野森志步",
+          "东云绘名"
         ]
       }
     ]
@@ -35279,6 +35399,17 @@
           "望月穗波",
           "日野森志步"
         ]
+      },
+      {
+        "vocal_id": 2132,
+        "type": "streaming_live",
+        "released_at": "",
+        "characters": [
+          "镜音连",
+          "日野森志步",
+          "桐谷遥",
+          "东云绘名"
+        ]
       }
     ]
   },
@@ -36606,6 +36737,52 @@
         "released_at": "2026/11/23",
         "characters": [
           "镜音连"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 797,
+    "title": "ラプラスショコラ",
+    "pronunciation": "らぷらすしょこら",
+    "composer": "Kai",
+    "lyricist": "Kai",
+    "arranger": "Kai",
+    "isNewlyWrittenMusic": false,
+    "releaseDate": "2026-12-01 15:00:00",
+    "categories": [
+      "image"
+    ],
+    "units": [
+      "all",
+      "mmj"
+    ],
+    "difficulties": {
+      "easy": 6,
+      "normal": 12,
+      "hard": 18,
+      "expert": 25,
+      "master": 30
+    },
+    "vocals": [
+      {
+        "vocal_id": 1354,
+        "type": "original_song",
+        "released_at": "2026/12/1",
+        "characters": [
+          "初音未来"
+        ]
+      },
+      {
+        "vocal_id": 2141,
+        "type": "sekai",
+        "released_at": "2026/12/1",
+        "characters": [
+          "初音未来",
+          "花里实乃里",
+          "桐谷遥",
+          "桃井爱莉",
+          "日野森雫"
         ]
       }
     ]
