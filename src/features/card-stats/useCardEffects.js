@@ -66,10 +66,7 @@ export function useCardEffects(inputs) {
       cancelAnimationFrame(inputs.navigation.navSyncRaf);
       inputs.navigation.navSyncRaf = 0;
     }
-    if (inputs.responsiveLayout.relatedJumpChipSyncRaf) {
-      cancelAnimationFrame(inputs.responsiveLayout.relatedJumpChipSyncRaf);
-      inputs.responsiveLayout.relatedJumpChipSyncRaf = 0;
-    }
+    inputs.responsiveLayout.clearRelatedJumpChipObservers();
     if (inputs.responsiveLayout.lineupCardLayoutSyncRaf) {
       cancelAnimationFrame(inputs.responsiveLayout.lineupCardLayoutSyncRaf);
       inputs.responsiveLayout.lineupCardLayoutSyncRaf = 0;
@@ -81,18 +78,6 @@ export function useCardEffects(inputs) {
     if (inputs.responsiveLayout.lineupCardLayoutResizeObserver) {
       inputs.responsiveLayout.lineupCardLayoutResizeObserver.disconnect();
       inputs.responsiveLayout.lineupCardLayoutResizeObserver = null;
-    }
-    if (inputs.responsiveLayout.lineupCardLayoutMutationObserver) {
-      inputs.responsiveLayout.lineupCardLayoutMutationObserver.disconnect();
-      inputs.responsiveLayout.lineupCardLayoutMutationObserver = null;
-    }
-    if (inputs.responsiveLayout.relatedJumpResizeObserver) {
-      inputs.responsiveLayout.relatedJumpResizeObserver.disconnect();
-      inputs.responsiveLayout.relatedJumpResizeObserver = null;
-    }
-    if (inputs.responsiveLayout.relatedJumpMutationObserver) {
-      inputs.responsiveLayout.relatedJumpMutationObserver.disconnect();
-      inputs.responsiveLayout.relatedJumpMutationObserver = null;
     }
     if (inputs.navigation.sectionObserver) inputs.navigation.sectionObserver.disconnect();
     inputs.captureModal.clearScreenshotModalAutoClose();
@@ -113,7 +98,9 @@ export function useCardEffects(inputs) {
   }, { immediate: true });
 
   watch(inputs.navigation.navCollapsed, () => {
-    inputs.responsiveLayout.triggerLineupCardModeRowLayoutSyncBurst();
+    if (!inputs.navigation.isNavTopLayout.value) {
+      inputs.responsiveLayout.triggerLineupCardModeRowLayoutSyncBurst();
+    }
     inputs.cutoff.scheduleTopBarStateChange();
   });
 

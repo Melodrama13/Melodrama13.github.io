@@ -5,13 +5,11 @@ import { getHistoryRowsInBounds } from './historyVisibleRows.js';
 
 /** Progressive Render owns its per-instance state and behavior.
  * Named peer ports are explicit, lazy references to preserve cross-feature initialization.
- * Dependencies: Rows, Formatting, Navigation, Tooltips, Viewport, CaptureRange, Lifecycle, Presentation.
+ * Dependencies: Rows, Formatting, Navigation, Tooltips, Viewport, CaptureRange, Lifecycle.
  */
 export function useHistoryProgressiveRender(ports) {
 const PROGRESSIVE_RENDER_VIEWPORT_BUFFER_PX = 900;
-
-const PROGRESSIVE_MANUAL_SCROLL_IDLE_MS = 800;
-const PROGRESSIVE_EDITOR_TRANSITION_IDLE_MS = 800;
+const COMPACT_RENDER_IDLE_MS = 800;
 
 const EVENT_FULL_RENDER_STORAGE_KEY = 'pjsk_event_history_full_render_v1';
 
@@ -20,16 +18,12 @@ const EVENT_FULL_RENDER_QUERY_PARAM = 'eventFullRender';
 // Track membership by row key so adding a batch does not invalidate the
 // render effect of every existing row.
 const progressiveEventRenderKeys = reactive(new Set());
+const exportEventRenderKeys = reactive(new Map());
 
 const isFullEventRenderMode = ref(false);
 
-let progressiveRenderTimer = 0;
-
 let progressiveVisibleRaf = 0;
-
-let progressiveResumeTimer = 0;
-
-let progressivePausedUntil = 0;
+let compactRenderTimer = 0;
 
 const readFullEventRenderPreference = () => {
   if (typeof window === 'undefined') return false;
@@ -71,25 +65,13 @@ const isProgressiveTouchLayout = () => {
     || window.matchMedia?.('(hover: none) and (pointer: coarse)')?.matches;
 };
 
+// Keep the low-DOM placeholders used on touch and narrow screens. On desktop,
+// keep row geometry and controls mounted while deferring card decorations.
+const keepEventRowStructure = ref(!isProgressiveTouchLayout());
+
 const getProgressiveInitialRowCount = () => getInitialHeavyRowBudget(
   typeof window === 'undefined' ? 900 : window.innerHeight
 );
-
-const getProgressiveBatchRowCount = () => {
-  if (typeof window === 'undefined') return 12;
-  return isProgressiveTouchLayout() ? 6 : 12;
-};
-
-const getProgressiveBatchDelayMs = () => {
-  if (typeof window === 'undefined') return 48;
-  return isProgressiveTouchLayout() ? 80 : 48;
-};
-
-const shouldRunProgressiveBackgroundRender = () => {
-  if (isFullEventRenderMode.value) return false;
-  if (typeof window === 'undefined') return true;
-  return !isProgressiveTouchLayout();
-};
 
 const getProgressiveJumpPrewarmCounts = () => {
   if (typeof window === 'undefined') return { before: 48, after: 12 };
@@ -100,8 +82,6 @@ const getProgressiveJumpPrewarmCounts = () => {
 
 const progressiveEventRows = computed(() => ports.rows.displayRows.value.filter((row) => row.kind === 'event'));
 const getProgressiveEventRows = () => progressiveEventRows.value;
-
-const isProgressiveRenderPaused = () => Date.now() < progressivePausedUntil;
 
 const forcedHeavyEventKeys = computed(() => {
   const keys = new Set();
@@ -145,6 +125,17 @@ const forceRenderEventRow = (eventId) => {
   return addProgressiveEventRenderKeys(new Set([`event-${idKey}`]));
 };
 
+const retainEventRowsForExport = (keys) => {
+  for (const key of keys) exportEventRenderKeys.set(key, (exportEventRenderKeys.get(key) || 0) + 1);
+  return () => {
+    for (const key of keys) {
+      const count = exportEventRenderKeys.get(key);
+      if (count > 1) exportEventRenderKeys.set(key, count - 1);
+      else exportEventRenderKeys.delete(key);
+    }
+  };
+};
+
 const forceRenderEventNeighborhood = (eventId, options = {}) => {
   const idKey = ports.formatting.normalizeEventId(eventId);
   if (!idKey) return false;
@@ -163,114 +154,55 @@ const forceRenderEventNeighborhood = (eventId, options = {}) => {
 };
 
 const cancelProgressiveEventRender = () => {
-  if (progressiveRenderTimer) {
-    clearTimeout(progressiveRenderTimer);
-    progressiveRenderTimer = 0;
-  }
   if (progressiveVisibleRaf) {
     cancelAnimationFrame(progressiveVisibleRaf);
     progressiveVisibleRaf = 0;
   }
-  if (progressiveResumeTimer) {
-    clearTimeout(progressiveResumeTimer);
-    progressiveResumeTimer = 0;
-  }
+  clearTimeout(compactRenderTimer);
+  compactRenderTimer = 0;
 };
 
-const scheduleProgressiveResume = () => {
-  if (isFullEventRenderMode.value) return;
-  if (progressiveResumeTimer) clearTimeout(progressiveResumeTimer);
-  const delay = Math.max(80, progressivePausedUntil - Date.now() + 32);
-  progressiveResumeTimer = window.setTimeout(() => {
-    progressiveResumeTimer = 0;
-    if (isProgressiveRenderPaused()) {
-      scheduleProgressiveResume();
-      return;
-    }
+const pauseCompactViewportRender = () => {
+  if (isFullEventRenderMode.value || keepEventRowStructure.value) return;
+  clearTimeout(compactRenderTimer);
+  compactRenderTimer = window.setTimeout(() => {
+    compactRenderTimer = 0;
     scheduleVisibleEventRowsHeavy();
-    scheduleProgressiveEventRender();
-  }, delay);
-};
-
-const pauseProgressiveRender = (idleMs) => {
-  if (isFullEventRenderMode.value) return;
-  progressivePausedUntil = Math.max(progressivePausedUntil, Date.now() + idleMs);
-  if (progressiveRenderTimer) {
-    clearTimeout(progressiveRenderTimer);
-    progressiveRenderTimer = 0;
-  }
-  scheduleProgressiveResume();
-};
-
-const pauseProgressiveRenderForManualScroll = () => pauseProgressiveRender(PROGRESSIVE_MANUAL_SCROLL_IDLE_MS);
-const pauseProgressiveRenderForEditorTransition = () => pauseProgressiveRender(PROGRESSIVE_EDITOR_TRANSITION_IDLE_MS);
-
-const scheduleProgressiveEventRender = () => {
-  if (isFullEventRenderMode.value) return;
-  if (!shouldRunProgressiveBackgroundRender()) return;
-  if (isProgressiveRenderPaused()) {
-    scheduleProgressiveResume();
-    return;
-  }
-  if (progressiveRenderTimer) return;
-  progressiveRenderTimer = window.setTimeout(() => {
-    progressiveRenderTimer = 0;
-    if (isProgressiveRenderPaused()) {
-      scheduleProgressiveResume();
-      return;
-    }
-    const rows = getProgressiveEventRows();
-    if (rows.length === 0) return;
-
-    const batch = getProgressiveBatchRowCount();
-    let added = 0;
-
-    for (const row of rows) {
-      if (progressiveEventRenderKeys.has(row.key)) continue;
-      progressiveEventRenderKeys.add(row.key);
-      added += 1;
-      if (added >= batch) break;
-    }
-
-    if (added > 0) {
-      scheduleProgressiveEventRender();
-    }
-  }, getProgressiveBatchDelayMs());
+  }, COMPACT_RENDER_IDLE_MS);
 };
 
 const markVisibleEventRowsHeavy = () => {
-  if (isFullEventRenderMode.value) return;
-  if (isProgressiveRenderPaused()) return;
+  if (isFullEventRenderMode.value || compactRenderTimer || !ports.lifecycle.isHistoryPageActive) return;
   const container = ports.navigation.historyContainer.value;
   if (!container) return;
 
   const containerRect = container.getBoundingClientRect();
+  if (!containerRect.height) return;
   const top = containerRect.top - PROGRESSIVE_RENDER_VIEWPORT_BUFFER_PX;
   const bottom = containerRect.bottom + PROGRESSIVE_RENDER_VIEWPORT_BUFFER_PX;
   const keys = new Set();
-  const anchor = ports.viewport.getViewportAnchor();
-
-  getHistoryRowsInBounds(ports.navigation.listRef.value, top, bottom).forEach(({ element: node, rect }) => {
+  getHistoryRowsInBounds(ports.navigation.listRef.value, top, bottom).forEach(({ element: node }) => {
     if (!node.classList.contains('event-item')) return;
-    if (rect.bottom < top || rect.top > bottom) return;
     const idKey = ports.captureRange.parseEventIdFromDomId(node.id);
     if (idKey) keys.add(`event-${idKey}`);
   });
 
-  if (anchor && !ports.navigation.viewportFocus.isPreserving()) ports.viewport.viewportAnchor.value = anchor;
-  if (addProgressiveEventRenderKeys(keys)) {
-    const restoreToken = ports.viewport.viewportStabilizationToken;
-    const activationToken = ports.viewport.activationRestoreToken;
-    nextTick(() => {
-      if (!ports.lifecycle.isHistoryPageActive || restoreToken !== ports.viewport.viewportStabilizationToken
-        || activationToken !== ports.viewport.activationRestoreToken || ports.navigation.historyNavigator.isNavigating()) return;
-      ports.navigation.viewportFocus.refresh();
-      if (anchor && !ports.navigation.viewportFocus.isPreserving()) ports.viewport.restoreViewportAnchor(anchor);
-    });
-    if (!isProgressiveRenderPaused()) {
-      scheduleProgressiveEventRender();
-    }
+  if (keepEventRowStructure.value) {
+    // Mount decorations inside fixed-size boxes without correcting scroll position.
+    addProgressiveEventRenderKeys(keys);
+    return;
   }
+  const anchor = ports.viewport.getViewportAnchor();
+  if (anchor && !ports.navigation.viewportFocus.isPreserving()) ports.viewport.viewportAnchor.value = anchor;
+  if (!addProgressiveEventRenderKeys(keys)) return;
+  const restoreToken = ports.viewport.viewportStabilizationToken;
+  const activationToken = ports.viewport.activationRestoreToken;
+  nextTick(() => {
+    if (!ports.lifecycle.isHistoryPageActive || restoreToken !== ports.viewport.viewportStabilizationToken
+      || activationToken !== ports.viewport.activationRestoreToken || ports.navigation.historyNavigator.isNavigating()) return;
+    ports.navigation.viewportFocus.refresh();
+    if (anchor && !ports.navigation.viewportFocus.isPreserving()) ports.viewport.restoreViewportAnchor(anchor);
+  });
 };
 
 const scheduleVisibleEventRowsHeavy = () => {
@@ -281,13 +213,19 @@ const scheduleVisibleEventRowsHeavy = () => {
   });
 };
 
+const updateEventRowStructure = () => {
+  const keep = !isProgressiveTouchLayout();
+  if (keep !== keepEventRowStructure.value) {
+    cancelProgressiveEventRender();
+    keepEventRowStructure.value = keep;
+  }
+  scheduleVisibleEventRowsHeavy();
+};
+
 const resetProgressiveEventRender = () => {
   cancelProgressiveEventRender();
+  if (isFullEventRenderMode.value) return;
   const rows = getProgressiveEventRows();
-  if (isFullEventRenderMode.value) {
-    setProgressiveEventRenderKeys(new Set(rows.map((row) => row.key)));
-    return;
-  }
   const rowKeys = new Set(rows.map((row) => row.key));
   const next = getForceHeavyEventKeys();
   progressiveEventRenderKeys.forEach((key) => {
@@ -299,35 +237,13 @@ const resetProgressiveEventRender = () => {
   });
   initialKeys.forEach((key) => next.add(key));
   setProgressiveEventRenderKeys(next);
-  nextTick(() => {
-    scheduleVisibleEventRowsHeavy();
-    if (!shouldRunProgressiveBackgroundRender()) {
-      return;
-    }
-    if (isProgressiveRenderPaused()) {
-      scheduleProgressiveResume();
-    } else {
-      scheduleProgressiveEventRender();
-    }
-  });
+  nextTick(scheduleVisibleEventRowsHeavy);
 };
 
 const shouldRenderEventHeavy = (row) => {
   if (!row || row.kind !== 'event') return true;
   if (isFullEventRenderMode.value) return true;
-  const forceKeys = forcedHeavyEventKeys.value;
-  return forceKeys.has(row.key) || progressiveEventRenderKeys.has(row.key);
-};
-
-const getEventPlaceholderMemberCount = (event, group = 'normal') => {
-  const cards = Array.isArray(event?.memberCards) ? event.memberCards : [];
-  const targetCards = group === 'fes' ? ports.presentation.getFesCards(cards) : ports.presentation.getNormalCards(cards);
-  return Math.max(0, Math.min(targetCards.length, 5));
-};
-
-const getEventPlaceholderVsCount = (event) => {
-  const singers = ports.presentation.parseVS(event?.virtual_singer);
-  return Math.max(0, Math.min(singers.length, 3));
+  return progressiveEventRenderKeys.has(row.key) || exportEventRenderKeys.has(row.key) || forcedHeavyEventKeys.value.has(row.key);
 };
 
 const getDisplayRowsStructureSignature = (rows) => (
@@ -356,22 +272,16 @@ return {
   isFullEventRenderMode,
   setFullEventRenderMode,
   shouldRenderEventHeavy,
-  getEventPlaceholderMemberCount,
-  getEventPlaceholderVsCount,
+  keepEventRowStructure,
+  updateEventRowStructure,
+  pauseCompactViewportRender,
   forceRenderEventRow,
   forceRenderEventNeighborhood,
-  pauseProgressiveRenderForManualScroll,
-  pauseProgressiveRenderForEditorTransition,
-  get progressiveRenderTimer() { return progressiveRenderTimer; },
-  set progressiveRenderTimer(value) { progressiveRenderTimer = value; },
+  retainEventRowsForExport,
   get progressiveVisibleRaf() { return progressiveVisibleRaf; },
-  set progressiveVisibleRaf(value) { progressiveVisibleRaf = value; },
   getProgressiveEventRows,
   scheduleVisibleEventRowsHeavy,
   cancelProgressiveEventRender,
-  progressiveEventRenderKeys,
-  addProgressiveEventRenderKeys,
-  setProgressiveEventRenderKeys,
   initializeFullRenderPreference,
   watchDisplayRows,
 };

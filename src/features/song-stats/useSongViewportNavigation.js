@@ -132,11 +132,12 @@ const handleWindowResize = () => {
 function setNavCollapsed(nextCollapsed, preserveReadingPosition = true) {
   const next = !!nextCollapsed;
   if (navCollapsed.value === next) return;
+  const exitsFillMode = !next && anvoFillDisplay.value;
   if (!next) {
     anvoFillDisplay.value = false;
     resetMobileNavGroupExpansion();
   }
-  if (!preserveReadingPosition) {
+  if (!preserveReadingPosition || (isNavTopLayout.value && !exitsFillMode)) {
     navCollapsed.value = next;
     return;
   }

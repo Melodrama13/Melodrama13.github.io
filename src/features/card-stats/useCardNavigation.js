@@ -210,18 +210,12 @@ export function useCardNavigation(inputs) {
     if (!next) {
       resetMobileNavGroupExpansion();
     }
-    if (!preserveReadingPosition) {
+    if (!preserveReadingPosition || isNavTopLayout.value) {
       navCollapsed.value = next;
-      void nextTick(() => {
-        inputs.responsiveLayout.triggerLineupCardModeRowLayoutSyncBurst();
-      });
       return;
     }
     void withReadingPosition(() => {
       navCollapsed.value = next;
-      void nextTick(() => {
-        inputs.responsiveLayout.triggerLineupCardModeRowLayoutSyncBurst();
-      });
     });
   }
 

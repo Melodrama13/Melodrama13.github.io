@@ -1,6 +1,7 @@
 <template>
   <div ref="historyWrapperRef" class="event-history-wrapper" :class="{ 'with-editor': isEditorOpen && !isBottomPredictEditorMode, 'with-editor-space': navigation.isEditorSpaceReserved.value && !isBottomPredictEditorMode, 'is-editor-open': isEditorOpen, 'is-editor-layout-transitioning': navigation.isEditorLayoutTransitioning.value }">
-    <UiSurfaceTransition kind="popover">
+    <!-- Fixed preview panels must stay anchored to the viewport throughout the fade. -->
+    <UiSurfaceTransition kind="fade">
       <div
         v-if="isEditorOpen"
         class="predict-preview-floating"
@@ -412,9 +413,8 @@ const progressiveRender = useHistoryProgressiveRender({
   get viewport() { return viewport; },
   get captureRange() { return captureRange; },
   get lifecycle() { return lifecycle; },
-  get presentation() { return presentation; },
 });
-const { isFullEventRenderMode, setFullEventRenderMode, shouldRenderEventHeavy, getEventPlaceholderMemberCount, getEventPlaceholderVsCount } = progressiveRender;
+const { isFullEventRenderMode, setFullEventRenderMode, shouldRenderEventHeavy } = progressiveRender;
 
 const viewport = useHistoryViewport({
   get navigation() { return navigation; },
@@ -437,6 +437,7 @@ const { isCompactFilterBar, isBottomPredictEditorMode } = filterLayout;
 
 const lifecycle = useHistoryLifecycle({
   emit,
+  editorLoading,
   get precedents() { return precedents; },
   get filtering() { return filtering; },
   get progressiveRender() { return progressiveRender; },

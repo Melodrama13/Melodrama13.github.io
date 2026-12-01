@@ -35,6 +35,7 @@ const predictSwitchDialog = ref({
 });
 
 let pendingPredictSwitchResolve = null;
+let predictSwitchReturnFocus = null;
 
 const setPredictEditorEvent = (event) => {
   dismissTransientOverlays();
@@ -61,19 +62,29 @@ const setPredictEditorEvent = (event) => {
   ports.navigation.preserveAnchorWhileLayoutChanges(event.id, () => { isEditorOpen.value = true; }, true);
 };
 
-const resolvePredictSwitchDialog = (decision = 'cancel') => {
+const resolvePredictSwitchDialog = (decision = 'cancel', { restoreFocus = true } = {}) => {
   const resolve = pendingPredictSwitchResolve;
+  const returnFocus = predictSwitchReturnFocus;
   pendingPredictSwitchResolve = null;
+  predictSwitchReturnFocus = null;
   predictSwitchDialog.value = {
     visible: false,
     currentEventKey: '',
     nextEventKey: ''
   };
   if (typeof resolve === 'function') resolve(decision);
+  if (decision === 'cancel' && restoreFocus && returnFocus) {
+    void nextTick(() => {
+      if (!predictSwitchDialog.value.visible && returnFocus.isConnected && returnFocus.getClientRects().length) {
+        returnFocus.focus({ preventScroll: true });
+      }
+    });
+  }
 };
 
 const requestPredictSwitchDecision = (currentEventKey, nextEventKey) => new Promise((resolve) => {
   if (pendingPredictSwitchResolve) pendingPredictSwitchResolve('cancel');
+  else predictSwitchReturnFocus = globalThis.document?.activeElement ?? null;
   pendingPredictSwitchResolve = resolve;
   predictSwitchDialog.value = {
     visible: true,
@@ -81,7 +92,7 @@ const requestPredictSwitchDecision = (currentEventKey, nextEventKey) => new Prom
     nextEventKey
   };
   nextTick(() => {
-    predictSwitchSaveBtnRef.value?.focus?.();
+    if (pendingPredictSwitchResolve === resolve) predictSwitchSaveBtnRef.value?.focus?.({ preventScroll: true });
   });
 });
 
@@ -90,6 +101,12 @@ const openPredictEditor = async (event) => {
 
   const request = ++editorOpenRequest;
   lastRequestedEditorEvent = event;
+  if (ports.tooltips.hasAnyInlineTooltipOpen()) {
+    ports.tooltips.closeInlineTooltips();
+    await nextTick();
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    if (request !== editorOpenRequest || !ports.predictionEligibility.canOpenPredictEditor(event)) return false;
+  }
   try {
     await ports.editorLoading.ensureEditorLoaded();
   } catch (_) {
@@ -106,7 +123,7 @@ const openPredictEditor = async (event) => {
     const hasChanges = editor?.hasUnsavedChanges?.() === true;
     if (hasChanges) {
       const decision = await requestPredictSwitchDecision(currentEventKey, nextEventKey);
-      if (decision === 'cancel') return false;
+      if (request !== editorOpenRequest || decision === 'cancel') return false;
       if (decision === 'save') {
         const saved = editor?.saveForEventSwitch?.();
         if (saved !== true) return false;
@@ -122,14 +139,6 @@ const openPredictEditor = async (event) => {
   return true;
 };
 
-const openPredictEditorAfterTooltipClose = async (event) => {
-  ports.tooltips.closeInlineTooltips();
-  await nextTick();
-  await new Promise((resolve) => requestAnimationFrame(resolve));
-  if (!ports.predictionEligibility.canOpenPredictEditor(event)) return;
-  await openPredictEditor(event);
-};
-
 const handleEventRowClick = (event, domEvent = null) => {
   const target = domEvent?.target;
   if (target && typeof Element !== 'undefined' && target instanceof Element && target.closest('.avatar-container, .song-tooltip, .predict-delete-btn')) {
@@ -139,15 +148,12 @@ const handleEventRowClick = (event, domEvent = null) => {
     ports.tooltips.closeInlineTooltips();
     return;
   }
-  if (ports.tooltips.hasAnyInlineTooltipOpen()) {
-    void openPredictEditorAfterTooltipClose(event);
-    return;
-  }
   void openPredictEditor(event);
 };
 
 const handleCloseEditor = () => {
   cancelPendingEditorOpen();
+  if (pendingPredictSwitchResolve) resolvePredictSwitchDialog('cancel', { restoreFocus: false });
   const anchorId = currentEditingEvent.value?.id || lastFocusedEventId.value;
   if (!anchorId) {
     isEditorOpen.value = false;

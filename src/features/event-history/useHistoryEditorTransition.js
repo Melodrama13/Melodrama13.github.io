@@ -1,17 +1,18 @@
-import { ref, nextTick, onMounted, onBeforeUnmount, onDeactivated } from 'vue';
+import { ref, nextTick, onMounted, onBeforeUnmount, onActivated, onDeactivated } from 'vue';
 import { isViewportAtMost, UI_BREAKPOINTS } from '../../ui/breakpoints.js';
 import { getHistoryRowsInBounds } from './historyVisibleRows.js';
 import { getUiMotionTiming } from '../../ui/motion.js';
 import { deferLiquidGlassRefraction } from '../../ui/liquidGlassMotion.js';
 
-// Animate peer content groups, never both a group and its children. This
-// keeps portraits, badges and their attached decorations moving together.
+// Move peer content groups horizontally so their decorations follow them.
+// Rows supply the separate vertical offset when their reading anchor is known.
 const EDITOR_MOVING_CONTENT_SELECTOR = [
   ':scope > :not(.event-members, .preview-members, .birthday-info-popover)',
   '.member-card-box', '.member-card-placeholder',
   '.fes-type-icon', '.fes-type-icon-placeholder',
   '.preview-members > img'
 ].join(', ');
+const EDITOR_SPACE_ATTRIBUTE = 'data-ui-history-editor-space';
 
 /** Reflow once, then translate visible content without stretching portraits. */
 export function useHistoryEditorTransition({ getHost, onRestore }) {
@@ -24,6 +25,25 @@ export function useHistoryEditorTransition({ getHost, onRestore }) {
   let preparationSequence = 0;
   let motionPreference;
   let releaseBackdrop = () => {};
+  let editorSpaceElements = [];
+  const clearEditorSpace = () => {
+    for (const element of editorSpaceElements) element.removeAttribute(EDITOR_SPACE_ATTRIBUTE);
+    editorSpaceElements = [];
+  };
+  const syncEditorSpace = () => {
+    const host = getHost();
+    if (!host?.isConnected || !isEditorSpaceReserved.value || isViewportAtMost(window.innerWidth, UI_BREAKPOINTS.compactMax)) {
+      clearEditorSpace();
+      return;
+    }
+    if (editorSpaceElements.length) return;
+    const app = host.closest('#app');
+    const navigation = host.closest('.main-app')?.querySelector(':scope > .nav-tabs');
+    // Mark only the elements whose paint or width changes. An ancestor state
+    // selector would invalidate styles across the entire history list.
+    editorSpaceElements = [app, navigation].filter(Boolean);
+    for (const element of editorSpaceElements) element.setAttribute(EDITOR_SPACE_ATTRIBUTE, '');
+  };
 
   const finish = (restoreReadingPosition = true) => {
     preparationSequence += 1;
@@ -41,7 +61,7 @@ export function useHistoryEditorTransition({ getHost, onRestore }) {
     if (wasTransitioning && restoreReadingPosition) onRestore();
   };
 
-  const begin = () => {
+  const begin = (anchorRow = null) => {
     // Read current painted positions before cancelling a rapid reverse.
     const host = getHost();
     if (!host?.isConnected || !host.clientHeight
@@ -52,10 +72,11 @@ export function useHistoryEditorTransition({ getHost, onRestore }) {
     }
     const bounds = host.getBoundingClientRect();
     const positions = new Map();
-    for (const { element: row } of getHistoryRowsInBounds(host.querySelector('.history-list'), bounds.top, bounds.bottom)) {
+    for (const { element: row, rect: rowRect } of getHistoryRowsInBounds(host.querySelector('.history-list'), bounds.top, bounds.bottom)) {
+      if (anchorRow && row !== anchorRow) positions.set(row, { top: rowRect.top });
       for (const element of row.querySelectorAll(EDITOR_MOVING_CONTENT_SELECTOR)) {
         const rect = element.getBoundingClientRect();
-        if (rect.width && rect.height) positions.set(element, rect.left);
+        if (rect.width && rect.height) positions.set(element, { left: rect.left });
       }
     }
     finish(false);
@@ -69,6 +90,7 @@ export function useHistoryEditorTransition({ getHost, onRestore }) {
     // Row content, the drawer and its reserved space share one Vue update.
     // Their real final heights remain available to the reading owner.
     isEditorSpaceReserved.value = reserveSpace;
+    syncEditorSpace();
     await nextTick();
     if (sequence !== preparationSequence || !isEditorLayoutTransitioning.value) return;
     const host = getHost();
@@ -82,22 +104,23 @@ export function useHistoryEditorTransition({ getHost, onRestore }) {
       finish(false);
       return;
     }
-    // Keep real layout sizes and screen Y. Only horizontal positions animate;
-    // no host scaling, inverse scaling or per-frame layout reads are needed.
+    // Keep the final layout and the pinned reading row in place. Other rows
+    // move vertically and their contents move horizontally on native timelines.
     const movements = [];
-    for (const [element, previousLeft] of initialContentPositions) {
+    for (const [element, previous] of initialContentPositions) {
       if (!element.isConnected || !host.contains(element)) continue;
       const rect = element.getBoundingClientRect();
       if (!rect.width || !rect.height) continue;
-      const offsetX = previousLeft - rect.left;
-      if (Math.abs(offsetX) < 0.5) continue;
-      movements.push({ element, offsetX });
+      const offsetX = previous.left === undefined ? 0 : previous.left - rect.left;
+      const offsetY = previous.top === undefined ? 0 : previous.top - rect.top;
+      if (Math.abs(offsetX) < 0.5 && Math.abs(offsetY) < 0.5) continue;
+      movements.push({ element, offsetX, offsetY });
     }
     initialContentPositions.clear();
     // Finish all geometry reads before applying any animation styles.
-    for (const { element, offsetX } of movements) {
+    for (const { element, offsetX, offsetY } of movements) {
       const animation = element.animate([
-        { translate: `${offsetX}px 0px` },
+        { translate: `${offsetX}px ${offsetY}px` },
         { translate: '0px 0px' }
       ], { duration, easing, fill: 'both', composite: 'add' });
       animation.pause();
@@ -127,14 +150,22 @@ export function useHistoryEditorTransition({ getHost, onRestore }) {
     });
   };
 
-  const handleResize = () => finish();
+  const handleResize = () => {
+    syncEditorSpace();
+    finish();
+  };
   onMounted(() => {
     window.addEventListener('resize', handleResize, { passive: true });
     motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
     motionPreference.addEventListener('change', handleResize);
   });
-  onDeactivated(() => finish(false));
+  onActivated(syncEditorSpace);
+  onDeactivated(() => {
+    clearEditorSpace();
+    finish(false);
+  });
   onBeforeUnmount(() => {
+    clearEditorSpace();
     finish(false);
     window.removeEventListener('resize', handleResize);
     motionPreference?.removeEventListener('change', handleResize);

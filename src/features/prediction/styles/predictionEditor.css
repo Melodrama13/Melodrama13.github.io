@@ -36,16 +36,14 @@
 /* The wide editor floats over the full right side, including navigation.
    Narrow sheets keep their existing edge-attached geometry and materials. */
 @media (min-width: 901px) {
-  /* One static scene behind the glass; matching shell layers avoid an opaque
-     app background hiding it, or mismatched edges around Teleported surfaces. */
-  :global(:root:has(.event-history-wrapper.with-editor-space)),
-  :global(:root:has(.event-history-wrapper.with-editor-space) body),
-  :global(:root:has(.event-history-wrapper.with-editor-space) #app) {
+  /* The full-viewport app already paints the scene beneath the Teleported
+     drawer. Keep it off html and body to avoid restyling the document. */
+  :global(:root > body > #app[data-ui-history-editor-space]) {
     background-image: var(--ui-predict-editor-backdrop);
     background-size: 100% 100%;
   }
 
-  :global(.main-app:has(.event-history-wrapper.with-editor-space) > .nav-tabs) {
+  :global(.main-app > .nav-tabs[data-ui-history-editor-space]) {
     width: calc(100% - var(--ui-predict-editor-width) - var(--ui-predict-editor-inset) - var(--ui-predict-editor-inset));
     box-sizing: border-box;
   }
@@ -124,8 +122,13 @@
   }
 }
 
-/* Keep the existing frost until both content reflow and the moving desktop
-   surface settle. Their native timelines can finish on different frames. */
+/* Retain the same frost between the moving frame and the asynchronous SVG
+   filter installation. A ready SVG filter still takes priority in inline style. */
+:global(:root[data-ui-glass-mode='refractive'] .predict-drawer.ui-liquid-glass--refractive) {
+  --ui-glass-surface-filter: var(--ui-glass-filter-frosted-refractive);
+}
+
+/* Content reflow and the moving surface can settle on different frames. */
 :global(:root[data-ui-glass-mode='refractive'] .predict-drawer.ui-liquid-glass--refractive:is([data-ui-glass-defer-rebuild='true'], [data-ui-surface-motion])) {
   -webkit-backdrop-filter: var(--ui-glass-filter-frosted-refractive) !important;
   backdrop-filter: var(--ui-glass-filter-frosted-refractive) !important;

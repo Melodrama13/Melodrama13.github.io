@@ -14,6 +14,7 @@
           aria-modal="true"
           aria-labelledby="predict-switch-dialog-title"
           tabindex="-1"
+          @keydown.tab="cycleDialogFocus"
         >
           <div class="predict-switch-dialog-icon">!</div>
           <div class="predict-switch-dialog-copy">
@@ -40,6 +41,18 @@ const props = defineProps({
   predictionEditor: { type: Object, required: true },
 });
 const { predictSwitchSaveBtnRef, predictSwitchDialog, resolvePredictSwitchDialog } = props.predictionEditor;
+
+const cycleDialogFocus = (event) => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  const controls = event.currentTarget.querySelectorAll('button:not(:disabled)');
+  if (!controls.length) return;
+  const first = controls[0];
+  const last = controls[controls.length - 1];
+  const boundary = event.shiftKey ? first : last;
+  if (event.target !== boundary && event.target !== event.currentTarget) return;
+  event.preventDefault();
+  (event.shiftKey ? last : first).focus({ preventScroll: true });
+};
 </script>
 
 <style scoped src="./styles/historyPredictSwitchDialog.css"></style>

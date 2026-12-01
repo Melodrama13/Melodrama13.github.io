@@ -8,6 +8,10 @@ import { registerTransientOverlayDismissal } from '../../ui/transientOverlays.js
 export function useHistoryLifecycle(ports) {
 let isHistoryPageActive = true;
 let unregisterTransientDismissal;
+const handleWindowResize = () => {
+  ports.filterLayout.handleWindowResize();
+  ports.progressiveRender.updateEventRowStructure();
+};
 const dismissHistoryOverlays = () => {
   ports.tooltips.closeInlineTooltips();
   ports.precedents.close(false);
@@ -24,6 +28,7 @@ const handleHistoryOverlayKeydown = event => {
 
 function registerMounted() {
 onMounted(() => {
+  ports.editorLoading.scheduleEditorPreload();
   unregisterTransientDismissal = registerTransientOverlayDismissal(dismissHistoryOverlays);
   document.addEventListener('keydown', handleHistoryOverlayKeydown);
   if (typeof window !== 'undefined') {
@@ -75,17 +80,18 @@ onMounted(() => {
     }
     ports.viewport.updateViewportAnchor();
   });
-  window.addEventListener('resize', ports.filterLayout.handleWindowResize);
+  window.addEventListener('resize', handleWindowResize);
 });
 }
 
 function registerDeactivated() {
 onDeactivated(() => {
   isHistoryPageActive = false;
+  ports.editorLoading.cancelEditorPreload();
   dismissHistoryOverlays();
   document.removeEventListener('keydown', handleHistoryOverlayKeydown);
   ports.predictionEditor.cancelPendingEditorOpen();
-  ports.predictionEditor.resolvePredictSwitchDialog('cancel');
+  ports.predictionEditor.resolvePredictSwitchDialog('cancel', { restoreFocus: false });
   ports.viewport.cancelActivationRestore();
   ports.tooltips.closeInlineTooltips();
   ports.previewLayout.stopDragPreviewConfig();
@@ -114,7 +120,7 @@ onDeactivated(() => {
   window.removeEventListener('touchend', ports.previewLayout.stopResizePreview);
   window.removeEventListener('touchcancel', ports.previewLayout.stopDragPreview);
   window.removeEventListener('touchcancel', ports.previewLayout.stopResizePreview);
-  window.removeEventListener('resize', ports.filterLayout.handleWindowResize);
+  window.removeEventListener('resize', handleWindowResize);
   document.removeEventListener('pointerdown', ports.tooltips.handleTooltipGlobalPointerDown, true);
   document.removeEventListener('keydown', ports.navigation.handleHistoryKeydown);
 });
@@ -123,6 +129,8 @@ onDeactivated(() => {
 function registerActivated() {
 onActivated(() => {
   isHistoryPageActive = true;
+  ports.progressiveRender.updateEventRowStructure();
+  ports.editorLoading.scheduleEditorPreload();
   document.addEventListener('keydown', handleHistoryOverlayKeydown);
   ports.tooltips.closeInlineTooltips();
   ports.navigation.queueJumpFromProps();
@@ -162,7 +170,7 @@ onActivated(() => {
   window.addEventListener('touchend', ports.previewLayout.stopResizePreview);
   window.addEventListener('touchcancel', ports.previewLayout.stopDragPreview);
   window.addEventListener('touchcancel', ports.previewLayout.stopResizePreview);
-  window.addEventListener('resize', ports.filterLayout.handleWindowResize);
+  window.addEventListener('resize', handleWindowResize);
   document.addEventListener('pointerdown', ports.tooltips.handleTooltipGlobalPointerDown, true);
   document.addEventListener('keydown', ports.navigation.handleHistoryKeydown);
 });
@@ -170,11 +178,12 @@ onActivated(() => {
 
 function registerBeforeUnmount() {
 onBeforeUnmount(() => {
+  ports.editorLoading.cancelEditorPreload();
   unregisterTransientDismissal?.();
   document.removeEventListener('keydown', handleHistoryOverlayKeydown);
   dismissHistoryOverlays();
   ports.predictionEditor.cancelPendingEditorOpen();
-  ports.predictionEditor.resolvePredictSwitchDialog('cancel');
+  ports.predictionEditor.resolvePredictSwitchDialog('cancel', { restoreFocus: false });
   if (typeof window !== 'undefined') {
     if (window.pjskSetEventHistoryFullRender) delete window.pjskSetEventHistoryFullRender;
     if (window.pjskIsEventHistoryFullRender) delete window.pjskIsEventHistoryFullRender;
@@ -210,7 +219,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('touchend', ports.previewLayout.stopResizePreview);
   window.removeEventListener('touchcancel', ports.previewLayout.stopDragPreview);
   window.removeEventListener('touchcancel', ports.previewLayout.stopResizePreview);
-  window.removeEventListener('resize', ports.filterLayout.handleWindowResize);
+  window.removeEventListener('resize', handleWindowResize);
   document.removeEventListener('pointerdown', ports.tooltips.handleTooltipGlobalPointerDown, true);
   document.removeEventListener('keydown', ports.navigation.handleHistoryKeydown);
 });

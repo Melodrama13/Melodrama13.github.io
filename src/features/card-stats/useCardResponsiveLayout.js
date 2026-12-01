@@ -10,61 +10,72 @@ export function useCardResponsiveLayout(inputs) {
 
   let relatedJumpMutationObserver = null;
 
+  let relatedJumpFonts = null;
+  let relatedJumpViewportWidth = 0;
+  const relatedJumpWidthsByLayout = new Map();
+
   let lineupCardLayoutSyncRaf = 0;
 
   let lineupCardLayoutSyncTimer = 0;
 
   let lineupCardLayoutResizeObserver = null;
-
-  let lineupCardLayoutMutationObserver = null;
+  let measuredNarrowLineup = false;
 
   const syncLineupCardModeRowLayout = () => {
     const rootEl = inputs.cardStatsRootRef.value;
-    if (!(rootEl instanceof HTMLElement)) return;
+    if (!(rootEl instanceof HTMLElement)) return false;
     const viewportWidth = Number(window?.innerWidth || 0);
     const shouldForce = viewportWidth > 0 && isViewportAtMost(viewportWidth, UI_BREAKPOINTS.tabletMax);
+    // Wide layouts size cards through CSS. Visit their rows once if a
+    // preceding narrow layout could have left inline sizes to clear.
+    if (!shouldForce && !measuredNarrowLineup) return false;
+    measuredNarrowLineup = shouldForce;
     const rows = rootEl.querySelectorAll('.lineup-plan-row');
-    rows.forEach((row) => {
-      if (!(row instanceof HTMLElement)) return;
-      if (!shouldForce) {
-        row.style.removeProperty('min-height');
-        row.querySelectorAll('.lineup-member-cell .lineup-slot-card').forEach((slot) => {
-          if (!(slot instanceof HTMLElement)) return;
-          slot.style.removeProperty('height');
-        });
-        return;
-      }
-      const slotCards = row.querySelectorAll('.lineup-member-cell.is-card-mode .lineup-slot-card');
-      if (!slotCards.length) {
-        row.style.removeProperty('min-height');
-        return;
-      }
-      // Clear stale row min-height first, otherwise cells can stay stretched and never shrink.
+    const cardRows = [];
+    for (const row of rows) {
+      if (!(row instanceof HTMLElement)) continue;
+      // Clear stale row heights before measuring so stretched cells can shrink.
       row.style.removeProperty('min-height');
-      slotCards.forEach((slot) => {
-        if (!(slot instanceof HTMLElement)) return;
-        const width = Math.ceil(slot.getBoundingClientRect().width || slot.clientWidth || 0);
-        if (width > 0) {
-          slot.style.height = `${width}px`;
+      if (!shouldForce) {
+        for (const slot of row.querySelectorAll('.lineup-member-cell .lineup-slot-card')) {
+          if (slot instanceof HTMLElement) slot.style.removeProperty('height');
         }
-      });
-      const rowCells = Array.from(row.children).filter((child) => child instanceof HTMLElement);
-      let maxHeight = 0;
-      rowCells.forEach((cell) => {
-        maxHeight = Math.max(maxHeight, Math.ceil(cell.getBoundingClientRect().height || 0));
-      });
-      if (maxHeight > 0) {
-        row.style.minHeight = `${maxHeight}px`;
+        continue;
       }
-    });
+      const slots = row.querySelectorAll('.lineup-member-cell.is-card-mode .lineup-slot-card');
+      if (slots.length) cardRows.push({ row, slots, minHeight: 0 });
+    }
+
+    // Batch reads between writes so a size change cannot force layout for each card.
+    const cardHeights = [];
+    for (const { slots } of cardRows) {
+      for (const slot of slots) {
+        if (!(slot instanceof HTMLElement)) continue;
+        const width = Math.ceil(slot.getBoundingClientRect().width || slot.clientWidth || 0);
+        if (width > 0) cardHeights.push({ slot, height: width });
+      }
+    }
+    for (const { slot, height } of cardHeights) {
+      slot.style.height = `${height}px`;
+    }
+
+    for (const measurement of cardRows) {
+      for (const cell of measurement.row.children) {
+        if (!(cell instanceof HTMLElement)) continue;
+        measurement.minHeight = Math.max(measurement.minHeight, Math.ceil(cell.getBoundingClientRect().height || 0));
+      }
+    }
+    for (const { row, minHeight } of cardRows) {
+      if (minHeight > 0) row.style.minHeight = `${minHeight}px`;
+    }
+    return true;
   };
 
   const scheduleLineupCardModeRowLayoutSync = () => {
     if (lineupCardLayoutSyncRaf) return;
     lineupCardLayoutSyncRaf = requestAnimationFrame(() => {
       lineupCardLayoutSyncRaf = 0;
-      syncLineupCardModeRowLayout();
-      inputs.navigation.viewportFocus.refresh();
+      if (syncLineupCardModeRowLayout()) inputs.navigation.viewportFocus.refresh();
     });
   };
 
@@ -84,10 +95,6 @@ export function useCardResponsiveLayout(inputs) {
       lineupCardLayoutResizeObserver.disconnect();
       lineupCardLayoutResizeObserver = null;
     }
-    if (lineupCardLayoutMutationObserver) {
-      lineupCardLayoutMutationObserver.disconnect();
-      lineupCardLayoutMutationObserver = null;
-    }
     if (typeof ResizeObserver === 'undefined') return;
     const rootEl = inputs.cardStatsRootRef.value;
     const statsMain = rootEl instanceof HTMLElement ? rootEl.querySelector('.stats-main') : null;
@@ -105,20 +112,32 @@ export function useCardResponsiveLayout(inputs) {
     if (rootEl instanceof HTMLElement) {
       lineupCardLayoutResizeObserver.observe(rootEl);
     }
-    if (typeof MutationObserver !== 'undefined' && statsLayout instanceof HTMLElement) {
-      lineupCardLayoutMutationObserver = new MutationObserver(() => {
-        triggerLineupCardModeRowLayoutSyncBurst();
-      });
-      lineupCardLayoutMutationObserver.observe(statsLayout, {
-        attributes: true,
-        attributeFilter: ['class', 'style']
-      });
+  };
+
+  const applyRelatedJumpChipWidths = (widths) => {
+    let changed = false;
+    for (const [element, value] of widths) {
+      if (element.style.getPropertyValue('--record-jump-chip-width') === value) continue;
+      if (value) element.style.setProperty('--record-jump-chip-width', value);
+      else element.style.removeProperty('--record-jump-chip-width');
+      changed = true;
     }
+    return changed;
   };
 
   const syncRelatedJumpChipWidths = () => {
     const root = inputs.cardStatsRootRef.value;
-    if (!(root instanceof HTMLElement)) return;
+    if (!(root instanceof HTMLElement)) return false;
+    const mainWidth = root.querySelector('.stats-main')?.getBoundingClientRect().width;
+    if (!mainWidth) return false;
+    if (window.innerWidth !== relatedJumpViewportWidth) {
+      relatedJumpViewportWidth = window.innerWidth;
+      relatedJumpWidthsByLayout.clear();
+    }
+    // Auto-sized buttons may be constrained by their table. Reuse a result
+    // only for the same content width, including the two sidebar layouts.
+    const cachedWidths = relatedJumpWidthsByLayout.get(mainWidth);
+    if (cachedWidths) return applyRelatedJumpChipWidths(cachedWidths);
     const panels = ['panel-related', 'panel-duo', 'panel-special']
       .map(id => root.querySelector(`#${id}`))
       .filter(Boolean);
@@ -137,35 +156,52 @@ export function useCardResponsiveLayout(inputs) {
         block.width = Math.max(block.width, Math.ceil(button.getBoundingClientRect().width));
       }
     }
+    const widths = new Map();
+    let measuredAll = true;
     for (const block of blocks) {
       for (const { button, width, minWidth, maxWidth } of block.buttons) {
         Object.assign(button.style, { width, minWidth, maxWidth });
       }
-      if (block.width > 0) block.element.style.setProperty('--record-jump-chip-width', `${block.width}px`);
-      else if (!block.buttons.length) block.element.style.removeProperty('--record-jump-chip-width');
+      if (block.width > 0) widths.set(block.element, `${block.width}px`);
+      else if (!block.buttons.length) widths.set(block.element, '');
+      else measuredAll = false;
     }
+    if (measuredAll) {
+      if (relatedJumpWidthsByLayout.size >= 4) relatedJumpWidthsByLayout.delete(relatedJumpWidthsByLayout.keys().next().value);
+      relatedJumpWidthsByLayout.set(mainWidth, widths);
+    }
+    return applyRelatedJumpChipWidths(widths);
   };
 
   const scheduleRelatedJumpChipWidthSync = () => {
     if (relatedJumpChipSyncRaf) return;
     relatedJumpChipSyncRaf = requestAnimationFrame(() => {
       relatedJumpChipSyncRaf = 0;
-      syncRelatedJumpChipWidths();
-      inputs.navigation.viewportFocus.refresh();
+      if (syncRelatedJumpChipWidths()) inputs.navigation.viewportFocus.refresh();
     });
   };
 
-  const bindRelatedJumpChipObservers = () => {
-    if (relatedJumpResizeObserver) {
-      relatedJumpResizeObserver.disconnect();
-      relatedJumpResizeObserver = null;
-    }
-    if (relatedJumpMutationObserver) {
-      relatedJumpMutationObserver.disconnect();
-      relatedJumpMutationObserver = null;
-    }
+  const invalidateRelatedJumpChipWidths = () => {
+    relatedJumpWidthsByLayout.clear();
+    scheduleRelatedJumpChipWidthSync();
+  };
 
-    const panels = ['panel-related', 'panel-special']
+  const clearRelatedJumpChipObservers = () => {
+    cancelAnimationFrame(relatedJumpChipSyncRaf);
+    relatedJumpChipSyncRaf = 0;
+    relatedJumpResizeObserver?.disconnect();
+    relatedJumpResizeObserver = null;
+    relatedJumpMutationObserver?.disconnect();
+    relatedJumpMutationObserver = null;
+    relatedJumpFonts?.removeEventListener('loadingdone', invalidateRelatedJumpChipWidths);
+    relatedJumpFonts?.removeEventListener('loadingerror', invalidateRelatedJumpChipWidths);
+    relatedJumpFonts = null;
+    relatedJumpWidthsByLayout.clear();
+  };
+
+  const bindRelatedJumpChipObservers = () => {
+    clearRelatedJumpChipObservers();
+    const panels = ['panel-related', 'panel-duo', 'panel-special']
       .map((id) => document.getElementById(id))
       .filter((panel) => panel instanceof HTMLElement);
     if (!panels.length) return;
@@ -178,18 +214,21 @@ export function useCardResponsiveLayout(inputs) {
     }
 
     if (typeof MutationObserver !== 'undefined') {
-      relatedJumpMutationObserver = new MutationObserver(() => {
-        scheduleRelatedJumpChipWidthSync();
-      });
+      relatedJumpMutationObserver = new MutationObserver(invalidateRelatedJumpChipWidths);
       panels.forEach((panel) => {
         relatedJumpMutationObserver.observe(panel, {
           childList: true,
           subtree: true,
-          characterData: true
+          characterData: true,
+          attributes: true,
+          attributeFilter: ['class', 'disabled', 'hidden']
         });
       });
     }
 
+    relatedJumpFonts = document.fonts;
+    relatedJumpFonts?.addEventListener('loadingdone', invalidateRelatedJumpChipWidths);
+    relatedJumpFonts?.addEventListener('loadingerror', invalidateRelatedJumpChipWidths);
     scheduleRelatedJumpChipWidthSync();
   };
 
@@ -197,20 +236,13 @@ export function useCardResponsiveLayout(inputs) {
     triggerLineupCardModeRowLayoutSyncBurst,
     queueLineupCardModeRowLayoutSync,
     bindRelatedJumpChipObservers,
+    clearRelatedJumpChipObservers,
     bindLineupCardModeLayoutObserver,
-    get relatedJumpChipSyncRaf() { return relatedJumpChipSyncRaf; },
-    set relatedJumpChipSyncRaf(value) { relatedJumpChipSyncRaf = value; },
     get lineupCardLayoutSyncRaf() { return lineupCardLayoutSyncRaf; },
     set lineupCardLayoutSyncRaf(value) { lineupCardLayoutSyncRaf = value; },
     get lineupCardLayoutSyncTimer() { return lineupCardLayoutSyncTimer; },
     set lineupCardLayoutSyncTimer(value) { lineupCardLayoutSyncTimer = value; },
     get lineupCardLayoutResizeObserver() { return lineupCardLayoutResizeObserver; },
     set lineupCardLayoutResizeObserver(value) { lineupCardLayoutResizeObserver = value; },
-    get lineupCardLayoutMutationObserver() { return lineupCardLayoutMutationObserver; },
-    set lineupCardLayoutMutationObserver(value) { lineupCardLayoutMutationObserver = value; },
-    get relatedJumpResizeObserver() { return relatedJumpResizeObserver; },
-    set relatedJumpResizeObserver(value) { relatedJumpResizeObserver = value; },
-    get relatedJumpMutationObserver() { return relatedJumpMutationObserver; },
-    set relatedJumpMutationObserver(value) { relatedJumpMutationObserver = value; },
   };
 }

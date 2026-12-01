@@ -40,11 +40,11 @@ const preserveAnchorWhileLayoutChanges = (eventId, mutator, reserveEditorSpace) 
   const target = row && ports.viewport.getVisibleRowAnchorById(row.id) ? row : null;
   ports.viewport.cancelActivationRestore();
   ports.viewport.cancelViewportStabilization();
-  ports.progressiveRender.pauseProgressiveRenderForEditorTransition();
-  editorTransition.begin();
+  ports.progressiveRender.pauseCompactViewportRender();
+  editorTransition.begin(target);
   void viewportFocus.preserve(() => {
     mutator();
-    void editorTransition.reserveSpaceAfterLayout(reserveEditorSpace);
+    void editorTransition.reserveSpaceAfterLayout(reserveEditorSpace).then(ports.progressiveRender.scheduleVisibleEventRowsHeavy);
   }, target);
 };
 
@@ -138,7 +138,7 @@ const handleHistoryManualScrollIntent = () => {
   ports.viewport.cancelActivationRestore();
   cancelScrollCorrections();
   clearActiveEventItem();
-  ports.progressiveRender.pauseProgressiveRenderForManualScroll();
+  ports.progressiveRender.pauseCompactViewportRender();
 };
 
 const handleHistoryPointerIntent = () => {
@@ -182,7 +182,7 @@ const consumePendingJump = (behavior = 'auto') => {
       ports.progressiveRender.forceRenderEventNeighborhood(idKey);
       await nextTick();
     },
-    isLayoutReady: () => !ports.progressiveRender.progressiveRenderTimer && !ports.progressiveRender.progressiveVisibleRaf
+    isLayoutReady: () => !ports.progressiveRender.progressiveVisibleRaf
   }).then(() => {
     if (activeJumpRequest !== request) return;
     activeJumpRequest = null;
@@ -221,7 +221,7 @@ const scrollTo = (target) => {
       if (boundary) ports.progressiveRender.forceRenderEventNeighborhood(boundary.event.id);
       await nextTick();
     },
-    isLayoutReady: () => !ports.progressiveRender.progressiveRenderTimer && !ports.progressiveRender.progressiveVisibleRaf
+    isLayoutReady: () => !ports.progressiveRender.progressiveVisibleRaf
   }).then(ok => {
     if (ok) {
       ports.viewport.updateViewportAnchor();

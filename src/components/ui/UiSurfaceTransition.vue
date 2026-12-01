@@ -10,7 +10,7 @@
 import { watch } from 'vue';
 import { useUiSurfaceMotion } from '../../ui/useUiSurfaceMotion.js';
 const props = defineProps({
-  kind: { type: String, default: 'popover', validator: value => ['popover', 'dialog', 'feedback', 'navigation', 'drawer'].includes(value) },
+  kind: { type: String, default: 'popover', validator: value => ['popover', 'dialog', 'feedback', 'navigation', 'drawer', 'fade'].includes(value) },
   edge: { type: String, default: 'right', validator: value => ['right', 'bottom'].includes(value) },
   appear: { type: Boolean, default: false },
 });

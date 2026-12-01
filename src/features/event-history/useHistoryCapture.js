@@ -38,10 +38,9 @@ const exportPredictedRangePng = async (options = {}) => {
   if (!listEl) return { ok: false, message: '历史列表尚未渲染完成。' };
 
   let exportClone = null;
-  const previousProgressiveRenderKeys = new Set(ports.progressiveRender.progressiveEventRenderKeys);
+  const releaseExportRows = ports.progressiveRender.retainEventRowsForExport(getHistoryEventKeysFromExportRows(rows));
   try {
     const deviceTier = ports.capturePolicy.getHistoryCaptureDeviceTier();
-    ports.progressiveRender.addProgressiveEventRenderKeys(getHistoryEventKeysFromExportRows(rows));
     await nextTick();
     await ports.captureAssets.waitHistoryNextPaint();
     if (isCancelled()) {
@@ -178,7 +177,7 @@ const exportPredictedRangePng = async (options = {}) => {
     if (exportClone?.host instanceof HTMLElement) {
       exportClone.host.remove();
     }
-    ports.progressiveRender.setProgressiveEventRenderKeys(previousProgressiveRenderKeys);
+    releaseExportRows();
   }
 };
 

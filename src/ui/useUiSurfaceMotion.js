@@ -50,8 +50,10 @@ export function useUiSurfaceMotion(getKind, getEdge = () => 'right') {
   const start = (element, opening, done) => {
     cancel(element);
     const kind = getKind();
-    const timingRole = kind === 'navigation' ? (opening ? 'navigation-panel' : 'navigation-panel-dismiss') : kind;
-    const timing = getUiMotionTiming(opening || kind === 'drawer' || kind === 'navigation' ? timingRole : 'dismiss', element);
+    let timingRole = kind === 'fade' ? 'popover' : kind;
+    if (kind === 'navigation') timingRole = opening ? 'navigation-panel' : 'navigation-panel-dismiss';
+    else if (!opening && kind !== 'drawer') timingRole = 'dismiss';
+    const timing = getUiMotionTiming(timingRole, element);
     if (!timing.duration || typeof element.animate !== 'function') {
       interruptedStyles.delete(element);
       done();
@@ -61,7 +63,10 @@ export function useUiSurfaceMotion(getKind, getEdge = () => 'right') {
     interruptedStyles.delete(element);
     const panel = kind === 'dialog' ? element.querySelector('.ui-motion-dialog-panel') : null;
     const unfolding = kind === 'navigation' && globalThis.CSS?.supports('clip-path', 'path("M0 0 L1 0 L1 1 Z")');
-    const actors = unfolding ? [element, ...element.children] : panel ? [element, panel] : [element];
+    const contents = unfolding
+      ? [...element.children].filter(child => !child.classList.contains('ui-static-corner-skin'))
+      : [];
+    const actors = panel ? [element, panel] : [element, ...contents];
     if (kind === 'drawer') element.setAttribute('data-ui-surface-motion', opening ? 'enter' : 'leave');
     const releaseBackdrop = kind === 'drawer' || kind === 'navigation' ? deferLiquidGlassRefraction(element) : () => {};
     // Batch styles and the menu's resting geometry before writing animations.
@@ -114,7 +119,7 @@ export function useUiSurfaceMotion(getKind, getEdge = () => 'right') {
         hidden = { ...hidden, transform: `${base}scale(${normal.fallbackScale}) translateZ(0px)` };
         normal.transform = `${base}scale(1) translateZ(0px)`;
       }
-      else if (kind !== 'dialog') hidden = { ...hidden, translate: '0px 6px' };
+      else if (kind !== 'dialog' && kind !== 'fade') hidden = { ...hidden, translate: '0px 6px' };
       if (actor === panel) hidden = { translate: '0px 8px', scale: '0.98' };
       const properties = Object.keys(hidden);
       const final = Object.fromEntries(properties.map(property => [property, normal[property]]));
@@ -128,16 +133,22 @@ export function useUiSurfaceMotion(getKind, getEdge = () => 'right') {
     const outline = unfolding ? createNavigationUnfoldOutline(element, bounds, surfaceFrames, animations[0], resting.get(element)) : null;
     const operation = { kind, actors, animations, outline, done, releaseBackdrop, display: element.style.display, frame: 0 };
     operations.set(element, operation);
-    // Paint the paused start pose before the native timeline begins. Completion
-    // comes from finished, so a slow first paint cannot expire a Vue CSS timer.
-    operation.frame = requestAnimationFrame(() => {
+    const play = () => {
+      operation.frame = 0;
+      if (operations.get(element) !== operation) return;
+      for (const animation of animations) animation.play();
+      outline?.play();
+    };
+    if (kind === 'navigation') {
+      // The initial keyframe already holds the start pose. Let the native
+      // animation start with the next paint without a separate JavaScript wait.
+      play();
+    } else {
+      // Paint the paused start pose before moving drawers and other surfaces.
       operation.frame = requestAnimationFrame(() => {
-        operation.frame = 0;
-        if (operations.get(element) !== operation) return;
-        for (const animation of animations) animation.play();
-        outline?.play();
+        operation.frame = requestAnimationFrame(play);
       });
-    });
+    }
     Promise.all(animations.map(animation => animation.finished)).then(() => {
       if (operations.get(element) !== operation) return;
       operations.delete(element);

@@ -51,61 +51,62 @@
           </div>
 
           <div class="event-members">
-            <template v-if="shouldRenderEventHeavy(row)">
-            <div class="member-row">
-              <div v-for="(card, normalIndex) in getNormalCards(row.event.memberCards)" :key="`${card.CardID}-${normalIndex}`" class="member-card-box">
-                <div
-                  class="avatar-container"
-                  :data-unit="String(card.Affiliation || '').trim().toLowerCase()"
-                  :class="{ 'is-open': isCardTooltipOpen(row.key, card, `n-${normalIndex}`) }"
-                  :style="{ borderColor: getUnitColor(card.Affiliation) }"
-                  @mouseenter="handleCardTooltipEnter(row.key, card, `n-${normalIndex}`, $event)"
-                  @mouseleave="clearTooltipRaisedEvent(row.key)"
-                  @focusin="handleCardTooltipEnter(row.key, card, `n-${normalIndex}`, $event)"
-                  @focusout="clearTooltipRaisedEvent(row.key)"
-                  @click.stop="toggleCardTooltip(row.key, card, `n-${normalIndex}`, $event)"
-                  tabindex="0"
-                >
-                  <img :src="`/chars/${getCharAbbr(card.Name)}.png`" class="member-avatar" />
-                  <img v-if="hasAttributeIcon(card.Attribute)" :src="`/elements/attr_${card.Attribute.toLowerCase()}_v1.png`" class="card-attr-icon" />
-                  <img v-if="isVirtualSinger(card.Name)" :src="`/elements/unit_mini_${card.Affiliation.toLowerCase()}.png`" class="sub-unit-logo" />
-                  <div v-if="getMemberRibbonLabel(card)" class="lim-tag"><span class="lim-tag-text">{{ getMemberRibbonLabel(card) }}</span></div>
-                  <div class="stars-overlay">
-                    <img v-for="n in parseInt(card.Rarity)" :key="n" :src="card.Rarity == 4 ? '/elements/rarity_rstar.png' : '/elements/rarity_ystar.png'" class="star-icon" />
-                  </div>
-                  <div class="card-detail-tooltip" :style="getCardTooltipStyle(row.key, card, `n-${normalIndex}`)">
-                    <div v-if="shouldRenderCardTooltipContent(row.key, card, `n-${normalIndex}`)" class="card-tooltip-hero" :class="{ 'is-text-only': getVisibleCardTooltipImageList(card).length === 0 }">
-                      <div v-if="getVisibleCardTooltipImageList(card).length > 0" class="card-tooltip-media" :class="{ 'is-dual': getVisibleCardTooltipImageList(card).length > 1 }">
-                        <div
-                          v-for="src in getVisibleCardTooltipImageList(card)"
-                          :key="`card-tip-${row.key}-${card.CardID}-${normalIndex}-${src}`"
-                          class="card-tooltip-jacket-item"
-                        >
-                          <CardArtwork
-                            :src="src"
-                            class="card-tooltip-jacket"
-                            :show-frame="false"
-                            :show-attribute="false"
-                            :show-unit="false"
-                            :show-stars="false"
-                            :show-ribbon="false"
-                            :alt="`${card.Name || '角色'} 卡面`"
-                            @load="onCardTooltipImageLoad"
-                            @error="onCardTooltipImageError($event, card, src)"
-                          />
+            <template v-if="renderRowContents">
+              <div v-for="group in memberGroups" :key="group.key" class="member-row" :class="{ 'fes-row': group.key === 'f' }">
+                <img v-if="group.key === 'f'" :src="`/elements/fes_${getFesType(row.event.memberCards) === 'bfes' ? 'bloom' : 'colorful'}.webp`" class="fes-type-icon" />
+                <div v-for="{ card, slotKey } in group.cards" :key="`${card.CardID}-${slotKey}`" class="member-card-box">
+                  <div
+                    class="avatar-container"
+                    :data-unit="String(card.Affiliation || '').trim().toLowerCase()"
+                    :class="{ 'is-open': isCardTooltipOpen(row.key, card, slotKey) }"
+                    :style="{ borderColor: getUnitColor(card.Affiliation) }"
+                    @mouseenter="handleCardTooltipEnter(row.key, card, slotKey, $event)"
+                    @mouseleave="clearTooltipRaisedEvent(row.key)"
+                    @focusin="focusCard(card, slotKey, $event)"
+                    @focusout="clearTooltipRaisedEvent(row.key)"
+                    @click.stop="toggleCardTooltip(row.key, card, slotKey, $event)"
+                    tabindex="0"
+                  >
+                    <img :src="`/chars/${getCharAbbr(card.Name)}.png`" class="member-avatar" />
+                    <img v-if="renderCardDecorations && hasAttributeIcon(card.Attribute)" :src="`/elements/attr_${card.Attribute.toLowerCase()}_v1.png`" class="card-attr-icon" />
+                    <img v-if="renderCardDecorations && isVirtualSinger(card.Name)" :src="`/elements/unit_mini_${card.Affiliation.toLowerCase()}.png`" class="sub-unit-logo" />
+                    <div v-if="getMemberRibbonLabel(card)" class="lim-tag"><span class="lim-tag-text">{{ getMemberRibbonLabel(card) }}</span></div>
+                    <div v-if="renderCardDecorations" class="stars-overlay">
+                      <img v-for="n in parseInt(card.Rarity)" :key="n" :src="group.key === 'f' || card.Rarity == 4 ? '/elements/rarity_rstar.png' : '/elements/rarity_ystar.png'" class="star-icon" />
+                    </div>
+                    <div v-if="shouldRenderCardTooltipContent(row.key, card, slotKey)" class="card-detail-tooltip" :style="getCardTooltipStyle(row.key, card, slotKey)">
+                      <div class="card-tooltip-hero" :class="{ 'is-text-only': getVisibleCardTooltipImageList(card).length === 0 }">
+                        <div v-if="getVisibleCardTooltipImageList(card).length > 0" class="card-tooltip-media" :class="{ 'is-dual': getVisibleCardTooltipImageList(card).length > 1 }">
+                          <div
+                            v-for="src in getVisibleCardTooltipImageList(card)"
+                            :key="`card-tip-${row.key}-${card.CardID}-${slotKey}-${src}`"
+                            class="card-tooltip-jacket-item"
+                          >
+                            <CardArtwork
+                              :src="src"
+                              class="card-tooltip-jacket"
+                              :show-frame="false"
+                              :show-attribute="false"
+                              :show-unit="false"
+                              :show-stars="false"
+                              :show-ribbon="false"
+                              :alt="`${card.Name || '角色'} 卡面`"
+                              @load="onCardTooltipImageLoad"
+                              @error="onCardTooltipImageError($event, card, src)"
+                            />
+                          </div>
                         </div>
-                      </div>
-                      <div class="card-tooltip-grid">
-                        <p class="card-tooltip-row"><strong class="card-tooltip-label">ID</strong><span class="card-tooltip-value">{{ card.CardID }}</span></p>
-                        <p class="card-tooltip-row"><strong class="card-tooltip-label">类型</strong><span class="card-tooltip-value">{{ translateType(card.Type) }}</span></p>
-                        <p class="card-tooltip-row"><strong class="card-tooltip-label">技能</strong><span class="card-tooltip-value">{{ translateSkill(card.Skill) }}</span></p>
-                        <p class="card-tooltip-row"><strong class="card-tooltip-label">属性</strong><span class="card-tooltip-value">{{ translateAttr(card.Attribute) }}</span></p>
+                        <div class="card-tooltip-grid">
+                          <p class="card-tooltip-row"><strong class="card-tooltip-label">ID</strong><span class="card-tooltip-value">{{ card.CardID }}</span></p>
+                          <p class="card-tooltip-row"><strong class="card-tooltip-label">类型</strong><span class="card-tooltip-value">{{ translateType(card.Type) }}</span></p>
+                          <p class="card-tooltip-row"><strong class="card-tooltip-label">技能</strong><span class="card-tooltip-value">{{ translateSkill(card.Skill) }}</span></p>
+                          <p class="card-tooltip-row"><strong class="card-tooltip-label">属性</strong><span class="card-tooltip-value">{{ translateAttr(card.Attribute) }}</span></p>
+                        </div>
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
             </template>
             <template v-else>
               <div class="member-row member-row-placeholder" aria-hidden="true">
@@ -115,125 +116,69 @@
                   class="member-card-placeholder"
                 ></span>
               </div>
-            </template>
-
-            <div v-if="shouldRenderEventHeavy(row) && getFesCards(row.event.memberCards).length > 0" class="member-row fes-row">
-              <img :src="`/elements/fes_${getFesType(row.event.memberCards) === 'bfes' ? 'bloom' : 'colorful'}.webp`" class="fes-type-icon" />
-              <div v-for="(card, fesIndex) in getFesCards(row.event.memberCards)" :key="`${card.CardID}-${fesIndex}`" class="member-card-box">
-                <div
-                  class="avatar-container"
-                  :data-unit="String(card.Affiliation || '').trim().toLowerCase()"
-                  :class="{ 'is-open': isCardTooltipOpen(row.key, card, `f-${fesIndex}`) }"
-                  :style="{ borderColor: getUnitColor(card.Affiliation) }"
-                  @mouseenter="handleCardTooltipEnter(row.key, card, `f-${fesIndex}`, $event)"
-                  @mouseleave="clearTooltipRaisedEvent(row.key)"
-                  @focusin="handleCardTooltipEnter(row.key, card, `f-${fesIndex}`, $event)"
-                  @focusout="clearTooltipRaisedEvent(row.key)"
-                  @click.stop="toggleCardTooltip(row.key, card, `f-${fesIndex}`, $event)"
-                  tabindex="0"
-                >
-                  <img :src="`/chars/${getCharAbbr(card.Name)}.png`" class="member-avatar" />
-                  <img v-if="hasAttributeIcon(card.Attribute)" :src="`/elements/attr_${card.Attribute.toLowerCase()}_v1.png`" class="card-attr-icon" />
-                  <img v-if="isVirtualSinger(card.Name)" :src="`/elements/unit_mini_${card.Affiliation.toLowerCase()}.png`" class="sub-unit-logo" />
-                  <div v-if="getMemberRibbonLabel(card)" class="lim-tag"><span class="lim-tag-text">{{ getMemberRibbonLabel(card) }}</span></div>
-                  <div class="stars-overlay">
-                    <img v-for="n in parseInt(card.Rarity)" :key="n" :src="'/elements/rarity_rstar.png'" class="star-icon" />
-                  </div>
-                  <div class="card-detail-tooltip" :style="getCardTooltipStyle(row.key, card, `f-${fesIndex}`)">
-                    <div v-if="shouldRenderCardTooltipContent(row.key, card, `f-${fesIndex}`)" class="card-tooltip-hero" :class="{ 'is-text-only': getVisibleCardTooltipImageList(card).length === 0 }">
-                      <div v-if="getVisibleCardTooltipImageList(card).length > 0" class="card-tooltip-media" :class="{ 'is-dual': getVisibleCardTooltipImageList(card).length > 1 }">
-                        <div
-                          v-for="src in getVisibleCardTooltipImageList(card)"
-                          :key="`card-tip-${row.key}-${card.CardID}-${fesIndex}-${src}`"
-                          class="card-tooltip-jacket-item"
-                        >
-                          <CardArtwork
-                            :src="src"
-                            class="card-tooltip-jacket"
-                            :show-frame="false"
-                            :show-attribute="false"
-                            :show-unit="false"
-                            :show-stars="false"
-                            :show-ribbon="false"
-                            :alt="`${card.Name || '角色'} 卡面`"
-                            @load="onCardTooltipImageLoad"
-                            @error="onCardTooltipImageError($event, card, src)"
-                          />
-                        </div>
-                      </div>
-                      <div class="card-tooltip-grid">
-                        <p class="card-tooltip-row"><strong class="card-tooltip-label">ID</strong><span class="card-tooltip-value">{{ card.CardID }}</span></p>
-                        <p class="card-tooltip-row"><strong class="card-tooltip-label">类型</strong><span class="card-tooltip-value">{{ translateType(card.Type) }}</span></p>
-                        <p class="card-tooltip-row"><strong class="card-tooltip-label">技能</strong><span class="card-tooltip-value">{{ translateSkill(card.Skill) }}</span></p>
-                        <p class="card-tooltip-row"><strong class="card-tooltip-label">属性</strong><span class="card-tooltip-value">{{ translateAttr(card.Attribute) }}</span></p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+              <div v-if="getEventPlaceholderMemberCount(row.event, 'fes') > 0" class="member-row fes-row member-row-placeholder" aria-hidden="true">
+                <span class="fes-type-icon-placeholder"></span>
+                <span
+                  v-for="n in getEventPlaceholderMemberCount(row.event, 'fes')"
+                  :key="`fes-placeholder-${row.key}-${n}`"
+                  class="member-card-placeholder"
+                ></span>
               </div>
-            </div>
-            <div v-else-if="getEventPlaceholderMemberCount(row.event, 'fes') > 0" class="member-row fes-row member-row-placeholder" aria-hidden="true">
-              <span class="fes-type-icon-placeholder"></span>
-              <span
-                v-for="n in getEventPlaceholderMemberCount(row.event, 'fes')"
-                :key="`fes-placeholder-${row.key}-${n}`"
-                class="member-card-placeholder"
-              ></span>
-            </div>
+            </template>
           </div>
 
           <div class="vs-section">
-            <template v-if="shouldRenderEventHeavy(row)">
-            <div class="vs-top-row">
-              <div v-if="row.event.virtual_singer" class="vs-list">
-                <img v-for="vs in parseVS(row.event.virtual_singer)" :key="vs" :src="`/chars/${getCharAbbr(vs)}.png`" :title="vs" class="vs-avatar" />
-              </div>
-              <div
-                class="song-tooltip"
-                :class="{ 'is-open': isSongTooltipOpen(row.key) }"
-                v-if="hasSongTooltip(row.event)"
-                :style="getSongTooltipStyle(row.key)"
-                @mouseenter="handleSongTooltipEnter(row.key, $event)"
-                @mouseleave="clearTooltipRaisedEvent(row.key)"
-                @focusin="handleSongTooltipEnter(row.key, $event)"
-                @focusout="clearTooltipRaisedEvent(row.key)"
-                @click.stop="toggleSongTooltip(row.key, $event)"
-              >
-                <span class="info-icon" aria-hidden="true">🎵</span>
-                <div class="tooltip-content">
-                  <div v-if="shouldRenderSongTooltipContent(row.key)" class="song-tooltip-hero">
-                    <div class="song-tooltip-jacket-wrap" :class="{ 'is-failed': !getSongTooltipImageSrc(row.event) }">
-                      <img crossorigin="anonymous" loading="lazy" decoding="async"
-                        :src="getSongTooltipImageSrc(row.event)"
-                        class="song-tooltip-jacket media-load-shimmer"
-                        :alt="`${getSongTitleText(row.event) || '歌曲'} 曲绘`"
-                        @load="onSongTooltipImageLoad"
-                        @error="onSongTooltipImageError"
-                      />
-                      <span class="song-tooltip-jacket-fallback">曲绘加载失败</span>
-                    </div>
-                    <div class="song-tooltip-grid">
-                      <p v-if="getSongIdText(row.event)" class="song-tooltip-row"><strong class="song-tooltip-label">歌曲ID</strong><span class="song-tooltip-value">{{ getSongIdText(row.event) }}</span></p>
-                      <p class="song-tooltip-row"><strong class="song-tooltip-label">书下曲</strong><span class="song-tooltip-value">{{ getSongTitleText(row.event) }}</span></p>
-                      <p v-if="row.event.song_alias" class="song-tooltip-row"><strong class="song-tooltip-label">别名</strong><span class="song-tooltip-value">{{ row.event.song_alias }}</span></p>
-                      <p class="song-tooltip-row"><strong class="song-tooltip-label">作曲</strong><span class="song-tooltip-value">{{ getSongComposerText(row.event) }}</span></p>
-                      <p class="song-tooltip-row"><strong class="song-tooltip-label">作词</strong><span class="song-tooltip-value">{{ getSongLyricistText(row.event) }}</span></p>
-                      <p class="song-tooltip-row"><strong class="song-tooltip-label">编曲</strong><span class="song-tooltip-value">{{ getSongArrangerText(row.event) }}</span></p>
+            <template v-if="renderRowContents">
+              <div class="vs-top-row">
+                <div v-if="row.event.virtual_singer" class="vs-list">
+                  <img v-for="vs in parseVS(row.event.virtual_singer)" :key="vs" :src="`/chars/${getCharAbbr(vs)}.png`" :title="vs" class="vs-avatar" />
+                </div>
+                <div
+                  class="song-tooltip"
+                  :class="{ 'is-open': isSongTooltipOpen(row.key) }"
+                  v-if="hasSongTooltip(row.event)"
+                  :style="getSongTooltipStyle(row.key)"
+                  @mouseenter="handleSongTooltipEnter(row.key, $event)"
+                  @mouseleave="clearTooltipRaisedEvent(row.key)"
+                  @focusin="handleSongTooltipEnter(row.key, $event)"
+                  @focusout="clearTooltipRaisedEvent(row.key)"
+                  @click.stop="toggleSongTooltip(row.key, $event)"
+                >
+                  <span class="info-icon" aria-hidden="true">🎵</span>
+                  <div class="tooltip-content">
+                    <div v-if="shouldRenderSongTooltipContent(row.key)" class="song-tooltip-hero">
+                      <div class="song-tooltip-jacket-wrap" :class="{ 'is-failed': !getSongTooltipImageSrc(row.event) }">
+                        <img crossorigin="anonymous" loading="lazy" decoding="async"
+                          :src="getSongTooltipImageSrc(row.event)"
+                          class="song-tooltip-jacket media-load-shimmer"
+                          :alt="`${getSongTitleText(row.event) || '歌曲'} 曲绘`"
+                          @load="onSongTooltipImageLoad"
+                          @error="onSongTooltipImageError"
+                        />
+                        <span class="song-tooltip-jacket-fallback">曲绘加载失败</span>
+                      </div>
+                      <div class="song-tooltip-grid">
+                        <p v-if="getSongIdText(row.event)" class="song-tooltip-row"><strong class="song-tooltip-label">歌曲ID</strong><span class="song-tooltip-value">{{ getSongIdText(row.event) }}</span></p>
+                        <p class="song-tooltip-row"><strong class="song-tooltip-label">书下曲</strong><span class="song-tooltip-value">{{ getSongTitleText(row.event) }}</span></p>
+                        <p v-if="row.event.song_alias" class="song-tooltip-row"><strong class="song-tooltip-label">别名</strong><span class="song-tooltip-value">{{ row.event.song_alias }}</span></p>
+                        <p class="song-tooltip-row"><strong class="song-tooltip-label">作曲</strong><span class="song-tooltip-value">{{ getSongComposerText(row.event) }}</span></p>
+                        <p class="song-tooltip-row"><strong class="song-tooltip-label">作词</strong><span class="song-tooltip-value">{{ getSongLyricistText(row.event) }}</span></p>
+                        <p class="song-tooltip-row"><strong class="song-tooltip-label">编曲</strong><span class="song-tooltip-value">{{ getSongArrangerText(row.event) }}</span></p>
+                      </div>
                     </div>
                   </div>
                 </div>
+                <img
+                  v-if="hasAttributeIcon(row.event.event_attribute)"
+                  :src="`/elements/attr_${row.event.event_attribute.toLowerCase()}_v1.png`"
+                  class="attr-icon attr-icon-inline"
+                  :title="translateAttr(row.event.event_attribute)"
+                />
               </div>
-              <img
-                v-if="hasAttributeIcon(row.event.event_attribute)"
-                :src="`/elements/attr_${row.event.event_attribute.toLowerCase()}_v1.png`"
-                class="attr-icon attr-icon-inline"
-                :title="translateAttr(row.event.event_attribute)"
-              />
-            </div>
-            <div class="song-mv-grid" v-if="hasSongTooltip(row.event)">
-              <span class="song-mv-pill is-3d" :class="{ 'is-empty': !hasSong3DMV(row.event) }">3D</span>
-              <span class="song-mv-pill is-2d" :class="{ 'is-empty': !hasSong2DMV(row.event) }">2D</span>
-            </div>
+              <div class="song-mv-grid" v-if="hasSongTooltip(row.event)">
+                <span class="song-mv-pill is-3d" :class="{ 'is-empty': !hasSong3DMV(row.event) }">3D</span>
+                <span class="song-mv-pill is-2d" :class="{ 'is-empty': !hasSong2DMV(row.event) }">2D</span>
+              </div>
             </template>
             <div v-else class="vs-section-placeholder" aria-hidden="true">
               <div class="vs-placeholder-row">
@@ -255,6 +200,7 @@
 import { isCompilationEvent } from '../../utils/compilationEvents.js';
 import { isPrecedentEventAvailable } from './precedentRecords.js';
 import { Info } from 'lucide-vue-next';
+import { computed } from 'vue';
 import CardArtwork from '../../components/ui/CardArtwork.vue';
 
 defineEmits(['open-precedents']);
@@ -278,9 +224,32 @@ const { hasSong3DMV, hasSong2DMV, getSongIdText, getSongTooltipImageSrc, onCardT
 const { getPredictStatus } = props.predictionEligibility;
 const { removePredict } = props.predictionEditor;
 const { getBoxTurnInRound } = props.eventOrdering;
-const { shouldRenderEventHeavy, getEventPlaceholderMemberCount, getEventPlaceholderVsCount } = props.progressiveRender;
+const { shouldRenderEventHeavy, keepEventRowStructure, forceRenderEventRow } = props.progressiveRender;
 const { getEventTypeLabel, translateType, translateSkill, translateAttr, getCharAbbr, getUnitColor, getCharColor, isVirtualSinger, isSpecialFestival, getNormalCards, getFesCards, getFesType, getMemberRibbonLabel, getTypeTagStyle, formatSeries, formatSeriesCompact, getEditorSeriesStyle, parseVS } = props.presentation;
 const { getVisibleCardTooltipImageList, onCardTooltipImageError } = props.cardMedia;
+const renderCardDecorations = computed(() => shouldRenderEventHeavy(props.row));
+const renderRowContents = computed(() => keepEventRowStructure.value || renderCardDecorations.value);
+const memberGroups = computed(() => {
+  const cards = props.row.event.memberCards;
+  const groups = [{ key: 'n', cards: getNormalCards(cards) }];
+  const fesCards = getFesCards(cards);
+  if (fesCards.length) groups.push({ key: 'f', cards: fesCards });
+  return groups.map(({ key, cards }) => ({
+    key,
+    cards: cards.map((card, index) => ({ card, slotKey: `${key}-${index}` })),
+  }));
+});
+
+const getEventPlaceholderMemberCount = (event, group = 'normal') => {
+  const cards = Array.isArray(event?.memberCards) ? event.memberCards : [];
+  return Math.min((group === 'fes' ? getFesCards(cards) : getNormalCards(cards)).length, 5);
+};
+const getEventPlaceholderVsCount = (event) => Math.min(parseVS(event?.virtual_singer).length, 3);
+
+const focusCard = (card, slotKey, event) => {
+  forceRenderEventRow(props.row.event.id);
+  handleCardTooltipEnter(props.row.key, card, slotKey, event);
+};
 </script>
 
 <style scoped>
