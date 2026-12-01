@@ -9,6 +9,7 @@ const CONTINUOUS_CORNER_ROLES = {
     'song-cover-album-group','song-cover-album-card','song-cover-album-extra','song-book-round-table-card','song-april-year-card'],
   compact: ['count-table','matrix-wrap','attr-summary-table','festival-card-table','score-attr-wrap','year-stats-wrap','song-list-wrap','song-insight-scroll','song-vs-event-image-group',
     'song-disclaimer','source-item-row','settings-help-popover','history-record-picker-menu','history-record-picker-option','pool-disable-popover'],
+  small: ['song-book-round-slot','song-book-round-missing'],
 };
 
 const corner=(radius,offset=0,curve=1.5)=>({radius,offset,curve});

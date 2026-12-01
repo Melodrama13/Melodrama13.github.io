@@ -69,7 +69,7 @@ const waitHistoryImageReady = (imgEl, timeoutMs = 2200) => new Promise((resolve)
   timer = window.setTimeout(finish, timeoutMs);
 });
 
-const syncHistoryExportCloneImagesWithSource = (sourceRoot, cloneRoot) => {
+const syncHistoryExportCloneImagesWithSource = (sourceRoot, cloneRoot, failedImages) => {
   if (!(sourceRoot instanceof HTMLElement) || !(cloneRoot instanceof HTMLElement)) return;
   const sourceImages = Array.from(sourceRoot.querySelectorAll('img'));
   const cloneImages = Array.from(cloneRoot.querySelectorAll('img'));
@@ -79,6 +79,11 @@ const syncHistoryExportCloneImagesWithSource = (sourceRoot, cloneRoot) => {
     const sourceImg = sourceImages[idx];
     const cloneImg = cloneImages[idx];
     if (!(cloneImg instanceof HTMLImageElement)) continue;
+    if (failedImages.has(sourceImg)) {
+      cloneImg.removeAttribute('srcset');
+      cloneImg.setAttribute('src', HISTORY_CAPTURE_IMAGE_PLACEHOLDER);
+      continue;
+    }
     const sourceUrl = String(sourceImg?.currentSrc || sourceImg?.getAttribute('src') || sourceImg?.src || '').trim();
 
     cloneImg.setAttribute('loading', 'eager');
@@ -102,7 +107,7 @@ const syncHistoryExportCloneImagesWithSource = (sourceRoot, cloneRoot) => {
   }
 };
 
-const preloadSingleHistoryImageUrlForCapture = (url, timeoutMs = 7000) => new Promise((resolve) => {
+const preloadSingleHistoryImageUrlForCapture = (url, timeoutMs, cancelPromise) => new Promise((resolve) => {
   const src = String(url || '').trim();
   if (!src) {
     resolve(false);
@@ -133,6 +138,7 @@ const preloadSingleHistoryImageUrlForCapture = (url, timeoutMs = 7000) => new Pr
     // Ignore unsupported attributes.
   }
   timer = window.setTimeout(() => finish(false), timeoutMs);
+  cancelPromise?.then(() => finish(false));
   img.src = src;
 });
 
@@ -142,18 +148,21 @@ const preloadHistoryImageUrlsForCapture = async (rootEl, options = {}) => {
   const concurrency = Number(options?.concurrency || 0) > 0 ? Number(options.concurrency) : 8;
   const timeoutMs = Number(options?.timeoutMs || 0) > 0 ? Number(options.timeoutMs) : 7000;
   const srcList = Array.from(rootEl.querySelectorAll('img'))
+    .filter(imgEl => !(imgEl.complete && imgEl.naturalWidth > 0))
     .map((imgEl) => String(imgEl?.currentSrc || imgEl?.getAttribute('src') || '').trim())
-    .filter(Boolean)
-    .slice(0, maxImages);
-  const uniq = [...new Set(srcList)];
+    .filter(src => src && !/^(?:blob|data):/i.test(src));
+  const uniq = [...new Set(srcList)].slice(0, maxImages);
   if (!uniq.length) return;
 
+  const deadline = performance.now() + timeoutMs;
   let cursor = 0;
   const workers = Array.from({ length: Math.max(1, Math.min(concurrency, uniq.length)) }).map(async () => {
-    while (cursor < uniq.length) {
+    while (cursor < uniq.length && !options.isCancelled?.()) {
+      const remaining = deadline - performance.now();
+      if (remaining <= 0) return;
       const idx = cursor;
       cursor += 1;
-      await preloadSingleHistoryImageUrlForCapture(uniq[idx], timeoutMs);
+      await preloadSingleHistoryImageUrlForCapture(uniq[idx], remaining, options.cancelPromise);
     }
   });
   await Promise.allSettled(workers);
@@ -166,53 +175,32 @@ const waitForHistoryExportAssets = async (rootEl, options = {}) => {
   const fontReady = (document?.fonts?.ready && typeof document.fonts.ready.then === 'function')
     ? document.fonts.ready.catch(() => undefined)
     : Promise.resolve();
-  const images = Array.from(rootEl.querySelectorAll('img')).slice(0, maxImages);
+  const images = Array.from(rootEl.querySelectorAll('img'))
+    .filter(imgEl => !(imgEl.complete && imgEl.naturalWidth > 0))
+    .slice(0, maxImages);
   const previousHints = new Map(images.map(image => [image, ['loading', 'decoding', 'fetchpriority'].map(name => [name, image.getAttribute(name)])]));
   images.forEach((imgEl) => {
     if (!(imgEl instanceof HTMLImageElement)) return;
-    const currentSrc = String(imgEl.currentSrc || imgEl.getAttribute('src') || '').trim();
     imgEl.setAttribute('loading', 'eager');
     imgEl.setAttribute('decoding', 'sync');
     if ('fetchPriority' in imgEl) {
       imgEl.fetchPriority = 'high';
     }
-    if (currentSrc) {
-      imgEl.setAttribute('src', currentSrc);
-    }
   });
 
+  let timer;
   try { await Promise.race([
     Promise.allSettled([
       fontReady,
       Promise.allSettled(images.map((imgEl) => waitHistoryImageReady(imgEl, Math.min(2400, maxWaitMs))))
     ]),
-    new Promise((resolve) => window.setTimeout(resolve, maxWaitMs))
+    new Promise((resolve) => { timer = window.setTimeout(resolve, maxWaitMs); })
   ]); } finally {
+    clearTimeout(timer);
     for (const [image, hints] of previousHints) for (const [name, value] of hints) {
       if (value === null) image.removeAttribute(name); else image.setAttribute(name, value);
     }
   }
-};
-
-const prewarmHistoryExportSourceRows = async (rows, deviceTier) => {
-  const rowEls = (Array.isArray(rows) ? rows : []).filter((row) => row instanceof HTMLElement);
-  if (rowEls.length === 0) return;
-
-  const maxImagesTotal = deviceTier === 'desktop' ? 1200 : 900;
-  const maxWaitMs = deviceTier === 'phone' ? 3800 : (deviceTier === 'tablet' ? 3400 : 3200);
-  let imageBudgetUsed = 0;
-  const tasks = [];
-
-  for (const rowEl of rowEls) {
-    if (imageBudgetUsed >= maxImagesTotal) break;
-    const imageCount = rowEl.querySelectorAll('img').length;
-    if (imageCount <= 0) continue;
-    const maxImages = Math.min(imageCount, maxImagesTotal - imageBudgetUsed);
-    imageBudgetUsed += maxImages;
-    tasks.push(waitForHistoryExportAssets(rowEl, { maxWaitMs, maxImages }));
-  }
-
-  await Promise.allSettled(tasks);
 };
 
 const sanitizeHistoryExportClone = (cloneRoot) => {
@@ -236,7 +224,7 @@ const sanitizeHistoryExportClone = (cloneRoot) => {
   });
 };
 
-const prepareHistoryExportClone = async (listEl, rows) => {
+const prepareHistoryExportClone = (listEl, rows, failedImages = new Set()) => {
   if (!(listEl instanceof HTMLElement) || !Array.isArray(rows) || rows.length === 0) return null;
 
   const listRect = listEl.getBoundingClientRect();
@@ -279,7 +267,7 @@ const prepareHistoryExportClone = async (listEl, rows) => {
 
   rows.forEach((row) => {
     const clonedRow = row.cloneNode(true);
-    syncHistoryExportCloneImagesWithSource(row, clonedRow);
+    syncHistoryExportCloneImagesWithSource(row, clonedRow, failedImages);
     sanitizeHistoryExportClone(clonedRow);
     cloneList.appendChild(clonedRow);
   });
@@ -289,31 +277,22 @@ const prepareHistoryExportClone = async (listEl, rows) => {
   host.appendChild(wrapper);
   document.body.appendChild(host);
 
-  await waitHistoryNextPaint();
-  await waitForHistoryExportAssets(cloneList, {
-    maxWaitMs: ports.capturePolicy.getHistoryCaptureDeviceTier() === 'phone' ? 3600 : 2800,
-    maxImages: Math.max(120, Math.min(900, cloneList.querySelectorAll('img').length + 80))
-  });
-  await preloadHistoryImageUrlsForCapture(cloneList, {
-    maxImages: Math.max(160, Math.min(1000, cloneList.querySelectorAll('img').length + 100)),
-    concurrency: ports.capturePolicy.getHistoryCaptureDeviceTier() === 'desktop' ? 12 : 6,
-    timeoutMs: ports.capturePolicy.getHistoryCaptureDeviceTier() === 'phone' ? 9000 : 7000
-  });
-  await waitHistoryNextPaint();
-
-  const rect = cloneList.getBoundingClientRect();
   return {
     host,
     target: cloneList,
-    width: Math.max(1, Math.ceil(cloneList.scrollWidth || cloneList.clientWidth || rect.width || cloneWidth)),
-    height: Math.max(1, Math.ceil(cloneList.scrollHeight || cloneList.clientHeight || rect.height || 1))
+    measureBounds: () => {
+      const rect = cloneList.getBoundingClientRect();
+      return {
+        width: Math.max(1, Math.ceil(cloneList.scrollWidth || cloneList.clientWidth || rect.width || cloneWidth)),
+        height: Math.max(1, Math.ceil(cloneList.scrollHeight || cloneList.clientHeight || rect.height || 1))
+      };
+    }
   };
 };
 
 
 return {
   waitHistoryNextPaint,
-  prewarmHistoryExportSourceRows,
   prepareHistoryExportClone,
   waitForHistoryExportAssets,
   preloadHistoryImageUrlsForCapture,

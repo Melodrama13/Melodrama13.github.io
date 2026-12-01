@@ -1,7 +1,8 @@
+import { isWebKitCapture } from '../../services/capture/captureSections.js';
 import { isViewportAtMost, UI_BREAKPOINTS } from '../../ui/breakpoints.js';
 import { getStaticCornerPaintElement } from '../../ui/staticCorners.js';
 
-export const syncCloneImagesWithSource = (sourceRoot, cloneRoot) => {
+export const syncCloneImagesWithSource = (sourceRoot, cloneRoot, failedImages) => {
   if (!(sourceRoot instanceof HTMLElement) || !(cloneRoot instanceof HTMLElement)) return;
   const sourceImages = Array.from(sourceRoot.querySelectorAll('img'));
   const cloneImages = Array.from(cloneRoot.querySelectorAll('img'));
@@ -11,7 +12,8 @@ export const syncCloneImagesWithSource = (sourceRoot, cloneRoot) => {
     const sourceImg = sourceImages[idx];
     const cloneImg = cloneImages[idx];
     const sourceUrl = String(sourceImg?.currentSrc || sourceImg?.getAttribute('src') || sourceImg?.src || '').trim();
-    const isBroken = sourceImg?.dataset?.failed === '1' || (sourceImg?.complete && sourceImg?.naturalWidth === 0);
+    const isBroken = failedImages?.has(sourceImg) || sourceImg.dataset.failed === '1'
+      || (sourceImg.complete && sourceImg.naturalWidth === 0);
 
     cloneImg.setAttribute('loading', 'eager');
     cloneImg.setAttribute('decoding', 'sync');
@@ -22,6 +24,8 @@ export const syncCloneImagesWithSource = (sourceRoot, cloneRoot) => {
     if (isBroken) {
       cloneImg.dataset.failed = '1';
       cloneImg.style.display = 'none';
+      cloneImg.closest('.song-jacket-media')?.classList.add('is-failed');
+      cloneImg.removeAttribute('srcset');
       cloneImg.setAttribute('src', CAPTURE_IMAGE_PLACEHOLDER);
     } else if (sourceUrl) {
       cloneImg.setAttribute('src', sourceUrl);
@@ -54,8 +58,22 @@ export const isRenderableSameOriginUrl = (rawUrl) => {
   }
 };
 
+const toLegacySrgbColor = (value) => {
+  const match = /^color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)(?: \/ ([\d.]+))?\)$/.exec(value);
+  if (!match) return value;
+  const channels = match.slice(1, 4).map(channel => Math.round(Number(channel) * 255));
+  return `rgba(${channels.join(', ')}, ${match[4] ?? '1'})`;
+};
+
 export const sanitizeSongCloneForExport = (cloneRoot) => {
   if (!(cloneRoot instanceof HTMLElement)) return;
+
+  cloneRoot.querySelector('.song-book-round-filters')?.remove();
+  // The html2canvas fallback only parses legacy CSS RGB color functions.
+  cloneRoot.querySelectorAll('.song-book-round-slot').forEach(slot => {
+    slot.style.backgroundColor = toLegacySrgbColor(slot.style.backgroundColor);
+    slot.style.borderColor = toLegacySrgbColor(slot.style.borderColor);
+  });
 
   // html-to-image in static deployment is more fragile with sticky cells.
   cloneRoot.querySelectorAll('.song-table thead th, .song-list-wrap.is-h-scroll .song-table th:nth-child(2), .song-list-wrap.is-h-scroll .song-table td:nth-child(2)').forEach((cell) => {
@@ -97,6 +115,7 @@ export const sanitizeSongCloneForExport = (cloneRoot) => {
 
 export const syncCloneBackgroundStylesWithSource = (sourceRoot, cloneRoot) => {
   if (!(sourceRoot instanceof HTMLElement) || !(cloneRoot instanceof HTMLElement)) return;
+  const usePlainBookRoundCorners = sourceRoot.id === 'panel-book-round-stats' && isWebKitCapture(sourceRoot);
   const sourceNodes = [sourceRoot, ...Array.from(sourceRoot.querySelectorAll('*'))];
   const cloneNodes = [cloneRoot, ...Array.from(cloneRoot.querySelectorAll('*'))];
   const pairCount = Math.min(sourceNodes.length, cloneNodes.length);
@@ -104,7 +123,8 @@ export const syncCloneBackgroundStylesWithSource = (sourceRoot, cloneRoot) => {
     const sourceEl = sourceNodes[idx];
     const cloneEl = cloneNodes[idx];
     if (!(sourceEl instanceof HTMLElement) || !(cloneEl instanceof HTMLElement)) continue;
-    const computed = window.getComputedStyle(getStaticCornerPaintElement(sourceEl));
+    const paintElement = getStaticCornerPaintElement(sourceEl);
+    const computed = window.getComputedStyle(paintElement);
     const background = String(computed.background || '').trim();
     const bgColor = String(computed.backgroundColor || '').trim();
     const bgImage = String(computed.backgroundImage || '').trim();
@@ -119,7 +139,20 @@ export const syncCloneBackgroundStylesWithSource = (sourceRoot, cloneRoot) => {
     if (bgImage && bgImage !== 'none') {
       cloneEl.style.backgroundImage = bgImage;
     }
-    if (sourceEl.hasAttribute('data-ui-static-corner')) continue;
+    if (sourceEl.hasAttribute('data-ui-static-corner')) {
+      if (usePlainBookRoundCorners && sourceEl.matches('.song-book-round-slot, .song-book-round-missing')) {
+        // Copy the visible stroke before the clone drops the masked surface.
+        if (sourceEl.classList.contains('song-book-round-slot')) {
+          cloneEl.style.borderColor = paintElement === sourceEl
+            ? computed.borderTopColor
+            : window.getComputedStyle(paintElement, '::after').backgroundColor;
+        }
+        cloneEl.removeAttribute('data-ui-static-corner');
+        cloneEl.removeAttribute('data-ui-static-fallback');
+        cloneEl.querySelector(':scope > .ui-static-corner-skin')?.remove();
+      }
+      continue;
+    }
     if (border && border !== '0px none rgb(0, 0, 0)') {
       cloneEl.style.border = border;
     } else if (borderColor && borderColor !== 'rgba(0, 0, 0, 0)') {

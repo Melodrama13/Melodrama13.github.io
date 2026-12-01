@@ -1,39 +1,45 @@
 <template>
-<UiSurfaceTransition kind="dialog">
-<div data-feature-view="card-capture-status" data-feature-page="cards"
+  <UiSurfaceTransition kind="dialog">
+    <div
       v-if="screenshotModalVisible"
+      data-feature-view="card-capture-status"
+      data-feature-page="cards"
       class="screenshot-export-modal-mask"
       @click.self="closeScreenshotModal"
     >
       <div class="screenshot-export-modal ui-motion-dialog-panel" :class="`is-${screenshotModalState}`" role="status" aria-live="polite">
-        <div class="screenshot-export-modal-head">
-          <div class="screenshot-export-modal-head-main">
-            <span
-              v-if="screenshotModalState === 'capturing' || screenshotModalState === 'retrying'"
-              class="screenshot-export-modal-spinner"
-              aria-hidden="true"
-            ></span>
-            <span class="screenshot-export-modal-title">{{ screenshotModalTitle }}</span>
-          </div>
-          <button
-            v-if="screenshotModalState === 'capturing' || screenshotModalState === 'retrying'"
-            class="pjsk-ui-action card-export-btn screenshot-export-modal-close-btn"
-            @click="forceCancelScreenshotExport"
-          >
-            取消
-          </button>
-        </div>
-        <p class="screenshot-export-modal-message">{{ screenshotModalMessage }}</p>
-        <div v-if="screenshotModalState === 'failed'" class="screenshot-export-modal-actions">
-          <button class="pjsk-ui-action card-export-btn screenshot-export-modal-btn" :disabled="isExportingPng" @click="retryScreenshotExport">重新截图</button>
-          <button class="pjsk-ui-action card-export-btn screenshot-export-modal-btn screenshot-export-modal-btn-secondary" :disabled="isExportingPng" @click="closeScreenshotModal">关闭</button>
-        </div>
+        <UiCaptureStatusPanel
+          legacy-class-prefix="screenshot-export-modal"
+          :state="screenshotModalState"
+          :title="screenshotModalTitle"
+          :message="screenshotModalMessage"
+          :details="screenshotModalDetails"
+          :can-retry="!!screenshotModalRetryTask && !isExportingPng"
+          :can-cancel="!!screenshotModalCancelTask"
+          @cancel="forceCancelScreenshotExport"
+          @retry="retryScreenshotExport"
+          @close="closeScreenshotModal"
+        />
       </div>
     </div>
-</UiSurfaceTransition>
+  </UiSurfaceTransition>
 </template>
 
 <script setup>
 import UiSurfaceTransition from '../../components/ui/UiSurfaceTransition.vue';
-defineProps(["screenshotModalVisible","closeScreenshotModal","screenshotModalState","screenshotModalTitle","forceCancelScreenshotExport","screenshotModalMessage","isExportingPng","retryScreenshotExport"]);
+import UiCaptureStatusPanel from '../../components/ui/UiCaptureStatusPanel.vue';
+
+defineProps({
+  screenshotModalVisible: Boolean,
+  screenshotModalState: String,
+  screenshotModalTitle: String,
+  screenshotModalMessage: String,
+  screenshotModalDetails: Object,
+  screenshotModalRetryTask: Function,
+  screenshotModalCancelTask: Function,
+  isExportingPng: Boolean,
+  forceCancelScreenshotExport: Function,
+  retryScreenshotExport: Function,
+  closeScreenshotModal: Function,
+});
 </script>

@@ -31,7 +31,7 @@
 
 />
 
-      <div class="stats-main">
+      <div class="stats-main" v-bind="bookRoundToastJacketAttrs">
         <div class="stats-main-head">
           <h1>乐曲统计</h1>
         </div>
@@ -109,11 +109,16 @@
             />
 
             <SongBookRoundStatsPanel
-  :isExportingPng="isExportingPng"
-  :exportSongPanelPng="exportSongPanelPng"
-  :bookRoundStats="bookRoundStats"
-
-/>
+              :is-exporting-png="isExportingPng"
+              :book-round-stats="bookRoundStats"
+              :viewport-width="viewportWidth"
+              :characters-by-unit="charactersByUnit"
+              :vs-names="VS_NAMES"
+              :get-character-avatar-src="getCharacterAvatarSrc"
+              @export-panel="exportSongPanelPng"
+              @show-song-title="showBookRoundSongTitle"
+              @clear-song-title="clearSongImageTitleToast"
+            />
 
             <SongAnotherVocalPanel
   :anotherImageMode="anotherImageMode"
@@ -258,16 +263,17 @@
     </div>
 
     <SongCaptureModal
-  :screenshotModalVisible="screenshotModalVisible"
-  :closeScreenshotModal="closeScreenshotModal"
-  :screenshotModalState="screenshotModalState"
-  :screenshotModalTitle="screenshotModalTitle"
-  :forceCancelScreenshotExport="forceCancelScreenshotExport"
-  :screenshotModalMessage="screenshotModalMessage"
-  :isExportingPng="isExportingPng"
-  :retryScreenshotExport="retryScreenshotExport"
-
-/>
+      :screenshot-modal-visible="screenshotModalVisible"
+      :screenshot-modal-state="screenshotModalState"
+      :screenshot-modal-title="screenshotModalTitle"
+      :screenshot-modal-message="screenshotModalMessage"
+      :screenshot-modal-details="screenshotModalDetails"
+      :can-cancel="Boolean(screenshotModalCancelTask)"
+      :can-retry="!isExportingPng && Boolean(screenshotModalRetryTask)"
+      :force-cancel-screenshot-export="forceCancelScreenshotExport"
+      :retry-screenshot-export="retryScreenshotExport"
+      :close-screenshot-modal="closeScreenshotModal"
+    />
   </div>
 </template>
 
@@ -326,7 +332,7 @@ const songStatsRootRef = ref(null);
 
 const { spoilerNow, spoilerClockTimer, includeDeletedSongsInStats } = createSongCatalogState();
 const { keyword, mvFilter, groupFilter, difficultySortKey, difficultySortMode, currentSongPage, songPageSize, songListWrapRef, isSongTableOverflowing, songTableResizeObserver } = createSongSearchState();
-const { isExportingPng, screenshotModalVisible, screenshotModalState, screenshotModalTitle, screenshotModalMessage, screenshotModalRetryTask, screenshotModalCancelTask, screenshotModalAutoCloseTimer, songExportLifecycle, activeSongExportToken } = createSongCaptureModalState();
+const { isExportingPng, screenshotModalVisible, screenshotModalState, screenshotModalTitle, screenshotModalMessage, screenshotModalDetails, screenshotModalRetryTask, screenshotModalCancelTask, screenshotModalAutoCloseTimer, songExportLifecycle, activeSongExportToken } = createSongCaptureModalState();
 const { anotherCardModeMap, anotherImageMode, anvoFillDisplay, anvoCoverOnly, anvoThreeDOnly, anvoTwoDOnly, anvoFillContentWidth } = createSongAnotherVocalState();
 const { duoCardExpandedMap, duoImageMode } = createSongPairStatsState();
 const { duoNameCompactMap, duoNameRefMap, duoPairGridRefMap, duoPairGridColumnMap, duoNameRaf, duoPairGridRaf, duoPairGridResizeObserver } = createSongPairLayoutState();
@@ -345,12 +351,13 @@ const { SPOILER_CLOCK_INTERVAL_MS, refreshSpoilerClock, normalizeSongRow, songs,
   props
 });
 
-const { clearScreenshotModalAutoClose, resetScreenshotModalState, setScreenshotModalState, setSongExportModalState, closeScreenshotModal, forceCancelScreenshotExport, retryScreenshotExport } = useSongCaptureModal({
+const { clearScreenshotModalAutoClose, startSongCapture, closeScreenshotModal, forceCancelScreenshotExport, retryScreenshotExport } = useSongCaptureModal({
   isExportingPng,
   screenshotModalVisible,
   screenshotModalState,
   screenshotModalTitle,
   screenshotModalMessage,
+  screenshotModalDetails,
   screenshotModalRetryTask,
   screenshotModalCancelTask,
   screenshotModalAutoCloseTimer,
@@ -376,11 +383,9 @@ const { SCROLL_SNAPSHOT_ANCHOR_SELECTOR, getAnchorNodesInStatsMain, findAnchorEl
   scheduleNavSync: (...args) => scheduleNavSync(...args)
 });
 
-const { waitPendingSongCaptureRenderTask, startSongCaptureRenderTask, getCaptureErrorText, hideExportControlsForLiveCapture, shouldCaptureLiveElementForExport, exportElementPng } = useSongElementCapture({
+const { exportElementPng } = useSongElementCapture({
   songCaptureRenderTracker,
-  setSongExportModalState: (...args) => setSongExportModalState(...args),
-  prepareSongExportClone: (...args) => prepareSongExportClone(...args),
-  screenshotModalCancelTask
+  prepareSongExportClone: (...args) => prepareSongExportClone(...args)
 });
 
 const { getNavAbbrFromName, getVsSingerBookSubtitle, characters, characterByName, charactersByUnit, unitColorMap, getAnotherCharacterSortOrder, normalizeCharacterName, getCharacterAvatarSrc, getAprilFoolCharacterIcon, getCharacterColor, getCharacterSingleMark, getCharacterAbbr, VS_ALIAS_MAP, VS_NAMES, parseVS, getUnitByChar, buildVsIconsFromNames, getUnitVsAvatarSrc, buildBookRoundVsIcons, getKnownCharacters } = useSongCharacters({
@@ -466,6 +471,29 @@ const { onSongJacketError, onSongJacketLoad, closeSongImageTitleToast, clearSong
   songStatsRootRef
 });
 
+const bookRoundToastJacketAttrs = computed(() => {
+  const jacketUrl = songImageTitleToast.value?.bookRoundJacketUrl;
+  if (!jacketUrl) return {};
+  return {
+    class: 'has-book-round-toast-jacket',
+    style: { '--book-round-toast-jacket': `url(${JSON.stringify(jacketUrl)})` },
+  };
+});
+
+const showBookRoundSongTitle = (event, title, options) => {
+  const previous = songImageTitleToast.value;
+  showSongImageTitle(event, title, options);
+  const current = songImageTitleToast.value;
+  if (current && current !== previous) {
+    current.bookRoundJacketUrl = songsById.value.get(options.songId)?.jacketUrl;
+  }
+};
+
+const handleSongToastPointerDown = (event) => {
+  if (event.target instanceof Element && event.target.closest('button.song-book-round-slot')) return;
+  handleDocumentPointerDownForSongToast(event);
+};
+
 const { makeSongTagSingle, makeSongTagAbbr, makeSongTagNumber, getSongTagColor, getSongTagImageColor, parseSeriesOrder, getBookRoundEventIdText, isBookRoundNumericEventId, compareBookRoundEventOrder, bookRoundStats, ocBookStatsByUnit, vsSongImageGroupOptions, vsSongImageGroupsByRow, getVsSongImageGroups, virtualSingerSongStats } = useSongCommissionedStats({
   getCharacterSingleMark: (...args) => getCharacterSingleMark(...args),
   getCharacterAbbr: (...args) => getCharacterAbbr(...args),
@@ -537,15 +565,12 @@ const { makeVsSingerNavAnchorId, makeOcBookUnitNavAnchorId, makeAnvoUnitNavAncho
   isMobileNav
 });
 
-const { loadImageForCanvasExport, getDisplayedCanvasExportImages, drawCanvasRoundRectPath, drawCanvasRoundedImage, drawCanvasCircleImage, exportAnvoFillCanvasPng } = useSongCanvasCapture({
+const { exportAnvoFillCanvasPng } = useSongCanvasCapture({
   canvasExportImageCache,
-  setSongExportModalState: (...args) => setSongExportModalState(...args),
   anotherVocalCards,
   getAnvoFillExportWidth: (...args) => getAnvoFillExportWidth(...args),
   getAnvoFillMetricsForWidth: (...args) => getAnvoFillMetricsForWidth(...args),
-  anvoMaxSongCount,
-  getCaptureErrorText: (...args) => getCaptureErrorText(...args),
-  screenshotModalCancelTask
+  anvoMaxSongCount
 });
 
 const { exportSongPanelPng } = useSongPanelCapture({
@@ -556,7 +581,7 @@ const { exportSongPanelPng } = useSongPanelCapture({
   snapshotDuoExpandedMap: (...args) => snapshotDuoExpandedMap(...args),
   snapshotVsSongCardModes: (...args) => snapshotVsSongCardModes(...args),
   snapshotOcBookExpandedMap: (...args) => snapshotOcBookExpandedMap(...args),
-  setSongExportModalState: (...args) => setSongExportModalState(...args),
+  startSongCapture,
   expandAnotherCardsForExport: (...args) => expandAnotherCardsForExport(...args),
   expandVsSongCardsForExport: (...args) => expandVsSongCardsForExport(...args),
   expandOcBookUnitsForExport: (...args) => expandOcBookUnitsForExport(...args),
@@ -598,7 +623,7 @@ useSongLifecycle({
   SPOILER_CLOCK_INTERVAL_MS,
   updateMobileNavState,
   handleWindowResize,
-  handleDocumentPointerDownForSongToast,
+  handleDocumentPointerDownForSongToast: handleSongToastPointerDown,
   handleDocumentKeydownForSongToast,
   closeSongImageTitleToast,
   bindViewportScrollTracking,

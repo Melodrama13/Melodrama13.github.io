@@ -4,7 +4,31 @@ import { setImageLoadingState } from './imageLoadingPresentation.js';
 const RETRY_DELAYS = [600, 1800];
 const REQUEST_TIMEOUT_MS = 15000;
 const MAX_ATTEMPTS = 3;
+const CAPTURE_REQUEST_TIMEOUT_MS = 10000;
+const MAX_CAPTURE_ATTEMPTS = 2;
+const DEFAULT_STALL_TIMEOUT_MS = 20000;
 const deferredSource = image => image.getAttribute('data-media-src') || image.getAttribute('data-card-src');
+const hasImagePixels = image => image.complete && image.naturalWidth > 0;
+const captureImageError = (code, message, imageResult) => Object.assign(new Error(message), { code, imageResult });
+const captureFailedSources = (sources, failedImages) => [...new Set(failedImages.map(image => new URL(sources.get(image), document.baseURI).pathname))];
+const captureResult = (sources, failedImages, timedOut, began) => ({
+  total: sources.size,
+  ready: sources.size - failedImages.length,
+  failed: failedImages.length,
+  timedOut,
+  elapsedMs: Math.max(0, performance.now() - began),
+  failedSources: captureFailedSources(sources, failedImages),
+  failedImages
+});
+const checkCaptureResult = (result, allowPartialFailure) => {
+  if (allowPartialFailure && result.total && !result.ready) {
+    throw captureImageError('image-all-failed', '导出图片全部加载失败', result);
+  }
+  if (!allowPartialFailure && result.timedOut) {
+    throw captureImageError('image-load-timeout', '图片加载超时，请稍后重试', result);
+  }
+  return result;
+};
 
 export const getMediaImageSource = image => {
   const source = image.getAttribute('src') || image.currentSrc || '';
@@ -19,11 +43,13 @@ export const isMediaImageUrl = source => {
 /** Shared card/jacket recovery; HTTP remains the cache, blobs only own display bytes. */
 export function createMediaImageRecovery(getRoot) {
   const images = new Map(), resources = new Map(), recovered = new Map(), objectUrls = new Map();
-  const captureTargets = new Set(), pausedRoots = new Set();
+  const captureTargets = new Map(), pausedRoots = new Set();
   const retryControls = createMediaImageRetryControls(retryImage);
   let running = false, active = 0, timer = 0, schedulePending = false, observer, mutations;
   const canRun = () => running && document.visibilityState !== 'hidden' && navigator.onLine !== false;
-  const limit = () => window.matchMedia?.('(hover: none) and (pointer: coarse)')?.matches ? 4 : 16;
+  const limit = () => window.matchMedia?.('(hover: none) and (pointer: coarse)')?.matches ? (captureTargets.size ? 6 : 4) : 16;
+  const hasAttempts = resource => resource.captureAttempts === undefined
+    ? resource.attempts < MAX_ATTEMPTS : resource.captureAttempts < MAX_CAPTURE_ATTEMPTS;
   const paused = image => [...pausedRoots].some(root => root.contains(image));
   const current = state => state.image.isConnected && getRoot()?.contains(state.image) && !paused(state.image)
     && state.image.getAttribute('src') === state.requestedSrc;
@@ -33,7 +59,7 @@ export function createMediaImageRecovery(getRoot) {
     return rect.width > 0 && rect.height > 0 && rect.bottom >= -160 && rect.top <= innerHeight + 160
       && rect.right >= -160 && rect.left <= innerWidth + 160;
   };
-  const requested = state => current(state) && (nearViewport(state.image) || [...captureTargets].some(root => root.contains(state.image)));
+  const requested = state => current(state) && (captureTargets.has(state.image) || nearViewport(state.image));
   const holder = image => image.closest('.song-jacket-media, .song-tooltip-jacket-wrap, .card-tooltip-jacket-item');
   const markFailed = image => {
     setImageLoadingState(image, 'error');
@@ -92,7 +118,7 @@ export function createMediaImageRecovery(getRoot) {
     if (!canRun() || active >= limit()) return;
     let next = Infinity;
     for (const resource of resources.values()) {
-      if (!resource.active && resource.attempts < MAX_ATTEMPTS && [...resource.images].some(requested)) next = Math.min(next, resource.retryAt);
+      if (!resource.active && hasAttempts(resource) && [...resource.images].some(requested)) next = Math.min(next, resource.retryAt);
     }
     if (Number.isFinite(next)) timer = window.setTimeout(pump, Math.max(0, next - performance.now()));
   };
@@ -105,11 +131,26 @@ export function createMediaImageRecovery(getRoot) {
       if (running) updateSchedule();
     });
   };
+  const setRequestTimeout = (resource, timeoutMs) => {
+    clearTimeout(resource.timeout);
+    const controller = resource.controller;
+    const remaining = Math.max(0, timeoutMs - (performance.now() - resource.startedAt));
+    resource.timeout = window.setTimeout(() => failedRequest(resource, controller, true), remaining);
+  };
+  const startCaptureBudget = resource => {
+    if (resource.captureAttempts !== undefined) return;
+    resource.captureAttempts = resource.active ? 1 : 0;
+    if (resource.active) setRequestTimeout(resource, CAPTURE_REQUEST_TIMEOUT_MS);
+    else if (resource.attempts >= MAX_ATTEMPTS) resource.retryAt = performance.now();
+  };
   const register = (image, source, failed = false, deferred = false) => {
     if (!(image instanceof HTMLImageElement) || !getRoot()?.contains(image) || paused(image) || !isMediaImageUrl(source)) return;
     source = new URL(source, document.baseURI).href;
     const previous = images.get(image);
-    if (previous?.source === source && current(previous)) return;
+    if (previous?.source === source && current(previous)) {
+      if (captureTargets.has(image)) startCaptureBudget(previous.resource);
+      return;
+    }
     forget(image);
     if (deferred) {
       image.removeAttribute('src'); releaseImage(image); delete image.dataset.loaded;
@@ -124,6 +165,7 @@ export function createMediaImageRecovery(getRoot) {
       resource.attempts = 1; resource.retryAt = performance.now() + RETRY_DELAYS[0];
     }
     const state = { image, source, resource, requestedSrc: image.getAttribute('src') };
+    if (captureTargets.has(image)) startCaptureBudget(resource);
     setImageLoadingState(image, resource.active ? 'loading' : failed ? 'error' : 'pending');
     resource.images.add(state); images.set(image, state); observer?.observe(image);
     schedule();
@@ -151,10 +193,11 @@ export function createMediaImageRecovery(getRoot) {
       } else if (image.complete && image.naturalWidth === 0 && image.getAttribute('src')) handleError(image);
     }
   };
-  const failedRequest = (resource, controller) => {
+  const failedRequest = (resource, controller, timedOut = false) => {
     if (resource.controller !== controller) return;
     for (const state of resource.images) if (current(state)) markFailed(state.image);
     releaseRequest(resource);
+    if (resource.captureAttempts !== undefined) resource.captureTimedOut = timedOut;
     resource.retryAt = performance.now() + RETRY_DELAYS[Math.min(1, resource.attempts - 1)];
     schedule();
   };
@@ -174,16 +217,18 @@ export function createMediaImageRecovery(getRoot) {
     if (!canRun()) return;
     for (const resource of resources.values()) {
       if (active >= limit()) break;
-      if (resource.active || resource.attempts >= MAX_ATTEMPTS || resource.retryAt > performance.now() || ![...resource.images].some(requested)) continue;
+      if (resource.active || !hasAttempts(resource) || resource.retryAt > performance.now() || ![...resource.images].some(requested)) continue;
       const firstLoad = resource.attempts === 0 && !resource.forceReload;
       resource.attempts++;
+      if (resource.captureAttempts !== undefined) resource.captureAttempts++;
       const controller = new AbortController();
       resource.controller = controller; resource.active = true; active++;
+      resource.startedAt = performance.now();
       for (const state of resource.images) if (current(state)) {
         retryControls.setLoading(state.image);
         setImageLoadingState(state.image, 'loading');
       }
-      resource.timeout = window.setTimeout(() => failedRequest(resource, controller), REQUEST_TIMEOUT_MS);
+      setRequestTimeout(resource, resource.captureAttempts === undefined ? REQUEST_TIMEOUT_MS : CAPTURE_REQUEST_TIMEOUT_MS);
       let objectUrl;
       // Repair the original HTTP cache entry, rather than caching a random retry URL.
       void fetch(resource.source, { mode: 'cors', credentials: 'same-origin', cache: firstLoad ? 'default' : 'reload', signal: controller.signal })
@@ -206,7 +251,7 @@ export function createMediaImageRecovery(getRoot) {
               recovered.set(state.image, { url: objectUrl, source: resource.source });
               state.image.setAttribute('data-media-source', resource.source);
               state.requestedSrc = objectUrl; markLoaded(state.image);
-              state.image.loading = [...captureTargets].some(root => root.contains(state.image)) ? 'eager' : 'lazy';
+              state.image.loading = captureTargets.has(state.image) ? 'eager' : 'lazy';
               state.image.src = objectUrl;
             }
           }
@@ -224,6 +269,7 @@ export function createMediaImageRecovery(getRoot) {
     if (!canRun()) {
       for (const resource of resources.values()) if (resource.active) {
         releaseRequest(resource); resource.attempts = Math.max(0, resource.attempts - 1);
+        if (resource.captureAttempts !== undefined) resource.captureAttempts = Math.max(0, resource.captureAttempts - 1);
       }
       return;
     }
@@ -261,59 +307,136 @@ export function createMediaImageRecovery(getRoot) {
     document.addEventListener('visibilitychange', resume);
     registerNode(getRoot());
   }
-  const prepareForCapture = async (root, cancelContext) => {
+  const prepareForCapture = async (roots, cancelContext, options = {}) => {
+    const { allowPartialFailure = false, onProgress, stallTimeoutMs = DEFAULT_STALL_TIMEOUT_MS } = options;
+    const began = performance.now();
     start();
-    const candidates = [...root.querySelectorAll('img')].filter(image => isMediaImageUrl(deferredSource(image) || recovered.get(image)?.source || image.getAttribute('src')));
-    if (!candidates.length) return;
-    captureTargets.add(root);
-    const previousLoading = new Map(candidates.map(image => [image, image.getAttribute('loading')]));
+    const sources = new Map();
+    for (const root of Array.isArray(roots) ? roots : [roots]) {
+      if (!(root instanceof Element)) continue;
+      for (const image of root.matches('img') ? [root] : root.querySelectorAll('img')) {
+        const source = getMediaImageSource(image);
+        if (!sources.has(image) && isMediaImageUrl(source)) sources.set(image, source);
+      }
+    }
+    const pendingInitial = [...sources.keys()].filter(image => !hasImagePixels(image)).length;
+    const maxTotalWaitMs = options.maxTotalWaitMs ?? Math.min(120000, Math.max(45000, 30000 + pendingInitial * 220));
+    const total = sources.size;
+    const captured = [];
     try {
-      for (const image of candidates) {
-        if (image.complete && image.naturalWidth > 0) continue;
-        register(image, deferredSource(image) || recovered.get(image)?.source || image.getAttribute('src'), image.dataset.failed === '1', true);
+      for (const [image, source] of sources) {
+        if (hasImagePixels(image)) continue;
+        const target = captureTargets.get(image);
+        if (target) target.count++;
+        else captureTargets.set(image, { count: 1, loading: image.getAttribute('loading') });
+        captured.push(image);
+        register(image, source, image.dataset.failed === '1', true);
+        if (image.getAttribute('src')?.startsWith('blob:')) image.loading = 'eager';
       }
       schedule();
-      const began = performance.now();
-      while (candidates.some(image => {
-        const state = images.get(image);
-        return state && (state.resource.active || state.resource.attempts < MAX_ATTEMPTS || image.getAttribute('src')?.startsWith('blob:'));
-      })) {
-        if (cancelContext?.isCancelled() || !running) throw new Error('export-cancelled');
-        if (performance.now() - began > 45000) throw new Error('图片加载超时，请稍后重试');
-        await new Promise(resolve => window.setTimeout(resolve, 80));
+      let lastProgressAt = began;
+      let previousReady = -1;
+      let previousFailed = -1;
+      while (true) {
+        if (cancelContext?.isCancelled?.() || !running) throw new Error('export-cancelled');
+        const failedImages = [];
+        const pendingImages = [];
+        let timedOut = false;
+        for (const image of sources.keys()) {
+          if (hasImagePixels(image)) continue;
+          const resource = images.get(image)?.resource;
+          const awaitingBlob = !image.complete && image.getAttribute('src')?.startsWith('blob:');
+          const awaitingRequest = resource && resources.get(resource.source) === resource && (resource.active || hasAttempts(resource));
+          if (awaitingBlob || awaitingRequest) pendingImages.push(image);
+          else {
+            failedImages.push(image);
+            timedOut ||= Boolean(resource?.captureTimedOut);
+          }
+        }
+        const now = performance.now();
+        const ready = total - failedImages.length - pendingImages.length;
+        if (ready + failedImages.length > previousReady + previousFailed) lastProgressAt = now;
+        const nextDeadline = Math.min(lastProgressAt + stallTimeoutMs, began + maxTotalWaitMs);
+        const stalled = pendingImages.length > 0 && now >= nextDeadline;
+        if (stalled) failedImages.push(...pendingImages.splice(0));
+        const failed = failedImages.length;
+        const pending = pendingImages.length;
+        if ((ready !== previousReady || failed !== previousFailed) && typeof onProgress === 'function') {
+          onProgress({ total, ready, failed, pending, failedSources: captureFailedSources(sources, failedImages) });
+        }
+        if (!pending) return checkCaptureResult(captureResult(sources, failedImages, stalled || timedOut, began), allowPartialFailure);
+        previousReady = ready;
+        previousFailed = failed;
+        await new Promise(resolve => window.setTimeout(resolve, Math.min(80, Math.max(0, nextDeadline - performance.now()))));
       }
     } finally {
-      captureTargets.delete(root);
-      for (const [image, loading] of previousLoading) {
+      for (const image of captured) {
+        const target = captureTargets.get(image);
+        if (--target.count) continue;
+        captureTargets.delete(image);
+        const { loading } = target;
         if (loading === null) image.removeAttribute('loading');
         else image.setAttribute('loading', loading);
       }
-      for (const resource of resources.values()) if (resource.active && ![...resource.images].some(requested)) {
-        releaseRequest(resource); resource.attempts = Math.max(0, resource.attempts - 1);
+      for (const resource of resources.values()) {
+        if (resource.captureAttempts === undefined || [...resource.images].some(state => captureTargets.has(state.image))) continue;
+        resource.captureAttempts = undefined;
+        resource.captureTimedOut = undefined;
+        if (!resource.active) continue;
+        if ([...resource.images].some(requested)) setRequestTimeout(resource, REQUEST_TIMEOUT_MS);
+        else {
+          releaseRequest(resource);
+          resource.attempts = Math.max(0, resource.attempts - 1);
+        }
       }
       schedule();
     }
   };
-  const loadForCanvas = async (source, cancelContext) => {
-    if (!isMediaImageUrl(source) || !getRoot()) return null;
+  const loadForCanvas = async (source, cancelContext, options = {}) => {
+    const began = performance.now();
+    const batch = Array.isArray(source);
+    const urls = [...new Set(batch ? source : [source])].filter(isMediaImageUrl);
+    const root = getRoot();
+    const canvasImages = new Map();
+    if (!urls.length || !root) return batch ? { ...captureResult(new Map(), [], false, began), images: canvasImages } : null;
     const host = document.createElement('div');
     host.setAttribute('data-media-capture', '');
     host.setAttribute('data-html2canvas-ignore', 'true');
     host.setAttribute('aria-hidden', 'true');
     host.style.cssText = 'position:fixed;left:-100000px;top:0;width:1px;height:1px;overflow:hidden;pointer-events:none;visibility:hidden';
-    const image = new Image();
-    image.width = image.height = 1;
-    image.loading = 'lazy'; image.decoding = 'async'; image.crossOrigin = 'anonymous';
-    image.setAttribute('data-media-src', source);
-    host.append(image); getRoot().append(host);
+    const sources = new Map();
+    for (const url of urls) {
+      const image = new Image();
+      image.width = image.height = 1;
+      image.loading = 'lazy'; image.decoding = 'async'; image.crossOrigin = 'anonymous';
+      image.setAttribute('data-media-src', url);
+      sources.set(image, url);
+      host.append(image);
+    }
+    root.append(host);
     try {
-      await prepareForCapture(host, cancelContext);
-      if (!image.naturalWidth) return null;
+      const result = await prepareForCapture(host, cancelContext, options);
+      const failedImages = new Set(result.failedImages);
       // A decoded canvas-only copy owns its pixels after the temporary display
       // URL is released. No hidden DOM or persistent blob URL cache is retained.
-      const decoded = new Image(); decoded.crossOrigin = 'anonymous'; decoded.src = image.src;
-      await decoded.decode();
-      return decoded;
+      await Promise.all([...sources].map(async ([image, url]) => {
+        if (failedImages.has(image)) return;
+        const decoded = new Image(); decoded.crossOrigin = 'anonymous'; decoded.src = image.src;
+        try {
+          await decoded.decode();
+          canvasImages.set(url, decoded);
+        } catch (error) {
+          if (!batch) throw error;
+          failedImages.add(image);
+        }
+      }));
+      if (cancelContext?.isCancelled?.()) throw new Error('export-cancelled');
+      if (!batch) return canvasImages.get(source) ?? null;
+      const decodedResult = captureResult(sources, [...failedImages], result.timedOut, began);
+      if (decodedResult.failed !== result.failed && typeof options.onProgress === 'function') {
+        options.onProgress({ total: decodedResult.total, ready: decodedResult.ready, failed: decodedResult.failed, pending: 0, failedSources: decodedResult.failedSources });
+      }
+      return { ...checkCaptureResult(decodedResult, options.allowPartialFailure), images: canvasImages };
     } finally { host.remove(); collect(); }
   };
   const stop = () => {

@@ -3,6 +3,8 @@ import { renderCaptureToCanvas as toCanvas } from '../../services/capture/captur
 import { getSiteMediaRecovery } from '../../utils/mediaImageRecovery.js';
 import { getCaptureBackgroundColor } from '../../services/capture/captureStyleContext.js';
 import { encodeCapturePng, downloadCapturePng } from '../../services/capture/capturePng.js';
+import { createCaptureDiagnostics } from '../../services/capture/captureDiagnostics.js';
+import { isCaptureCancelledError } from '../../services/capture/captureTaskControl.js';
 
 /** Capture owns its per-instance state and behavior.
  * Named peer ports are explicit, lazy references to preserve cross-feature initialization.
@@ -21,131 +23,116 @@ const getHistoryEventKeysFromExportRows = (rows) => {
 };
 
 const exportPredictedRangePng = async (options = {}) => {
+  options ??= {};
   const includeBirthdayRows = options?.includeBirthdayRows !== false;
   const onStatus = typeof options?.onStatus === 'function' ? options.onStatus : null;
   const cancelPromise = options?.cancelPromise || null;
   const isCancelled = typeof options?.isCancelled === 'function' ? options.isCancelled : (() => false);
-  const { rows, error } = ports.captureRange.getExportRowsInRange(includeBirthdayRows, {
-    rangeStartId: options?.rangeStartId,
-    rangeEndId: options?.rangeEndId
+  const range = [options.rangeStartId, options.rangeEndId].map(id => String(id || '').replace(/\D/g, '')).filter(Boolean);
+  const capture = createCaptureDiagnostics({
+    entry: '历史活动范围',
+    target: range.length ? '活动 ' + range.join('–') : '预测活动',
+    startedAt: options.startedAt,
+    onUpdate: details => {
+      if (isCancelled()) return;
+      const retrying = details.metrics.attempt?.current > 1;
+      const state = details.stage === 'encoding' ? 'exporting'
+        : ['success', 'warning', 'failed'].includes(details.stage) ? details.stage
+          : retrying ? 'retrying' : 'capturing';
+      onStatus?.({ state, stage: details.stage, details });
+    }
   });
-  if (error) return { ok: false, message: error };
-
-  ports.navigation.finishEditorLayoutTransition();
-  await nextTick();
-
-  const listEl = ports.navigation.listRef.value;
-  if (!listEl) return { ok: false, message: '历史列表尚未渲染完成。' };
 
   let exportClone = null;
-  const releaseExportRows = ports.progressiveRender.retainEventRowsForExport(getHistoryEventKeysFromExportRows(rows));
+  let releaseExportRows = null;
+  const checkCancelled = () => {
+    if (isCancelled()) throw new Error('export-cancelled');
+  };
   try {
+    capture.update();
+    const { rows, error } = ports.captureRange.getExportRowsInRange(includeBirthdayRows, {
+      rangeStartId: options.rangeStartId,
+      rangeEndId: options.rangeEndId
+    });
+    if (error) throw new Error(error);
+    ports.navigation.finishEditorLayoutTransition();
+    await nextTick();
+    const listEl = ports.navigation.listRef.value;
+    if (!listEl) throw new Error('历史列表尚未渲染完成。');
+
+    releaseExportRows = ports.progressiveRender.retainEventRowsForExport(getHistoryEventKeysFromExportRows(rows));
     const deviceTier = ports.capturePolicy.getHistoryCaptureDeviceTier();
     await nextTick();
     await ports.captureAssets.waitHistoryNextPaint();
-    if (isCancelled()) {
-      throw new Error('export-cancelled');
-    }
-    onStatus?.({
-      state: 'capturing',
-      stage: 'capturing',
-      message: '正在预热截图资源...'
+    checkCancelled();
+    const images = await getSiteMediaRecovery().prepareForCapture(rows, { isCancelled, cancelPromise }, {
+      allowPartialFailure: true,
+      onProgress: capture.onImageProgress
     });
-    for (const row of rows) await getSiteMediaRecovery().prepareForCapture(row, { isCancelled });
-    await ports.captureAssets.prewarmHistoryExportSourceRows(rows, deviceTier);
+    capture.onImageProgress(images);
+    checkCancelled();
+    capture.update({ stage: 'layout' });
+    exportClone = ports.captureAssets.prepareHistoryExportClone(listEl, rows, new Set(images.failedImages));
+    if (!exportClone?.target) throw new Error('没有可截图的历史活动行。');
+    const renderTarget = exportClone.target;
+    const imageCount = renderTarget.querySelectorAll('img').length;
     await ports.captureAssets.waitHistoryNextPaint();
-    exportClone = await ports.captureAssets.prepareHistoryExportClone(listEl, rows);
-    if (!exportClone?.target) {
-      return { ok: false, message: '导出截图准备失败。' };
+    await ports.captureAssets.waitForHistoryExportAssets(renderTarget, {
+      maxWaitMs: deviceTier === 'phone' ? 3600 : 2800,
+      maxImages: Math.max(120, Math.min(900, imageCount + 80))
+    });
+    checkCancelled();
+    await ports.captureAssets.preloadHistoryImageUrlsForCapture(renderTarget, {
+      maxImages: Math.max(160, Math.min(1000, imageCount + 100)),
+      concurrency: deviceTier === 'desktop' ? 12 : 6,
+      timeoutMs: deviceTier === 'phone' ? 9000 : 7000,
+      isCancelled,
+      cancelPromise
+    });
+    await ports.captureAssets.waitHistoryNextPaint();
+    checkCancelled();
+
+    const { width, height } = exportClone.measureBounds();
+    const scales = ports.capturePolicy.buildHistoryScaleCandidates({
+      bounds: { top: 0, width, height },
+      deviceTier,
+      deviceScale: Number(window.devicePixelRatio || 1),
+      useExperimentalHQ: !!options.experimentalHQ
+    });
+    const backgroundColor = getCaptureBackgroundColor(renderTarget, '#f4f7f6');
+    let lastError;
+    let blob;
+    for (const [index, scale] of scales.entries()) {
+      checkCancelled();
+      const canvasWidth = Math.max(1, Math.round(width * scale));
+      const canvasHeight = Math.max(1, Math.round(height * scale));
+      capture.startAttempt({ current: index + 1, total: scales.length, width, height, canvasWidth, canvasHeight, pixelRatio: scale, engine: 'html-to-image' });
+      const timeoutMs = ports.capturePolicy.computeHistoryCaptureTimeoutMs({ deviceTier, width, height, scale });
+      let abandoned = false;
+      const pendingCanvas = toCanvas(renderTarget, {
+        backgroundColor, width, height, canvasWidth, canvasHeight,
+        pixelRatio: 1, skipFonts: false, cacheBust: false, skipAutoScale: true,
+        imagePlaceholder: ports.captureAssets.HISTORY_CAPTURE_IMAGE_PLACEHOLDER,
+        onEngineFallback: progress => {
+          if (!abandoned && !isCancelled()) capture.onEngineFallback(progress);
+        }
+      }).then(canvas => {
+        if (abandoned && canvas) canvas.width = canvas.height = 0;
+        return canvas;
+      });
+      try {
+        const canvas = await ports.capturePolicy.withCaptureTimeout(pendingCanvas, timeoutMs, cancelPromise);
+        capture.update({ stage: 'encoding', metrics: { dimensions: { width, height, canvasWidth: canvas.width, canvasHeight: canvas.height } } });
+        blob = await encodeCapturePng(canvas, isCancelled);
+        break;
+      } catch (error) {
+        abandoned = true;
+        if (isCaptureCancelledError(error)) throw error;
+        lastError = error;
+        capture.attemptFailed(error);
+      }
     }
-
-    const blob = await (async () => {
-      const renderTarget = exportClone.target;
-      const bounds = {
-        top: 0,
-        width: exportClone.width,
-        height: exportClone.height
-      };
-      const deviceScale = Number(window.devicePixelRatio || 1);
-      const useExperimentalHQ = !!options?.experimentalHQ;
-      const scales = ports.capturePolicy.buildHistoryScaleCandidates({
-        bounds,
-        deviceTier,
-        deviceScale,
-        useExperimentalHQ
-      });
-      if (isCancelled()) {
-        throw new Error('export-cancelled');
-      }
-      const baseScale = Number(scales[0] || 1);
-      onStatus?.({
-        state: 'capturing',
-        stage: 'capturing',
-        baseScale,
-        deviceTier,
-        currentAttempt: 1,
-        totalAttempts: scales.length,
-        message: `正在导出「预测活动」... 基础清晰度 x${baseScale.toFixed(2)}`
-      });
-
-      let lastErr = null;
-      for (let idx = 0; idx < scales.length; idx += 1) {
-        const scale = scales[idx];
-        if (isCancelled()) {
-          throw new Error('export-cancelled');
-        }
-        if (idx > 0) {
-          onStatus?.({
-            state: 'retrying',
-            stage: 'retrying',
-            baseScale,
-            deviceTier,
-            currentAttempt: idx + 1,
-            totalAttempts: scales.length,
-            message: `截图失败，正在降级到清晰度 x${scale.toFixed(2)} 重试（${idx}/${Math.max(1, scales.length - 1)}）...`
-          });
-        }
-
-        try {
-          const timeoutMs = ports.capturePolicy.computeHistoryCaptureTimeoutMs({
-            deviceTier,
-            width: bounds.width,
-            height: bounds.height,
-            scale
-          });
-          await ports.captureAssets.waitForHistoryExportAssets(renderTarget, {
-            maxWaitMs: deviceTier === 'phone' ? 3000 : 2400,
-            maxImages: Math.max(120, Math.min(900, renderTarget.querySelectorAll('img').length + 80))
-          });
-          await ports.captureAssets.preloadHistoryImageUrlsForCapture(renderTarget, {
-            maxImages: Math.max(160, Math.min(1000, renderTarget.querySelectorAll('img').length + 100)),
-            concurrency: deviceTier === 'desktop' ? 12 : 6,
-            timeoutMs: deviceTier === 'phone' ? 9000 : 7000
-          });
-          await ports.captureAssets.waitHistoryNextPaint();
-
-          const canvasWidth = Math.max(1, Math.round(bounds.width * scale));
-          const canvasHeight = Math.max(1, Math.round(bounds.height * scale));
-          const canvas = await ports.capturePolicy.withCaptureTimeout(toCanvas(renderTarget, {
-            backgroundColor: getCaptureBackgroundColor(renderTarget, '#f4f7f6'),
-            width: bounds.width,
-            height: bounds.height,
-            canvasWidth,
-            canvasHeight,
-            pixelRatio: 1,
-            skipFonts: false,
-            cacheBust: false,
-            skipAutoScale: true,
-            imagePlaceholder: ports.captureAssets.HISTORY_CAPTURE_IMAGE_PLACEHOLDER
-          }), timeoutMs, cancelPromise);
-          return await encodeCapturePng(canvas, isCancelled);
-        } catch (err) {
-          lastErr = err;
-        }
-      }
-
-      throw lastErr || new Error('capture failed');
-    })();
+    if (!blob) throw lastError || new Error('截图没有生成画布。');
 
     const now = new Date();
     const y = now.getFullYear();
@@ -154,30 +141,22 @@ const exportPredictedRangePng = async (options = {}) => {
     const fallback = `pjsk-predict-snapshot-${y}${m}${d}`;
     const fileBaseName = ports.captureRange.sanitizeExportBaseName(options?.fileBaseName || fallback);
 
-    if (isCancelled()) throw new Error('export-cancelled');
+    checkCancelled();
     downloadCapturePng(blob, `${fileBaseName}.png`);
-    onStatus?.({
-      state: 'success',
-      stage: 'success',
-      message: '预测截图导出成功。'
-    });
-    return { ok: true, message: '预测截图导出成功。' };
+    const details = capture.finish({ fileSizeBytes: blob.size });
+    return { ok: true, message: details.warnings[0] || '预测截图导出成功。', details };
   } catch (err) {
-    if (isCancelled() || String(err?.message || '').includes('export-cancelled')) {
+    if (isCancelled() || isCaptureCancelledError(err)) {
       return { ok: false, cancelled: true, message: '已取消截图。' };
     }
     console.error('导出预测截图失败', err);
-    onStatus?.({
-      state: 'failed',
-      stage: 'failed',
-      message: '导出失败，可能是渲染问题，再试一次没准行，这次你一定要成功。'
-    });
-    return { ok: false, message: '导出失败，可能是渲染问题，再试一次没准行，这次你一定要成功。' };
+    const details = capture.fail(err);
+    return { ok: false, message: details.errorInfo.reason, details };
   } finally {
     if (exportClone?.host instanceof HTMLElement) {
       exportClone.host.remove();
     }
-    releaseExportRows();
+    releaseExportRows?.();
   }
 };
 

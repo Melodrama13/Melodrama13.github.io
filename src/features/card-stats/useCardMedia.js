@@ -91,6 +91,9 @@ export function useCardMedia(inputs) {
     startMediaRecovery: () => recovery.resumeRoot(inputs.cardStatsRootRef?.value),
     stopMediaRecovery: () => recovery.pauseRoot(inputs.cardStatsRootRef?.value),
     disposeMediaRecovery: () => recovery.disposeRoot(inputs.cardStatsRootRef?.value),
-    prepareMediaForCapture: recovery.prepareForCapture,
+    prepareMediaForCapture: (root, cancelContext, onProgress) => recovery.prepareForCapture(root, cancelContext, {
+      allowPartialFailure: true,
+      onProgress,
+    }),
   };
 }

@@ -36,7 +36,7 @@ export const waitForCaptureImageReady = (imgEl, timeoutMs = 2200) => new Promise
  * Defaults to 2600 ms and 72 images, with each image wait capped at 2400 ms.
  * Reaching the deadline does not cancel font/image work or underlying requests.
  * @param {unknown} rootEl
- * @param {{ maxWaitMs?: number | string, maxImages?: number | string } | null} [options={}]
+ * @param {{ maxWaitMs?: number | string, maxImages?: number | string, filterImage?: (image: HTMLImageElement) => boolean } | null} [options={}]
  * @returns {Promise<void>}
  */
 export const waitForCaptureAssetsReady = async (rootEl, options = {}) => {
@@ -47,7 +47,9 @@ export const waitForCaptureAssetsReady = async (rootEl, options = {}) => {
   const fontReadyPromise = (document?.fonts?.ready && typeof document.fonts.ready.then === 'function')
     ? document.fonts.ready.catch(() => undefined)
     : Promise.resolve();
-  const images = Array.from(rootEl.querySelectorAll('img')).slice(0, maxImages);
+  const images = Array.from(rootEl.querySelectorAll('img'))
+    .filter(img => !(img.complete && img.naturalWidth > 0) && (options?.filterImage?.(img) ?? true))
+    .slice(0, maxImages);
   const imageReadyPromise = Promise.allSettled(images.map((img) => waitForCaptureImageReady(img, Math.min(2400, maxWaitMs))));
 
   await Promise.race([

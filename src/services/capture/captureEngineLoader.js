@@ -19,8 +19,21 @@ const createFallbackCanvas = (element, width, height, scale) => {
     if (canvas.getContext('2d')) return { canvas, scale: candidate };
   }
   canvas.width = canvas.height = 0;
-  throw new Error('浏览器无法分配长图画布');
+  throw Object.assign(new Error('浏览器无法分配长图画布'), { code: 'canvas-allocation' });
 };
+
+const loadRenderer = (load, exportName) => Promise.resolve().then(load)
+  .then(module => {
+    const render = module?.[exportName];
+    if (typeof render !== 'function') throw new TypeError(`Capture module did not export ${exportName}`);
+    return render;
+  })
+  .catch(cause => {
+    const error = new Error(cause?.message || String(cause), { cause });
+    error.name = cause?.name || error.name;
+    error.code = 'engine-load-failed';
+    throw error;
+  });
 
 /** Lazily load capture libraries; failed imports can be retried by a new task. */
 export const createCaptureEngineLoader = ({
@@ -32,8 +45,7 @@ export const createCaptureEngineLoader = ({
 
   const getToCanvas = () => {
     if (!toCanvasPromise) {
-      toCanvasPromise = Promise.resolve().then(loadToCanvas)
-        .then(module => module.toCanvas)
+      toCanvasPromise = loadRenderer(loadToCanvas, 'toCanvas')
         .catch(error => { toCanvasPromise = undefined; throw error; });
     }
     return toCanvasPromise;
@@ -41,8 +53,7 @@ export const createCaptureEngineLoader = ({
 
   const getHtmlCapture = () => {
     if (!htmlCapturePromise) {
-      htmlCapturePromise = Promise.resolve().then(loadHtmlCapture)
-        .then(module => module.default)
+      htmlCapturePromise = loadRenderer(loadHtmlCapture, 'default')
         .catch(error => { htmlCapturePromise = undefined; throw error; });
     }
     return htmlCapturePromise;
@@ -74,15 +85,23 @@ export const createCaptureEngineLoader = ({
           // Check the final backing store before html2canvas acquires its context.
           const surface = createFallbackCanvas(element, width, height,
             options?.skipAutoScale ? scale : Math.min(scale, 16384 / Math.max(width, height)));
-          return await htmlRender(element, {
-            width, height,
-            ...surface,
-            backgroundColor: options?.backgroundColor ?? null,
-            useCORS: true,
-            allowTaint: false,
-            logging: false,
-            ignoreElements: node => !filter(node)
-          });
+          try {
+            if (typeof options?.onEngineFallback === 'function') {
+              options.onEngineFallback({ from: 'html-to-image', to: 'html2canvas', scale: surface.scale });
+            }
+            return await htmlRender(element, {
+              width, height,
+              ...surface,
+              backgroundColor: options?.backgroundColor ?? null,
+              useCORS: true,
+              allowTaint: false,
+              logging: false,
+              ignoreElements: node => !filter(node)
+            });
+          } catch (fallbackError) {
+            surface.canvas.width = surface.canvas.height = 0;
+            throw fallbackError;
+          }
         }
       } finally { restoreCorners(); restore(); }
     },

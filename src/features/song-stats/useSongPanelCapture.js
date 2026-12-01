@@ -2,6 +2,9 @@ import { nextTick } from 'vue';
 import { waitNextPaint } from './songFormatters.js';
 import { isViewportAtMost, UI_BREAKPOINTS } from '../../ui/breakpoints.js';
 import { dismissTransientOverlays } from '../../ui/transientOverlays.js';
+import { downloadCapturePng } from '../../services/capture/capturePng.js';
+import { isCaptureCancelledError } from '../../services/capture/captureTaskControl.js';
+import { formatExportTimestamp, sanitizeExportFileName } from './songCaptureFiles.js';
 
 /** Explicit dependencies keep this feature instance isolated. Effects connect after page composition. */
 export function useSongPanelCapture({
@@ -12,7 +15,7 @@ export function useSongPanelCapture({
   snapshotDuoExpandedMap,
   snapshotVsSongCardModes,
   snapshotOcBookExpandedMap,
-  setSongExportModalState,
+  startSongCapture,
   expandAnotherCardsForExport,
   expandVsSongCardsForExport,
   expandOcBookUnitsForExport,
@@ -39,16 +42,10 @@ const exportSongPanelPng = async (panelId, title) => {
   const prevVsSongModes = snapshotVsSongCardModes();
   const prevOcBookExpanded = snapshotOcBookExpandedMap();
 
+  const session = startSongCapture(exportToken, title || '当前模块', () => exportSongPanelPng(panelId, title));
   try {
     const targetEl = document.getElementById(panelId);
-    if (!targetEl) {
-      setSongExportModalState(exportToken, {
-        state: 'failed',
-        title: '截图失败',
-        message: '未找到可导出的区域。'
-      });
-      return;
-    }
+    if (!targetEl) throw new Error('未找到可导出的区域');
     if (panelId === 'panel-another-vocal') {
       expandAnotherCardsForExport();
     } else if (panelId === 'panel-vs-song-stats') {
@@ -61,29 +58,29 @@ const exportSongPanelPng = async (panelId, title) => {
 
     await nextTick();
     await waitNextPaint();
+    if (session.cancelContext.isCancelled()) throw new Error('export-cancelled');
     const useAnvoFillCanvasMode = panelId === 'panel-another-vocal'
       && !!anotherImageMode.value
       && (
         isViewportAtMost(Number(window?.innerWidth || 0), UI_BREAKPOINTS.tabletMax)
         || isAnvoFillModeActive.value
       );
-    if (useAnvoFillCanvasMode) {
-      await exportAnvoFillCanvasPng(title, {
-        taskLabel: title,
-        exportToken,
-        retryTask: () => exportSongPanelPng(panelId, title)
-      });
-    } else {
-      await exportElementPng(targetEl, title, {
-        taskLabel: title,
-        exportToken,
+    const blob = useAnvoFillCanvasMode
+      ? await exportAnvoFillCanvasPng(title, session)
+      : await exportElementPng(targetEl, session, {
         // Keep both display modes consistent, including WebKit's large overviews.
-        useHtmlCanvas: panelId === 'panel-cover-album-stats',
-        retryTask: () => exportSongPanelPng(panelId, title)
+        useHtmlCanvas: panelId === 'panel-cover-album-stats'
       });
-    }
+    if (session.cancelContext.isCancelled()) throw new Error('export-cancelled');
+    const fileName = sanitizeExportFileName(`${title || '乐曲统计'}_${formatExportTimestamp()}`);
+    downloadCapturePng(blob, `${fileName}.png`);
+    session.complete(blob.size);
   } catch (error) {
-    console.error('导出乐曲统计 PNG 失败', error);
+    if (isCaptureCancelledError(error)) {
+      session.dismiss();
+    } else {
+      session.fail(error);
+    }
   } finally {
     anotherCardModeMap.value = prevAnotherModes;
     duoCardExpandedMap.value = prevDuoExpanded;

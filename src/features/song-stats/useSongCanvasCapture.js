@@ -1,6 +1,4 @@
-import { createCaptureCancelContext, isCaptureCancelledError } from '../../services/capture/captureTaskControl.js';
-import { formatExportTimestamp, sanitizeExportFileName } from './songCaptureFiles.js';
-import { downloadCapturePng, renderCapturePng } from '../../services/capture/capturePng.js';
+import { renderCapturePng } from '../../services/capture/capturePng.js';
 import { getMediaImageSource, getSiteMediaRecovery, isMediaImageUrl } from '../../utils/mediaImageRecovery.js';
 
 /** Per-instance state owned by SongCanvasCapture. */
@@ -12,61 +10,50 @@ return { canvasExportImageCache };
 /** Explicit dependencies keep this feature instance isolated. Effects connect after page composition. */
 export function useSongCanvasCapture({
   canvasExportImageCache,
-  setSongExportModalState,
   anotherVocalCards,
   getAnvoFillExportWidth,
   getAnvoFillMetricsForWidth,
-  anvoMaxSongCount,
-  getCaptureErrorText,
-  screenshotModalCancelTask
+  anvoMaxSongCount
 }) {
-const loadImageForCanvasExport = (src, timeoutMs = 8000, cancelContext = null) => {
-  const url = String(src || '').trim();
-  if (!url) return Promise.resolve(null);
-  const displayed = getDisplayedCanvasExportImages().get(url);
-  if (displayed) return Promise.resolve(displayed);
-  if (canvasExportImageCache.has(url)) return canvasExportImageCache.get(url);
-
-  const task = isMediaImageUrl(url)
-    ? getSiteMediaRecovery().loadForCanvas(url, cancelContext).catch(error => { if (isCaptureCancelledError(error)) throw error; return null; })
-    : new Promise((resolve) => {
+const loadOrdinaryImage = (url, timeoutMs, cancelContext) => new Promise(resolve => {
     const img = new Image();
-    let timer = 0;
     let done = false;
+    let timer;
     const finish = (value) => {
       if (done) return;
       done = true;
-      if (timer) clearTimeout(timer);
+      clearTimeout(timer);
       img.onload = null;
       img.onerror = null;
+      if (!value) img.removeAttribute('src');
       resolve(value);
     };
+    if (cancelContext?.isCancelled()) {
+      finish(null);
+      return;
+    }
     img.onload = () => finish(img);
     img.onerror = () => finish(null);
-    try {
-      // Anvo's fill export draws these images directly onto a canvas.  They
-      // must be fetched in CORS mode even when an equivalent image is already
-      // visible in the page, otherwise toBlob() can fail with a tainted canvas
-      // on the deployed site.
-      img.crossOrigin = 'anonymous';
-      img.referrerPolicy = 'no-referrer';
-      img.decoding = 'async';
-      img.loading = 'eager';
-    } catch (_) {
-      // Ignore unsupported image hints.
-    }
-    timer = window.setTimeout(() => finish(null), timeoutMs);
+    // A cross-origin image displayed without CORS can taint the export canvas.
+    img.crossOrigin = 'anonymous';
+    img.referrerPolicy = 'no-referrer';
+    img.decoding = 'async';
+    img.loading = 'eager';
+    timer = setTimeout(() => finish(null), timeoutMs);
+    void cancelContext?.cancelPromise.then(() => finish(null));
     img.src = url;
-  });
-  canvasExportImageCache.set(url, task);
-  void task.then((image) => {
-    // A transient network failure must not poison every later export in the
-    // same tab. Successful decoded images remain reusable.
-    if (!image && canvasExportImageCache.get(url) === task) {
-      canvasExportImageCache.delete(url);
-    }
-  }, () => { if (canvasExportImageCache.get(url) === task) canvasExportImageCache.delete(url); });
-  return task;
+});
+
+const loadImageForCanvasExport = async (src, timeoutMs = 8000, cancelContext = null) => {
+  const url = String(src || '').trim();
+  if (!url) return null;
+  const reusable = getDisplayedCanvasExportImages().get(url) || canvasExportImageCache.get(url);
+  if (reusable) return reusable;
+  const image = isMediaImageUrl(url)
+    ? await getSiteMediaRecovery().loadForCanvas(url, cancelContext)
+    : await loadOrdinaryImage(url, timeoutMs, cancelContext);
+  if (image) canvasExportImageCache.set(url, image);
+  return image;
 };
 
 const getDisplayedCanvasExportImages = () => {
@@ -88,12 +75,94 @@ const getDisplayedCanvasExportImages = () => {
     if (isSameOrigin || img.crossOrigin === 'anonymous') {
       images.set(url, img);
       const source = getMediaImageSource(img);
+      if (!source) return;
       images.set(source, img);
       const canonical = new URL(source, window.location.href);
       images.set(canonical.href, img);
       if (canonical.origin === window.location.origin) images.set(`${canonical.pathname}${canonical.search}${canonical.hash}`, img);
     }
   });
+  return images;
+};
+
+const prepareCanvasImages = async (cards, cancelContext, onProgress) => {
+  const urls = new Set();
+  for (const card of cards) {
+    if (card?.avatar) urls.add(card.avatar);
+    for (const song of card?.songs || []) {
+      if (song?.jacketUrl) urls.add(song.jacketUrl);
+    }
+  }
+
+  const displayedImages = getDisplayedCanvasExportImages();
+  const images = new Map();
+  const mediaUrls = [];
+  const ordinaryUrls = [];
+  for (const url of urls) {
+    const reusable = displayedImages.get(url) || canvasExportImageCache.get(url);
+    if (reusable) images.set(url, reusable);
+    else if (isMediaImageUrl(url)) mediaUrls.push(url);
+    else ordinaryUrls.push(url);
+  }
+
+  const reused = images.size;
+  let mediaProgress = { ready: 0, failed: 0, failedSources: [] };
+  let ordinaryReady = 0;
+  const ordinaryFailed = [];
+  const notify = () => {
+    if (cancelContext.isCancelled()) return;
+    const ready = reused + mediaProgress.ready + ordinaryReady;
+    const failed = mediaProgress.failed + ordinaryFailed.length;
+    onProgress({
+      total: urls.size,
+      ready,
+      failed,
+      pending: urls.size - ready - failed,
+      failedSources: [...mediaProgress.failedSources, ...ordinaryFailed]
+    });
+  };
+  notify();
+
+  const loadMedia = async () => {
+    if (!mediaUrls.length) return;
+    try {
+      mediaProgress = await getSiteMediaRecovery().loadForCanvas(mediaUrls, cancelContext, {
+        allowPartialFailure: true,
+        onProgress: progress => {
+          mediaProgress = progress;
+          notify();
+        }
+      });
+      for (const [url, image] of mediaProgress.images) {
+        images.set(url, image);
+        canvasExportImageCache.set(url, image);
+      }
+    } catch (error) {
+      // A failed subset can still be drawn as placeholders if other images loaded.
+      if (error?.code !== 'image-all-failed' || !error.imageResult) throw error;
+      mediaProgress = error.imageResult;
+    }
+    notify();
+  };
+  await Promise.all([
+    loadMedia(),
+    ...ordinaryUrls.map(async url => {
+      const image = await loadOrdinaryImage(url, 10000, cancelContext);
+      if (cancelContext.isCancelled()) return;
+      if (image) {
+        images.set(url, image);
+        canvasExportImageCache.set(url, image);
+        ordinaryReady += 1;
+      } else {
+        ordinaryFailed.push(url);
+      }
+      notify();
+    })
+  ]);
+  if (cancelContext.isCancelled()) throw new Error('export-cancelled');
+  if (urls.size && !images.size) {
+    throw Object.assign(new Error('所有导出图片均加载失败'), { code: 'image-all-failed' });
+  }
   return images;
 };
 
@@ -158,22 +227,11 @@ const drawCanvasCircleImage = (ctx, img, cx, cy, radius) => {
   ctx.stroke();
 };
 
-const exportAnvoFillCanvasPng = async (title, options = {}) => {
-  const exportToken = options?.exportToken;
-  const setModal = (payload) => setSongExportModalState(exportToken, payload);
+const exportAnvoFillCanvasPng = async (title, { capture, cancelContext, showRendering, showEncoding }) => {
   const cards = anotherVocalCards.value || [];
-  if (!cards.length) {
-    setModal({
-      state: 'failed',
-      title: '截图失败',
-      message: '没有可导出的 Anvo 数据。'
-    });
-    return;
-  }
-
-  const cancelContext = createCaptureCancelContext();
-  const exportLabel = String(options?.taskLabel || title || 'Anvo');
-  const startedAt = performance.now();
+  if (!cards.length) throw new Error('没有可导出的 Anvo 数据');
+  const imageMap = await prepareCanvasImages(cards, cancelContext, capture.onImageProgress);
+  capture.update({ stage: 'layout' });
   const width = getAnvoFillExportWidth();
   const metrics = getAnvoFillMetricsForWidth(width);
   const maxSongCount = Math.max(1, anvoMaxSongCount.value);
@@ -185,56 +243,12 @@ const exportAnvoFillCanvasPng = async (title, options = {}) => {
   const gridHeight = cardTopPad + headHeight + maxSongCount * rowHeight + 4;
   const height = outerPad * 2 + titleHeight + gridHeight;
 
-  setModal({
-    state: 'capturing',
-    title: '截图中',
-    message: `正在绘制 ${exportLabel} 铺满导出画布...`,
-    cancelTask: cancelContext.cancel
-  });
-
-  try {
-    const panel = document.getElementById('panel-another-vocal');
-    if (panel) await getSiteMediaRecovery().prepareForCapture(panel, cancelContext);
-    const imageUrls = new Set();
-    cards.forEach((card) => {
-      if (card?.avatar) imageUrls.add(card.avatar);
-      (card?.songs || []).forEach((song) => {
-        if (song?.jacketUrl) imageUrls.add(song.jacketUrl);
+  return renderCapturePng(async pixelScale => {
+      await new Promise(resolve => {
+        if (document.visibilityState === 'hidden') setTimeout(resolve, 0);
+        else requestAnimationFrame(() => setTimeout(resolve, 0));
       });
-    });
-
-    // Reuse already-decoded, CORS-safe images from the live Anvo panel first.
-    // This avoids downloading hundreds of visible jackets for a second time.
-    const imageMap = getDisplayedCanvasExportImages();
-    const entries = [...imageUrls];
-    const missingEntries = entries.filter((src) => !imageMap.has(src));
-    let loadedCount = 0;
-    let cursor = 0;
-    const workerCount = Math.min(12, missingEntries.length);
-    const workers = Array.from({ length: workerCount }, async () => {
-      while (cursor < missingEntries.length) {
-        const index = cursor;
-        cursor += 1;
-        if (cancelContext.isCancelled()) throw new Error('export-cancelled');
-        const src = missingEntries[index];
-        const img = await loadImageForCanvasExport(src, 10000, cancelContext);
-        imageMap.set(src, img);
-        loadedCount += 1;
-        if (loadedCount % 60 === 0) {
-          setModal({
-            state: 'capturing',
-            title: '截图中',
-            message: `正在载入 Anvo 曲绘资源 ${loadedCount}/${missingEntries.length}`,
-            cancelTask: cancelContext.cancel
-          });
-        }
-      }
-    });
-    await Promise.allSettled(workers);
-
-    if (cancelContext.isCancelled()) throw new Error('export-cancelled');
-
-    const blob = await renderCapturePng(pixelScale => {
+      if (cancelContext.isCancelled()) throw new Error('export-cancelled');
       const canvas = document.createElement('canvas');
       canvas.width = Math.ceil(width * pixelScale);
       canvas.height = Math.ceil(height * pixelScale);
@@ -295,51 +309,30 @@ const exportAnvoFillCanvasPng = async (title, options = {}) => {
           });
         });
 
-        setModal({
-          state: 'exporting',
-          title: '导出图片',
-          message: '正在生成 PNG 文件...',
-          cancelTask: cancelContext.cancel
-        });
-
         return canvas;
       } catch (error) {
         canvas.width = canvas.height = 0;
         throw error;
       }
-    }, cancelContext.isCancelled);
-
-    const ts = typeof formatExportTimestamp === 'function' ? formatExportTimestamp() : Date.now();
-    const safeTitle = typeof sanitizeExportFileName === 'function' ? sanitizeExportFileName(`${title || 'Anvo'}_${ts}`) : `${title || 'Anvo'}_${ts}`;
-    if (cancelContext.isCancelled()) throw new Error('export-cancelled');
-    downloadCapturePng(blob, `${safeTitle}.png`);
-
-    setModal({
-      state: 'success',
-      title: '导出成功',
-      message: `【${exportLabel}】已导出 PNG（耗时 ${Math.max(0, Math.round(performance.now() - startedAt))}ms）`,
-      cancelTask: null,
-      autoCloseMs: 1400
-    });
-  } catch (error) {
-    if (isCaptureCancelledError(error)) {
-      setModal({ state: 'idle', title: '', message: '', cancelTask: null });
-      return;
+  }, cancelContext.isCancelled, {
+    onAttemptStart({ current, total, pixelRatio }) {
+      capture.startAttempt({
+        current, total, width, height, pixelRatio,
+        canvasWidth: Math.ceil(width * pixelRatio),
+        canvasHeight: Math.ceil(height * pixelRatio),
+        engine: 'Canvas2D'
+      });
+      showRendering(current);
+    },
+    onAttemptEncoding() {
+      capture.update({ stage: 'encoding' });
+      showEncoding();
+    },
+    onAttemptError(error) {
+      capture.attemptFailed(error);
     }
-    const detail = getCaptureErrorText(error);
-    setModal({
-      state: 'failed',
-      title: '截图失败',
-      message: 'Anvo 铺满导出发生错误：' + detail.text,
-      retryTask: typeof options?.retryTask === 'function' ? options.retryTask : null,
-      cancelTask: null
-    });
-  } finally {
-    if (screenshotModalCancelTask.value === cancelContext.cancel) {
-      screenshotModalCancelTask.value = null;
-    }
-  }
+  });
 };
 
-return { loadImageForCanvasExport, getDisplayedCanvasExportImages, drawCanvasRoundRectPath, drawCanvasRoundedImage, drawCanvasCircleImage, exportAnvoFillCanvasPng };
+return { loadImageForCanvasExport, getDisplayedCanvasExportImages, exportAnvoFillCanvasPng };
 }

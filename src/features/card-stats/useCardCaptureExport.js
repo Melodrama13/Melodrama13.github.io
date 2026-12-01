@@ -7,6 +7,7 @@ import { getCardCaptureSections } from './cardPanelCaptureRendering.js';
 import { renderCaptureSections } from '../../services/capture/captureSections.js';
 import { getCaptureBackgroundColor } from '../../services/capture/captureStyleContext.js';
 import { encodeCapturePng, downloadCapturePng } from '../../services/capture/capturePng.js';
+import { createCaptureDiagnostics } from '../../services/capture/captureDiagnostics.js';
 
 /** Owns card capture export behavior for one mounted page instance.
  * Inputs are explicit feature interfaces; getters preserve lazy cross-feature reads.
@@ -81,37 +82,50 @@ export function useCardCaptureExport(inputs) {
   };
 
   const runExportElementPng = async (id, title, options = {}) => {
-    const previousIdle = await inputs.captureRendering.waitPendingCardCaptureRenderTask(1200);
-    if (!previousIdle) {
-      inputs.captureRendering.forceReleaseCardCaptureRenderTask();
-    }
-
-    const targetEl = typeof id === 'string' ? (resolveExportElementById(id) || document.getElementById(id)) : id;
-    if (!targetEl) return inputs.captureModal.setScreenshotModalState({ state: 'error', title: '错误', message: '未找到元素', cancelTask: null });
-
+    const modal = inputs.captureModal;
+    if (modal.isExportingPng.value) return;
     const exportLabel = String(options?.taskLabel || title || '当前模块');
-    const deviceTier = inputs.captureRendering.getCaptureDeviceTier();
-    const captureLiveElement = shouldCaptureLiveElementForExport(targetEl, options);
     const cancelContext = createCaptureCancelContext();
-    const exportStartAt = performance.now();
-    const formatElapsed = () => `${Math.max(0, Math.round(performance.now() - exportStartAt))}ms`;
-
-    inputs.captureModal.setScreenshotModalState({
-      state: 'capturing',
-      title: '截图中',
-      message: '[初始化] 正在准备捕获 ' + exportLabel,
-      cancelTask: cancelContext.cancel
+    const checkCancelled = () => {
+      if (cancelContext.isCancelled()) throw new Error('export-cancelled');
+    };
+    const waitForAssets = promise => Promise.race([
+      promise, cancelContext.cancelPromise.then(checkCancelled)
+    ]);
+    const capture = createCaptureDiagnostics({
+      entry: '卡片统计',
+      target: exportLabel,
+      onUpdate: details => {
+        if (!cancelContext.isCancelled() && modal.screenshotModalCancelTask.value === cancelContext.cancel) {
+          modal.screenshotModalDetails.value = details;
+        }
+      }
     });
+    const showProgress = (state, title, message) => modal.setScreenshotModalState({
+      state, title, message, details: capture.details, cancelTask: cancelContext.cancel
+    });
+    modal.isExportingPng.value = true;
+    showProgress('capturing', '截图中', '[初始化] 正在准备捕获 ' + exportLabel);
 
     let cloneEl = null;
     let restoreFrozenCssVars = () => {};
     let restoreHiddenLiveControls = () => {};
     const sourceImageHints = new Map();
     try {
-      await inputs.media.prepareMediaForCapture(targetEl, cancelContext);
+      const previousIdle = await waitForAssets(inputs.captureRendering.waitPendingCardCaptureRenderTask(1200));
+      if (!previousIdle) inputs.captureRendering.forceReleaseCardCaptureRenderTask();
+      checkCancelled();
+      const targetEl = typeof id === 'string' ? (resolveExportElementById(id) || document.getElementById(id)) : id;
+      if (!targetEl) throw new Error('未找到导出区域');
+      const deviceTier = inputs.captureRendering.getCaptureDeviceTier();
+      const captureLiveElement = shouldCaptureLiveElementForExport(targetEl, options);
+      const mediaResult = await inputs.media.prepareMediaForCapture(targetEl, cancelContext, capture.onImageProgress);
+      if (mediaResult) capture.onImageProgress(mediaResult);
+      checkCancelled();
+      const failedImages = new Set(mediaResult?.failedImages);
       const sourceImages = Array.from(targetEl.querySelectorAll('img'));
       sourceImages.forEach((imgEl) => {
-        if (!(imgEl instanceof HTMLImageElement)) return;
+        if (!(imgEl instanceof HTMLImageElement) || failedImages.has(imgEl)) return;
         sourceImageHints.set(imgEl, ['loading', 'decoding', 'fetchpriority'].map(name => [name, imgEl.getAttribute(name)]));
         imgEl.setAttribute('loading', 'eager');
         imgEl.setAttribute('decoding', 'sync');
@@ -120,30 +134,20 @@ export function useCardCaptureExport(inputs) {
         }
       });
 
-      await waitForCaptureAssetsReady(targetEl, {
+      await waitForAssets(waitForCaptureAssetsReady(targetEl, {
         maxWaitMs: deviceTier === 'phone' ? 3600 : 3000,
-        maxImages: Math.max(120, Math.min(1200, sourceImages.length + 80))
-      });
-      await inputs.captureRendering.preloadImageUrlsForCapture(targetEl, {
-        maxImages: Math.max(120, Math.min(900, sourceImages.length + 60)),
-        concurrency: deviceTier === 'desktop' ? 12 : 6,
-        timeoutMs: deviceTier === 'phone' ? 9000 : 7000
-      });
+        maxImages: Math.max(120, Math.min(1200, sourceImages.length + 80)),
+        filterImage: img => !failedImages.has(img)
+      }));
+      checkCancelled();
 
-      if (cancelContext.isCancelled()) {
-        throw new Error('export-cancelled');
-      }
-
-      inputs.captureModal.setScreenshotModalState({
-        state: 'capturing',
-        title: '截图中',
-        message: captureLiveElement ? '[布局中] 正在使用页面实时布局...' : '[克隆中] 正在准备导出布局...',
-        cancelTask: cancelContext.cancel
-      });
+      capture.update({ stage: 'layout' });
+      showProgress('capturing', '截图中', captureLiveElement ? '[布局中] 正在使用页面实时布局...' : '[克隆中] 正在准备导出布局...');
 
       if (!captureLiveElement) {
-        cloneEl = await inputs.captureClone.prepareExportClone(targetEl);
+        cloneEl = await inputs.captureClone.prepareExportClone(targetEl, failedImages);
       }
+      checkCancelled();
       const renderEl = cloneEl || targetEl;
       if (captureLiveElement) {
         restoreFrozenCssVars = freezeCaptureCssVariables(renderEl);
@@ -151,30 +155,24 @@ export function useCardCaptureExport(inputs) {
       }
 
       const cloneImages = Array.from(renderEl.querySelectorAll('img'));
-      cloneImages.forEach((imgEl) => {
-        if (!(imgEl instanceof HTMLImageElement)) return;
-        imgEl.setAttribute('loading', 'eager');
-        imgEl.setAttribute('decoding', 'sync');
-        if ('fetchPriority' in imgEl) {
-          imgEl.fetchPriority = 'high';
-        }
-      });
-
-      await waitForCaptureAssetsReady(renderEl, {
-        maxWaitMs: deviceTier === 'phone' ? 4200 : 3400,
-        maxImages: Math.max(180, Math.min(1400, cloneImages.length + 120))
-      });
-      await inputs.captureRendering.preloadImageUrlsForCapture(renderEl, {
+      if (cloneEl) {
+        await waitForAssets(waitForCaptureAssetsReady(cloneEl, {
+          maxWaitMs: deviceTier === 'phone' ? 4200 : 3400,
+          maxImages: Math.max(180, Math.min(1400, cloneImages.length + 120)),
+          filterImage: img => img.dataset.failed !== '1'
+        }));
+      }
+      checkCancelled();
+      await waitForAssets(inputs.captureRendering.preloadImageUrlsForCapture(renderEl, {
         maxImages: Math.max(180, Math.min(1200, cloneImages.length + 100)),
         concurrency: deviceTier === 'desktop' ? 12 : 6,
-        timeoutMs: deviceTier === 'phone' ? 9000 : 7000
-      });
+        timeoutMs: deviceTier === 'phone' ? 9000 : 7000,
+        isCancelled: cancelContext.isCancelled,
+        skipImages: failedImages
+      }));
 
       await waitNextPaint();
-
-      if (cancelContext.isCancelled()) {
-        throw new Error('export-cancelled');
-      }
+      checkCancelled();
 
       const width = Math.max(1, Math.ceil(renderEl.scrollWidth || renderEl.clientWidth || 0));
       const height = Math.max(1, Math.ceil(renderEl.scrollHeight || renderEl.clientHeight || 0));
@@ -186,18 +184,20 @@ export function useCardCaptureExport(inputs) {
       const sectionRenderBudget = sections.length ? cloneImages.length * 40 + sections.length * 600 : 0;
       const pixelRatioPlan = inputs.captureRendering.buildCapturePixelRatioPlan(deviceTier);
       const finishCaptureAttempt = canvas => {
-        inputs.captureModal.setScreenshotModalState({
-          state: 'exporting',
-          title: '导出图片',
-          message: '[编码中] 正在生成 PNG 文件...',
-          cancelTask: cancelContext.cancel
-        });
+        if (!cancelContext.isCancelled()) {
+          capture.update({
+            stage: 'encoding',
+            metrics: { dimensions: { width, height, canvasWidth: canvas.width, canvasHeight: canvas.height } }
+          });
+          showProgress('exporting', '导出图片', '[编码中] 正在生成 PNG 文件...');
+        }
         return encodeCapturePng(canvas, cancelContext.isCancelled);
       };
       const blob = await runCaptureRenderAttempts({
         attemptCount: pixelRatioPlan.length,
         finishAttempt: finishCaptureAttempt,
         prepareAttempt: (attemptIdx) => {
+          checkCancelled();
           const pixelRatio = pixelRatioPlan[attemptIdx];
           const canvasWidth = Math.max(1, Math.round(width * pixelRatio));
           const canvasHeight = Math.max(1, Math.round(height * pixelRatio));
@@ -213,16 +213,16 @@ export function useCardCaptureExport(inputs) {
             }) * (1.35 + (attemptIdx * 0.25))))
           );
 
-          inputs.captureModal.setScreenshotModalState({
-            state: 'capturing',
-            title: '截图中',
-            message: `[渲染中] ${exportLabel}（${width}x${height}，像素比 x${pixelRatio.toFixed(2)}，尝试 ${attemptIdx + 1}/${pixelRatioPlan.length}）`,
-            cancelTask: cancelContext.cancel
+          capture.startAttempt({
+            current: attemptIdx + 1, total: pixelRatioPlan.length,
+            width, height, canvasWidth, canvasHeight, pixelRatio, engine: 'html-to-image'
           });
+          showProgress(attemptIdx ? 'retrying' : 'capturing', attemptIdx ? '重新渲染' : '截图中', `[渲染中] 正在捕获 ${exportLabel}`);
           return { canvasWidth, canvasHeight, renderTimeoutMs };
         },
         renderAttempt: async ({ canvasWidth, canvasHeight, renderTimeoutMs }) => {
           let attemptFinished = false;
+          const isAttemptCancelled = () => attemptFinished || cancelContext.isCancelled();
           const renderTask = inputs.captureRendering.trackCardCaptureRenderTask(renderCaptureSections(renderEl, {
             backgroundColor: getCaptureBackgroundColor(renderEl),
             width,
@@ -234,29 +234,32 @@ export function useCardCaptureExport(inputs) {
             cacheBust: false,
             skipAutoScale: true,
             imagePlaceholder: inputs.captureRendering.CAPTURE_IMAGE_PLACEHOLDER,
-            filter: (node) => {
-              if (node.classList && node.classList.contains('nav-cutoff-controls')) {
-                return false;
-              }
-              return true;
+            filter: node => !node.classList?.contains('nav-cutoff-controls')
+              && !node.matches?.('img[data-failed="1"]')
+              && !failedImages.has(node),
+            onEngineFallback: fallback => {
+              if (!isAttemptCancelled()) capture.onEngineFallback(fallback);
             }
-          }, sections, toCanvas, () => attemptFinished || cancelContext.isCancelled()));
+          }, sections, toCanvas, isAttemptCancelled, progress => {
+            if (!isAttemptCancelled()) capture.onSectionProgress(progress);
+          }));
           try {
-            return await inputs.captureRendering.withRenderTimeout(renderTask, renderTimeoutMs, cancelContext.cancelPromise);
+            const canvas = await inputs.captureRendering.withRenderTimeout(renderTask, renderTimeoutMs, cancelContext.cancelPromise);
+            if (!canvas) capture.attemptFailed(new Error('toCanvas returned null'));
+            return canvas;
           } finally {
             attemptFinished = true;
           }
         },
         handleAttemptError: async (renderError) => {
+          capture.attemptFailed(renderError);
           if (isCaptureRenderTimeoutError(renderError)) {
             inputs.captureRendering.forceReleaseCardCaptureRenderTask();
           }
           if (inputs.captureRendering.isEventLikeCaptureError(renderError)) {
-            hideUnreadyCaptureImages(renderEl);
-            await inputs.captureRendering.preloadImageUrlsForCapture(renderEl, {
-              maxImages: 520,
-              concurrency: 4,
-              timeoutMs: 9000
+            if (cloneEl) hideUnreadyCaptureImages(cloneEl);
+            else renderEl.querySelectorAll('img').forEach(img => {
+              if (!img.complete || !img.naturalWidth) failedImages.add(img);
             });
             await waitNextPaint();
           }
@@ -266,15 +269,18 @@ export function useCardCaptureExport(inputs) {
       const ts = typeof formatExportTimestamp === 'function' ? formatExportTimestamp() : Date.now();
       const safeTitle = typeof sanitizeExportFileName === 'function' ? sanitizeExportFileName(`${title}_${ts}`) : `${title}_${ts}`;
 
-      if (cancelContext.isCancelled()) throw new Error('export-cancelled');
+      checkCancelled();
       downloadCapturePng(blob, `${safeTitle}.png`);
 
-      inputs.captureModal.setScreenshotModalState({
-        state: 'success',
+      const details = capture.finish({ fileSizeBytes: blob.size });
+      const needsRetry = details.stage === 'warning';
+      modal.setScreenshotModalState({
+        state: details.stage,
         title: '导出成功',
-        message: `【${exportLabel}】已导出 PNG（耗时 ${formatElapsed()}）`,
-        cancelTask: null,
-        autoCloseMs: 1400
+        message: `【${exportLabel}】已导出 PNG`,
+        details,
+        retryTask: needsRetry ? options.retryTask : null,
+        autoCloseMs: needsRetry ? 0 : 1400
       });
     } catch (error) {
       if (cancelContext.isCancelled() || isCaptureCancelledError(error)) {
@@ -285,14 +291,12 @@ export function useCardCaptureExport(inputs) {
       if (isCaptureRenderTimeoutError(error)) {
         inputs.captureRendering.forceReleaseCardCaptureRenderTask();
       }
-      const detail = inputs.captureRendering.getCaptureErrorText(error);
-      console.error('导出失败:', error);
-      inputs.captureModal.setScreenshotModalState({
+      const details = capture.fail(error);
+      modal.setScreenshotModalState({
         state: 'failed',
         title: '截图失败',
-        message: '[失败] 导出发生错误: ' + detail.text,
-        retryTask: typeof options?.retryTask === 'function' ? options.retryTask : null,
-        cancelTask: null
+        details,
+        retryTask: options.retryTask
       });
     } finally {
       for (const [image, hints] of sourceImageHints) for (const [name, value] of hints) {
@@ -300,8 +304,8 @@ export function useCardCaptureExport(inputs) {
       }
       restoreFrozenCssVars();
       restoreHiddenLiveControls();
-      if (inputs.captureModal.screenshotModalCancelTask.value === cancelContext.cancel) {
-        inputs.captureModal.screenshotModalCancelTask.value = null;
+      if (modal.screenshotModalCancelTask.value === cancelContext.cancel) {
+        modal.screenshotModalCancelTask.value = null;
       }
       if (cloneEl) {
         const cloneHost = cloneEl.parentNode;
@@ -311,6 +315,7 @@ export function useCardCaptureExport(inputs) {
           cloneEl.parentNode.removeChild(cloneEl);
         }
       }
+      modal.isExportingPng.value = false;
     }
   };
 

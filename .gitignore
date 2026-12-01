@@ -85,3 +85,4 @@ coverage/
 
 # Local Git worktrees
 .worktrees/
+.ai-memory/

@@ -49,6 +49,81 @@
   }
 }
 
+@media (max-width: 768px) {
+  :global([data-feature-view="song-book-round-stats-panel"] .is-round-cards.shows-song-names) {
+    --book-round-columns: minmax(0, 1fr) auto;
+    --book-round-avatar-size: 30px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  :global([data-feature-view="song-book-round-stats-panel"] .shows-song-names .song-book-round-index) {
+    grid-column: 1;
+  }
+
+  :global([data-feature-view="song-book-round-stats-panel"] .shows-song-names .song-book-round-missing) {
+    grid-column: 2;
+  }
+
+  :global([data-feature-view="song-book-round-stats-panel"] .shows-song-names .song-book-round-slot) {
+    grid-column: 1 / -1;
+    min-height: 38px;
+    padding: 3px 6px;
+    gap: 5px;
+  }
+
+  :global([data-feature-view="song-book-round-stats-panel"] .shows-song-names .song-book-round-slot:not(.is-empty)) {
+    grid-template-columns: 14px auto minmax(0, 1fr) auto;
+    grid-template-areas: 'position voices name badge';
+  }
+
+  :global([data-feature-view="song-book-round-stats-panel"] .shows-song-names .song-book-round-position) {
+    grid-area: position;
+    display: block;
+    justify-self: center;
+    color: var(--ui-control-label-muted);
+    font-size: 0.68rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :global([data-feature-view="song-book-round-stats-panel"] .shows-song-names .song-book-round-slot.is-empty) {
+    grid-template-columns: 14px minmax(0, 1fr);
+    grid-template-areas: 'position caption';
+    justify-items: start;
+  }
+
+  :global([data-feature-view="song-book-round-stats-panel"] .shows-song-names .song-book-round-empty-caption) {
+    grid-area: caption;
+  }
+}
+
+@media (max-width: 520px) {
+  :global([data-feature-view="song-book-round-stats-panel"] .is-round-cards.shows-song-names) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :global([data-feature-view="song-book-round-stats-panel"] .is-round-cards:not(.shows-song-names)) {
+    --book-round-columns: repeat(5, minmax(0, 1fr));
+    --book-round-avatar-size: 27px;
+    --book-round-voice-gap: 2px;
+    --book-round-oc-overlap: -10px;
+    --book-round-vs-overlap: -13px;
+  }
+
+  :global([data-feature-view="song-book-round-stats-panel"] .song-book-round-table-card) {
+    padding: 8px;
+  }
+
+  :global([data-feature-view="song-book-round-stats-panel"] .song-book-round-row) {
+    column-gap: 4px;
+  }
+
+  :global([data-feature-view="song-book-round-stats-panel"] .is-round-cards:not(.shows-song-names) .song-book-round-slot) {
+    min-height: 51px;
+    padding-inline: 1px;
+  }
+}
+
 @media (max-width: 900px) {
   .pjsk-song-stats, :global([data-feature-page="songs"] :is(.pjsk-song-stats)), :global(:is(.pjsk-song-stats)[data-feature-page="songs"]) {
     padding: 6px;
@@ -109,35 +184,6 @@
   .song-oc-unit-logo, :global([data-feature-page="songs"] :is(.song-oc-unit-logo)), :global(:is(.song-oc-unit-logo)[data-feature-page="songs"]) {
     height: 28px;
     max-width: 110px;
-  }
-
-  .song-book-round-layout, :global([data-feature-page="songs"] :is(.song-book-round-layout)), :global(:is(.song-book-round-layout)[data-feature-page="songs"]) {
-    gap: 10px;
-  }
-
-  .song-book-round-table, :global([data-feature-page="songs"] :is(.song-book-round-table)), :global(:is(.song-book-round-table)[data-feature-page="songs"]) {
-    border-spacing: 3px;
-  }
-
-  .song-book-round-table th,
-  .song-book-round-table td,
-  :global([data-feature-page="songs"] :is(.song-book-round-table th)),
-  :global(:is(.song-book-round-table th)[data-feature-page="songs"]),
-  :global([data-feature-page="songs"] :is(.song-book-round-table td)),
-  :global(:is(.song-book-round-table td)[data-feature-page="songs"]) {
-    height: 40px;
-    padding: 3px;
-  }
-
-  .song-book-round-character-icon, :global([data-feature-page="songs"] :is(.song-book-round-character-icon)), :global(:is(.song-book-round-character-icon)[data-feature-page="songs"]) {
-    width: 23px;
-    height: 23px;
-    min-width: 23px;
-  }
-
-  .song-book-round-unit-logo, :global([data-feature-page="songs"] :is(.song-book-round-unit-logo)), :global(:is(.song-book-round-unit-logo)[data-feature-page="songs"]) {
-    width: 18px;
-    height: 18px;
   }
 
   .song-vs-event-unit-counts, :global([data-feature-page="songs"] :is(.song-vs-event-unit-counts)), :global(:is(.song-vs-event-unit-counts)[data-feature-page="songs"]) {

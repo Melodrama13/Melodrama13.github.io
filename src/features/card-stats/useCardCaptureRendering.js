@@ -146,18 +146,19 @@ export function useCardCaptureRendering(inputs) {
     const concurrency = Number(options?.concurrency || 0) > 0 ? Number(options.concurrency) : 8;
     const timeoutMs = Number(options?.timeoutMs || 0) > 0 ? Number(options.timeoutMs) : 7000;
     const srcList = Array.from(rootEl.querySelectorAll('img'))
+      .filter(imgEl => !options.skipImages?.has(imgEl))
+      .filter(imgEl => !(imgEl.complete && imgEl.naturalWidth > 0) && imgEl.dataset.failed !== '1')
       .map((imgEl) => String(imgEl?.currentSrc || imgEl?.getAttribute('src') || '').trim())
-      .filter(Boolean)
-      .slice(0, maxImages);
-    const uniq = [...new Set(srcList)];
-    if (!uniq.length) return;
+      .filter(src => src && !/^(?:blob|data):/i.test(src));
+    const urls = [...new Set(srcList)].slice(0, maxImages);
+    if (!urls.length) return;
 
     let cursor = 0;
-    const workers = Array.from({ length: Math.max(1, Math.min(concurrency, uniq.length)) }).map(async () => {
-      while (cursor < uniq.length) {
+    const workers = Array.from({ length: Math.min(concurrency, urls.length) }, async () => {
+      while (cursor < urls.length && !options.isCancelled?.()) {
         const idx = cursor;
         cursor += 1;
-        await preloadSingleImageUrlForCapture(uniq[idx], timeoutMs);
+        await preloadSingleImageUrlForCapture(urls[idx], timeoutMs);
       }
     });
     await Promise.allSettled(workers);
@@ -185,47 +186,7 @@ export function useCardCaptureRendering(inputs) {
     return raw === '[object event]' || raw.includes('event');
   };
 
-  const getCaptureErrorText = (error) => {
-    if (typeof Event !== 'undefined' && error instanceof Event) {
-      const eventType = String(error.type || 'unknown');
-      return { text: `资源事件异常（${eventType}）`, retryable: true };
-    }
-    const message = String(error?.message || error || '').trim();
-    const lower = message.toLowerCase();
-    if (lower === '[object event]') {
-      return { text: '资源事件异常（Event）', retryable: true };
-    }
-    const timeoutMatch = message.match(/render-timeout-(\d+)/);
-    if (timeoutMatch) {
-      return { text: `渲染超时（>${timeoutMatch[1]}ms）`, retryable: true };
-    }
-    if (lower.includes('export-cancelled')) {
-      return { text: '已取消截图', retryable: false };
-    }
-    if (lower.includes('tainted') || lower.includes('securityerror')) {
-      return { text: '画布被跨域资源污染（tainted canvas）', retryable: false };
-    }
-    if (lower.includes('failed to fetch') || lower.includes('networkerror')) {
-      return { text: '资源加载失败（网络或跨域）', retryable: true };
-    }
-    if (lower.includes('toblob failed') || lower.includes('无法生成 png')) {
-      return { text: 'PNG 编码失败（toBlob）', retryable: true };
-    }
-    if (lower.includes('html-to-image failed') || lower.includes('tocanvas failed')) {
-      return { text: '渲染失败（html-to-image 无返回）', retryable: true };
-    }
-    if (lower.includes('previous-render-still-running')) {
-      return { text: '上一轮渲染任务仍未结束（疑似卡死）', retryable: false };
-    }
-    if (!message) {
-      return { text: '未知错误（无错误消息）', retryable: true };
-    }
-    return { text: `异常：${message}`, retryable: true };
-  };
-
   return {
-    get pendingCardCaptureRenderTask() { return pendingCardCaptureRenderTask; },
-    set pendingCardCaptureRenderTask(value) { pendingCardCaptureRenderTask = value; },
     waitPendingCardCaptureRenderTask,
     forceReleaseCardCaptureRenderTask,
     getCaptureDeviceTier,
@@ -237,6 +198,5 @@ export function useCardCaptureRendering(inputs) {
     CAPTURE_IMAGE_PLACEHOLDER,
     withRenderTimeout,
     isEventLikeCaptureError,
-    getCaptureErrorText,
   };
 }

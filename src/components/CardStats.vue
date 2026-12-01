@@ -415,6 +415,9 @@
           :screenshotModalTitle="screenshotModalTitle"
           :forceCancelScreenshotExport="forceCancelScreenshotExport"
           :screenshotModalMessage="screenshotModalMessage"
+          :screenshotModalDetails="screenshotModalDetails"
+          :screenshotModalRetryTask="screenshotModalRetryTask"
+          :screenshotModalCancelTask="screenshotModalCancelTask"
           :isExportingPng="isExportingPng"
           :retryScreenshotExport="retryScreenshotExport"
         />
@@ -756,7 +759,11 @@ const { intervalPanelShowCardImagesAll, intervalPanelShowCardImagesIndeterminate
 const { fesRecordShowCardImages, onFesRecordShowCardImagesChange, getFesMatrixAttrHeadStyle, getFesMatrixUnitHeadStyle, getFesMatrixCellStyle, cfesRecordMatrix, getFesMatrixUnitStripCellStyle, getFesMatrixTotalCellStyle, getFesMatrixTotalChipStyle, bfesRecordMatrix } = fesRecords;
 const { specialLimitedShowCardImages, onSpecialLimitedShowCardImagesChange, specialLimitedHasDoubleCfes, specialLimitedUnitGroups, hasSpecialLimitedDoubleCfes, specialLimitedRows, specialLimitedMatrix } = specialLimited;
 const { isDuoUnitGlobalFilterChecked, isDuoUnitGlobalFilterIndeterminate, onDuoFilterChange, duoLastPoolShowCardImagesAll, duoLastPoolShowCardImagesIndeterminate, onDuoLastPoolShowCardImagesChange, duoUnitRows, onDuoUnitFilterChange, getDuoHeadCellStyle, getDuoMatrixCellClass, getDuoMatrixCellStyle, formatDuoCount, onDuoUnitLastPoolShowCardImagesChange, duoPoolFilters, duoPoolMatrix, duoEventFilters, duoEventMatrix } = duo;
-const { isExportingPng, screenshotModalVisible, closeScreenshotModal, screenshotModalState, screenshotModalTitle, forceCancelScreenshotExport, screenshotModalMessage, retryScreenshotExport } = captureModal;
+const {
+  isExportingPng, screenshotModalVisible, screenshotModalState, screenshotModalTitle,
+  screenshotModalMessage, screenshotModalDetails, screenshotModalRetryTask, screenshotModalCancelTask,
+  forceCancelScreenshotExport, retryScreenshotExport, closeScreenshotModal,
+} = captureModal;
 const { attrSummaryCards } = attributeSummary;
 const { yearRarityOptions, yearRarities, yearCardTypeOptions, yearCardTypes, yearShowCardImages, yearShowCardDates, yearUseOperatingYear, yearNewYearNextYear, hideYearCharNames, yearPanels } = yearStats;
 const { includeVsInYearUnitSummary, includeVsInYearUnitSummaryIndeterminate, onIncludeVsInYearUnitSummaryChange, onYearVsUnitSummaryChange } = yearStats;

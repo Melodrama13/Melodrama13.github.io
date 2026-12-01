@@ -127,6 +127,7 @@ const bookRoundStats = computed(() => {
       const normalizedName = normalizeCharacterName(bannerName);
       const ocName = normalizedName || bannerName;
       const vsNames = parseVS(ev?.virtual_singer);
+      const unitColor = unitColorMap.value[unitKey] || BASE_UNIT_COLOR_MAP[unitKey] || '#cbd5e1';
       vsNames.forEach((name) => currentRow.seenVs.add(name));
 
       currentRow.cells[position] = {
@@ -137,7 +138,8 @@ const bookRoundStats = computed(() => {
         ocName,
         ocTitle: `${ocName || '-'} / ${songName}`,
         ocIcon: getCharacterAvatarSrc(ocName),
-        ocFill: mixHexWithWhite(unitColorMap.value[unitKey] || BASE_UNIT_COLOR_MAP[unitKey] || '#cbd5e1', 0.22),
+        ocFill: mixHexWithWhite(unitColor, 0.22),
+        unitColor,
         vsIcons: buildBookRoundVsIcons(vsNames, unitKey),
         has3d: hasSong3DMVCategory(song)
       };

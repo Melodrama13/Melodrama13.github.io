@@ -8,7 +8,7 @@ import { getStaticCornerPaintElement } from '../../ui/staticCorners.js';
 export function useSongCaptureClone({
   songStatsRootRef
 }) {
-const prepareSongExportClone = async (targetEl) => {
+const prepareSongExportClone = async (targetEl, failedImages) => {
   if (!targetEl) return null;
 
   const rootEl = songStatsRootRef.value instanceof HTMLElement
@@ -43,7 +43,7 @@ const prepareSongExportClone = async (targetEl) => {
   copyCaptureCssVariables(rootStyle, clone);
   copyCaptureCssVariables(sourceStyle, clone);
   copyCaptureCssVariablesFromAncestors(targetEl, clone, rootEl);
-  syncCloneImagesWithSource(targetEl, clone);
+  syncCloneImagesWithSource(targetEl, clone, failedImages);
   syncCaptureCloneFormControls(targetEl, clone);
   if (targetEl.id === 'panel-cover-album-stats') {
     // Keep the selected controls readable in the PNG while the live UI is locked.

@@ -24,17 +24,25 @@ export function downloadCapturePng(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 /** Render full quality first, then retry at 1x if the browser cannot export it. */
-export function renderCapturePng(render, isCancelled = () => false) {
+export function renderCapturePng(render, isCancelled = () => false, {
+  onAttemptStart, onAttemptEncoding, onAttemptError
+} = {}) {
   const scales = [2, 1];
   return runCaptureRenderAttempts({
     attemptCount: scales.length,
     prepareAttempt: index => {
       if (isCancelled()) throw new Error('export-cancelled');
-      return scales[index];
+      const pixelRatio = scales[index];
+      onAttemptStart?.({ current: index + 1, total: scales.length, pixelRatio });
+      return pixelRatio;
     },
     renderAttempt: render,
-    finishAttempt: canvas => encodeCapturePng(canvas, isCancelled),
+    finishAttempt: canvas => {
+      onAttemptEncoding?.(canvas);
+      return encodeCapturePng(canvas, isCancelled);
+    },
     handleAttemptError: error => {
+      onAttemptError?.(error);
       if (error?.name === 'SecurityError') throw error;
     }
   });

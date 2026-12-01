@@ -1,4 +1,4 @@
-import { ref } from 'vue';
+import { ref, shallowRef } from 'vue';
 
 /** Owns card capture modal behavior for one mounted page instance.
  * Inputs are explicit feature interfaces; getters preserve lazy cross-feature reads.
@@ -14,6 +14,8 @@ export function useCardCaptureModal(inputs) {
 
   const screenshotModalMessage = ref('');
 
+  const screenshotModalDetails = shallowRef(null);
+
   const screenshotModalRetryTask = ref(null);
 
   const screenshotModalCancelTask = ref(null);
@@ -26,49 +28,46 @@ export function useCardCaptureModal(inputs) {
     screenshotModalAutoCloseTimer = 0;
   };
 
-  const setScreenshotModalState = ({ state = 'capturing', title = '', message = '', retryTask = null, cancelTask = null, autoCloseMs = 0 } = {}) => {
+  const setScreenshotModalState = ({ state = 'capturing', title = '', message = '', details = null, retryTask = null, cancelTask = null, autoCloseMs = 0 } = {}) => {
     clearScreenshotModalAutoClose();
     screenshotModalVisible.value = true;
     screenshotModalState.value = state;
     screenshotModalTitle.value = title;
     screenshotModalMessage.value = message;
+    screenshotModalDetails.value = details;
     screenshotModalRetryTask.value = typeof retryTask === 'function' ? retryTask : null;
     screenshotModalCancelTask.value = typeof cancelTask === 'function' ? cancelTask : null;
     if (autoCloseMs > 0) {
       screenshotModalAutoCloseTimer = setTimeout(() => {
         if (!isExportingPng.value) {
-          screenshotModalVisible.value = false;
+          resetScreenshotModal();
         }
         screenshotModalAutoCloseTimer = 0;
       }, autoCloseMs);
     }
   };
 
-  const closeScreenshotModal = () => {
-    if (isExportingPng.value && screenshotModalState.value !== 'failed') return;
+  const resetScreenshotModal = () => {
     clearScreenshotModalAutoClose();
     screenshotModalVisible.value = false;
     screenshotModalState.value = 'idle';
     screenshotModalTitle.value = '';
     screenshotModalMessage.value = '';
+    screenshotModalDetails.value = null;
     screenshotModalRetryTask.value = null;
     screenshotModalCancelTask.value = null;
   };
 
+  const closeScreenshotModal = () => {
+    if (!isExportingPng.value) resetScreenshotModal();
+  };
+
   const forceCancelScreenshotExport = () => {
     const task = screenshotModalCancelTask.value;
-    if (typeof task === 'function') {
-      task();
-    }
-    inputs.captureRendering.pendingCardCaptureRenderTask = null;
-    isExportingPng.value = false;
-    clearScreenshotModalAutoClose();
-    screenshotModalVisible.value = false;
-    screenshotModalState.value = 'idle';
-    screenshotModalTitle.value = '';
-    screenshotModalMessage.value = '';
-    screenshotModalRetryTask.value = null;
-    screenshotModalCancelTask.value = null;
+    if (typeof task !== 'function') return;
+    task();
+    inputs.captureRendering.forceReleaseCardCaptureRenderTask();
+    resetScreenshotModal();
   };
 
   const retryScreenshotExport = async () => {
@@ -91,6 +90,7 @@ export function useCardCaptureModal(inputs) {
     screenshotModalTitle,
     forceCancelScreenshotExport,
     screenshotModalMessage,
+    screenshotModalDetails,
     retryScreenshotExport,
   };
 }

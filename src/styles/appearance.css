@@ -30,6 +30,24 @@
   --ui-control-hover-glass-fill: rgba(224, 237, 255, 0.08);
   --ui-image-placeholder: rgba(148, 163, 184, 0.16);
   --ui-image-sheen: rgba(226, 232, 240, 0.14);
+  --ui-capture-label: var(--ui-appearance-label);
+  --ui-capture-muted: var(--ui-appearance-secondary);
+  --ui-capture-meta: var(--ui-appearance-tertiary);
+  --ui-capture-border: var(--ui-appearance-border);
+  --ui-capture-fill: var(--ui-appearance-surface-soft);
+  --ui-capture-track: #42536b;
+  --ui-capture-progress: var(--ui-appearance-accent);
+  --ui-capture-warning-dot: #f4be66;
+  --ui-capture-failed-dot: #fc94ab;
+  --ui-capture-failed-fill: rgba(244, 114, 145, 0.1);
+  --ui-capture-failed-border: rgba(244, 114, 145, 0.3);
+  --ui-capture-warning-border: rgba(245, 177, 72, 0.32);
+  --ui-capture-warning-label: #ffe3a5;
+  --ui-capture-warning-fill: rgba(245, 158, 11, 0.12);
+  --ui-capture-action-bg: rgba(175, 199, 226, 0.08);
+  --ui-capture-action-hover: rgba(175, 199, 226, 0.16);
+  --ui-capture-primary: #13796d;
+  --ui-capture-primary-hover: #166b61;
 
   --ui-glass-ambient-image:
     radial-gradient(circle at 12% 8%, rgba(77, 91, 145, 0.24), transparent 34%),
@@ -265,10 +283,6 @@
 :root[data-theme='dark'] .event-detail-gacha-type,
 :root[data-theme='dark'] .anvo-mode-btn:hover,
 :root[data-theme='dark'] .song-insight-table thead th,
-:root[data-theme='dark'] .song-book-round-table thead th,
-:root[data-theme='dark'] .song-book-round-index-cell,
-:root[data-theme='dark'] .song-book-round-oc-cell,
-:root[data-theme='dark'] .song-book-round-vs-cell.is-empty,
 :root[data-theme='dark'] .song-disclaimer,
 :root[data-theme='dark'] .song-table thead th,
 :root[data-theme='dark'] .song-group-pill {
@@ -403,10 +417,6 @@
 :root[data-theme='dark'] .song-screenshot-modal-message,
 :root[data-theme='dark'] .song-deleted-toggle,
 :root[data-theme='dark'] .song-insight-table thead th,
-:root[data-theme='dark'] .song-book-round-title,
-:root[data-theme='dark'] .song-book-round-legend-pill,
-:root[data-theme='dark'] .song-book-round-table thead th,
-:root[data-theme='dark'] .song-book-round-index-cell,
 :root[data-theme='dark'] .song-vs-event-unit-mv-sep,
 :root[data-theme='dark'] .song-vs-total-mv-sep,
 :root[data-theme='dark'] .song-mini-btn,
@@ -473,7 +483,6 @@
 :root[data-theme='dark'] .stats-nav.mobile-floating .nav-section,
 :root[data-theme='dark'] .stats-nav.mobile-floating .nav-group,
 :root[data-theme='dark'] .song-screenshot-modal-mask,
-:root[data-theme='dark'] .song-book-round-missing-cell,
 :root[data-theme='dark'] .song-3dmv-total-circle {
   background: var(--ui-appearance-fill);
 }
@@ -612,9 +621,6 @@
 :root[data-theme='dark'] .song-cover-album-status,
 :root[data-theme='dark'] .song-screenshot-modal,
 :root[data-theme='dark'] .song-screenshot-modal-spinner,
-:root[data-theme='dark'] .song-book-round-legend-pill,
-:root[data-theme='dark'] .song-book-round-table th,
-:root[data-theme='dark'] .song-book-round-table td,
 :root[data-theme='dark'] .song-mini-btn,
 :root[data-theme='dark'] .song-duo-unit-card,
 :root[data-theme='dark'] .song-vs-event-image-tag-pill,
@@ -733,7 +739,6 @@
 :root[data-theme='dark'] .mini-select:disabled,
 :root[data-theme='dark'] .special-multi-source-count,
 :root[data-theme='dark'] .song-cover-album-track-number,
-:root[data-theme='dark'] .song-book-round-empty,
 :root[data-theme='dark'] .song-group-empty,
 :root[data-theme='dark'] .song-mv-empty {
   color: var(--ui-appearance-tertiary);
@@ -953,8 +958,7 @@
 }
 :root[data-theme='dark'] :is(.attr-summary-table tbody tr.attr-summary-data-row td,
   .matrix-table td.row-char, .matrix-vs-unit-total-row td,
-  .festival-card-tier-head, .festival-card-tier-cell, .festival-card-tier-cell-fes,
-  .song-book-round-oc-cell) {
+  .festival-card-tier-head, .festival-card-tier-cell, .festival-card-tier-cell-fes) {
   background-image: linear-gradient(rgba(15, 23, 42, 0.82), rgba(15, 23, 42, 0.82));
 }
 :root[data-theme='dark'] .special-limited-char-head {
@@ -963,10 +967,24 @@
 :root[data-theme='dark'] :is(.matrix-vs-unit-total-row td) {
   background-blend-mode: multiply;
 }
-:root[data-theme='dark'] :is(.song-vs-pill, .song-image-count-circle, .song-vs-event-image-tag-pill,
-  .song-book-round-vs-cell.is-2d, .song-book-round-vs-cell.is-3d,
-  .song-book-round-legend-pill.is-2d, .song-book-round-legend-pill.is-3d) {
+:root[data-theme='dark'] :is(.song-vs-pill, .song-image-count-circle, .song-vs-event-image-tag-pill) {
   background-image: linear-gradient(rgba(15, 23, 42, 0.52), rgba(15, 23, 42, 0.52));
+}
+
+:root[data-theme='dark'] [data-feature-view="song-book-round-stats-panel"] {
+  --book-round-surface: var(--ui-appearance-surface-soft);
+  --book-round-slot-base: rgba(30, 41, 59, 0.62);
+  --book-round-slot-tint: 20%;
+  --book-round-slot-outline: 38%;
+  --book-round-highlight-tint: 34%;
+  --book-round-highlight-outline: 94%;
+  --book-round-muted-surface: rgba(148, 163, 184, 0.10);
+  --book-round-3d-fill: rgba(244, 114, 170, 0.16);
+  --book-round-3d-ink: #fbc3df;
+  --book-round-3d-outline: rgba(249, 168, 207, 0.35);
+  --book-round-2d-fill: rgba(94, 234, 212, 0.14);
+  --book-round-2d-ink: #a7eee0;
+  --book-round-2d-outline: rgba(153, 246, 228, 0.30);
 }
 
 /* Preserve the distinct statistical categories with brighter versions of their

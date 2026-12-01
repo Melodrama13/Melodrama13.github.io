@@ -7,7 +7,7 @@ import { getStaticCornerPaintElement } from '../../ui/staticCorners.js';
  * Inputs are explicit feature interfaces; getters preserve lazy cross-feature reads.
  */
 export function useCardCaptureClone(inputs) {
-  const syncCloneImagesWithSource = (sourceRoot, cloneRoot) => {
+  const syncCloneImagesWithSource = (sourceRoot, cloneRoot, failedImages) => {
     if (!(sourceRoot instanceof HTMLElement) || !(cloneRoot instanceof HTMLElement)) return;
     const sourceImages = Array.from(sourceRoot.querySelectorAll('img'));
     const cloneImages = Array.from(cloneRoot.querySelectorAll('img'));
@@ -16,6 +16,17 @@ export function useCardCaptureClone(inputs) {
     for (let idx = 0; idx < pairCount; idx += 1) {
       const sourceImg = sourceImages[idx];
       const cloneImg = cloneImages[idx];
+      if (failedImages?.has(sourceImg) || sourceImg.dataset.failed === '1') {
+        cloneImg.removeAttribute('src');
+        cloneImg.removeAttribute('srcset');
+        cloneImg.dataset.failed = '1';
+        cloneImg.style.display = 'none';
+        if (cloneImg.classList.contains('card-artwork__image')) {
+          const fallback = cloneImg.parentElement?.querySelector(':scope > .card-artwork__fallback');
+          if (fallback) fallback.style.display = '';
+        }
+        continue;
+      }
       const sourceUrl = String(sourceImg?.currentSrc || sourceImg?.getAttribute('src') || sourceImg?.src || '').trim();
 
       cloneImg.setAttribute('loading', 'eager');
@@ -29,10 +40,6 @@ export function useCardCaptureClone(inputs) {
       }
       if (sourceImg?.dataset?.loaded === '1') {
         cloneImg.dataset.loaded = '1';
-      }
-      if (sourceImg?.dataset?.failed === '1') {
-        cloneImg.dataset.failed = '1';
-        cloneImg.style.display = 'none';
       }
     }
 
@@ -332,7 +339,7 @@ export function useCardCaptureClone(inputs) {
     });
   };
 
-  const prepareExportClone = async (targetEl) => {
+  const prepareExportClone = async (targetEl, failedImages) => {
     if (!targetEl) return null;
 
     const rootEl = inputs.cardStatsRootRef.value instanceof HTMLElement
@@ -371,7 +378,7 @@ export function useCardCaptureClone(inputs) {
     copyCaptureCssVariables(sourceStyle, clone);
     copyCaptureCssVariables(relatedPanelStyle, clone);
     copyCaptureCssVariablesFromAncestors(targetEl, clone, rootEl);
-    syncCloneImagesWithSource(targetEl, clone);
+    syncCloneImagesWithSource(targetEl, clone, failedImages);
     syncCaptureCloneFormControls(targetEl, clone);
     syncCloneBackgroundStylesWithSource(targetEl, clone);
     syncSingleCardFillStylesWithSource(targetEl, clone);

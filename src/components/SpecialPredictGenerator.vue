@@ -37,7 +37,20 @@
         </div>
       </div>
 
-      <div v-if="exportStatus" class="special-export-status" role="status" aria-live="polite">{{ exportStatus }}</div>
+      <div v-if="exportState !== 'idle'" class="special-export-status" role="status" aria-live="polite">
+        <UiCaptureStatusPanel
+          :state="exportState"
+          :title="exportDetails?.stageLabel"
+          :message="exportStatus"
+          :details="exportDetails"
+          :can-retry="!captureFeature.isExporting.value"
+          :can-cancel="captureFeature.isExporting.value"
+          inline
+          @retry="captureFeature.exportPng"
+          @cancel="captureFeature.cancelExportPng"
+          @close="captureFeature.clearExportStatus"
+        />
+      </div>
 
       <div ref="canvasWrapRef" class="special-canvas-wrap">
         <SpecialPredictionSingleCanvas v-if="!isMultiCaseMode"
@@ -75,6 +88,7 @@
 </template>
 
 <script setup>
+import UiCaptureStatusPanel from './ui/UiCaptureStatusPanel.vue';
 import SpecialPredictionUnlockPanel from '../features/prediction/SpecialPredictionUnlockPanel.vue';
 import SpecialPredictionSourceControls from '../features/prediction/SpecialPredictionSourceControls.vue';
 import SpecialPredictionColorControls from '../features/prediction/SpecialPredictionColorControls.vue';
@@ -324,7 +338,7 @@ const { isUnlocked } = unlockFeature;
 
 const { isMultiCaseMode } = sourceSelectionFeature;
 const { canvasWrapRef } = previewFeature;
-const { exportStatus } = captureFeature;
+const { exportStatus, exportState, exportDetails } = captureFeature;
 defineExpose({
   get isCaptureSurfaceActive() { return captureFeature.isExporting.value; }
 });

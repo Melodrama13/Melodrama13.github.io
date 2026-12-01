@@ -1,10 +1,18 @@
-export function shouldSplitCapture(element) {
+export function isWebKitCapture(element) {
   const agent = element.ownerDocument.defaultView.navigator.userAgent;
   return /AppleWebKit/.test(agent) && (/iPhone|iPad|iPod/.test(agent) || !/Chrome|Chromium|Edg/.test(agent));
 }
 
+export { isWebKitCapture as shouldSplitCapture };
+
+const yieldSectionFrame = element => new Promise(resolve => {
+  const view = element.ownerDocument?.defaultView;
+  if (view?.requestAnimationFrame && element.ownerDocument.visibilityState !== 'hidden') view.requestAnimationFrame(resolve);
+  else setTimeout(resolve, 0);
+});
+
 /** Render independently positioned sections without serializing their assets together. */
-export async function renderCaptureSections(element, options, sections, renderToCanvas, isCancelled) {
+export async function renderCaptureSections(element, options, sections, renderToCanvas, isCancelled, onSectionProgress) {
   const checkCancelled = () => {
     if (isCancelled()) throw new Error('export-cancelled');
   };
@@ -17,7 +25,8 @@ export async function renderCaptureSections(element, options, sections, renderTo
   }
 
   const rootRect = element.getBoundingClientRect();
-  const sectionRects = sections.map(section => section.getBoundingClientRect());
+  const validSections = sections.map(section => ({ section, rect: section.getBoundingClientRect() }))
+    .filter(({ rect }) => rect.width && rect.height);
   const excluded = new Set(sections);
   const canvas = await renderToCanvas(element, {
     ...options,
@@ -26,19 +35,21 @@ export async function renderCaptureSections(element, options, sections, renderTo
   try {
     checkCancelled();
     const context = canvas.getContext('2d');
-    if (!context) throw new Error('Export canvas context is unavailable');
+    if (!context) throw Object.assign(new Error('Export canvas context is unavailable'), { code: 'canvas-allocation' });
     const scaleX = canvas.width / options.width;
     const scaleY = canvas.height / options.height;
-    for (let index = 0; index < sections.length; index += 1) {
-      const rect = sectionRects[index];
-      if (!rect.width || !rect.height) continue;
+    for (let index = 0; index < validSections.length; index += 1) {
+      if (index > 0) await yieldSectionFrame(element);
+      checkCancelled();
+      if (typeof onSectionProgress === 'function') onSectionProgress({ index: index + 1, total: validSections.length });
+      const { section, rect } = validSections[index];
       const width = Math.ceil(rect.width);
       const height = Math.ceil(rect.height);
       const left = Math.round((rect.left - rootRect.left) * scaleX);
       const top = Math.round((rect.top - rootRect.top) * scaleY);
       const targetWidth = Math.max(1, Math.round((rect.right - rootRect.left) * scaleX) - left);
       const targetHeight = Math.max(1, Math.round((rect.bottom - rootRect.top) * scaleY) - top);
-      const sectionCanvas = await renderToCanvas(sections[index], {
+      const sectionCanvas = await renderToCanvas(section, {
         ...options,
         backgroundColor: undefined,
         width,

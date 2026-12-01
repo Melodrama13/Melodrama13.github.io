@@ -1,5 +1,7 @@
 import { ref, computed, nextTick } from "vue";
 import { dismissTransientOverlays } from "../../ui/transientOverlays.js";
+import { createCaptureDiagnostics } from '../../services/capture/captureDiagnostics.js';
+import { createCaptureCancelContext as createScreenshotExportCancelContext } from '../../services/capture/captureTaskControl.js';
 
 /** Owns application history capture with per-instance state and explicit peer interfaces. */
 export function useAppHistoryCapture(ports = {}) {
@@ -16,6 +18,7 @@ const screenshotExportModalState = ref('idle');
 const screenshotExportModalTitle = ref('');
 
 const screenshotExportModalMessage = ref('');
+const screenshotExportModalDetails = ref(null);
 
 const screenshotExportModalRetryTask = ref(null);
 
@@ -52,13 +55,14 @@ const clearScreenshotExportModalAutoClose = () => {
   screenshotExportModalAutoCloseTimer = null;
 };
 
-const setScreenshotExportModalState = ({ state = 'capturing', title = '', message = '', retryTask = null, cancelTask = null, autoCloseMs = 0 } = {}) => {
+const setScreenshotExportModalState = ({ state = 'capturing', title = '', message = '', details = null, retryTask = null, cancelTask = null, autoCloseMs = 0 } = {}) => {
   clearScreenshotExportModalAutoClose();
   if (!screenshotExportModalVisible.value) dismissTransientOverlays();
   screenshotExportModalVisible.value = true;
   screenshotExportModalState.value = state;
   screenshotExportModalTitle.value = title;
   screenshotExportModalMessage.value = message;
+  screenshotExportModalDetails.value = details;
   screenshotExportModalRetryTask.value = typeof retryTask === 'function' ? retryTask : null;
   screenshotExportModalCancelTask.value = typeof cancelTask === 'function' ? cancelTask : null;
   if (autoCloseMs > 0) {
@@ -76,6 +80,7 @@ const closeScreenshotExportModal = () => {
   screenshotExportModalState.value = 'idle';
   screenshotExportModalTitle.value = '';
   screenshotExportModalMessage.value = '';
+  screenshotExportModalDetails.value = null;
   screenshotExportModalRetryTask.value = null;
   screenshotExportModalCancelTask.value = null;
 };
@@ -91,6 +96,7 @@ const forceCancelScreenshotExport = () => {
   screenshotExportModalState.value = 'idle';
   screenshotExportModalTitle.value = '';
   screenshotExportModalMessage.value = '';
+  screenshotExportModalDetails.value = null;
   screenshotExportModalRetryTask.value = null;
   screenshotExportModalCancelTask.value = null;
 };
@@ -104,54 +110,14 @@ const retryScreenshotExport = async () => {
 };
 
 const applyHistoryCaptureProgress = (status, options = {}) => {
-  const stage = String(status?.stage || status?.state || '').trim();
-  const message = String(status?.message || '').trim();
-  if (stage === 'retrying') {
-    setScreenshotExportModalState({
-      state: 'retrying',
-      title: '失败降级重试中',
-      message: message || '截图失败，正在降级重试...',
-      cancelTask: options?.cancelTask || null
-    });
-    return;
-  }
-  if (stage === 'capturing') {
-    setScreenshotExportModalState({
-      state: options?.fromRetry ? 'retrying' : 'capturing',
-      title: options?.fromRetry ? '重新截图中' : '截图中',
-      message: message || '正在导出「预测活动」...',
-      cancelTask: options?.cancelTask || null
-    });
-    return;
-  }
-  if (stage === 'success') {
-    setScreenshotExportModalState({
-      state: 'success',
-      title: '截图完成',
-      message: message || '预测截图导出成功。',
-      cancelTask: null,
-      autoCloseMs: 1400
-    });
-  }
-};
-
-const createScreenshotExportCancelContext = () => {
-  let resolveCancel = null;
-  let cancelled = false;
-  const cancelPromise = new Promise((resolve) => {
-    resolveCancel = resolve;
+  if (!['capturing', 'retrying', 'exporting'].includes(status?.state)) return;
+  const retrying = status.state === 'retrying' || options.fromRetry;
+  setScreenshotExportModalState({
+    state: status.state === 'exporting' ? 'exporting' : retrying ? 'retrying' : 'capturing',
+    title: status.state === 'retrying' ? '降低清晰度重试中' : retrying ? '重新截图中' : '截图中',
+    details: status.details,
+    cancelTask: options.cancelTask
   });
-  return {
-    cancelPromise,
-    isCancelled: () => cancelled,
-    cancel: () => {
-      if (cancelled) return;
-      cancelled = true;
-      if (typeof resolveCancel === 'function') {
-        resolveCancel(true);
-      }
-    }
-  };
 };
 
 const prepareScreenshotExport = async () => {
@@ -288,10 +254,16 @@ const runScreenshotExport = async (payload, options = {}) => {
   const cancelContext = createScreenshotExportCancelContext();
   activeScreenshotExportContext = cancelContext;
   const isCurrentCapture = () => activeScreenshotExportContext === cancelContext && !cancelContext.isCancelled();
+  const retryTask = () => runScreenshotExport(requestPayload, { fromRetry: true });
+  const capture = createCaptureDiagnostics({
+    entry: '历史活动范围',
+    target: '活动 ' + requestPayload.rangeStartId + '–' + requestPayload.rangeEndId
+  });
   setScreenshotExportModalState({
     state: options?.fromRetry ? 'retrying' : 'capturing',
     title: options?.fromRetry ? '重新截图中' : '截图中',
     message: '正在准备导出范围...',
+    details: capture.details,
     cancelTask: cancelContext.cancel
   });
 
@@ -311,64 +283,62 @@ const runScreenshotExport = async (payload, options = {}) => {
     if (!isCurrentCapture()) return { ok: false, message: '已取消截图。' };
     const instance = ports.tabNavigation.tabComponentRef.value;
     if (!instance || typeof instance.exportPredictedRangePng !== 'function') {
-      setScreenshotExportModalState({
-        state: 'failed',
-        title: '截图失败',
-        message: '历史页面尚未准备完成，请稍后重试。可能是渲染问题，再试一次没准行，这次你一定要成功。',
-        retryTask: () => runScreenshotExport(requestPayload, { fromRetry: true }),
-        cancelTask: null
-      });
-      return { ok: false, message: '历史页面尚未准备完成，请稍后重试。' };
+      throw new Error('历史页面尚未准备完成。');
     }
 
     const result = await instance.exportPredictedRangePng({
       ...requestPayload,
       cancelPromise: cancelContext.cancelPromise,
       isCancelled: cancelContext.isCancelled,
+      startedAt: capture.details.startedAt,
       onStatus: (status) => {
         if (isCurrentCapture()) applyHistoryCaptureProgress(status, { fromRetry: !!options?.fromRetry, cancelTask: cancelContext.cancel });
       }
     });
 
-    if (!isCurrentCapture() || result?.cancelled) {
+    if (!isCurrentCapture()) {
+      return { ok: false, message: '已取消截图。' };
+    }
+    if (result?.cancelled) {
+      forceCancelScreenshotExport();
       return { ok: false, message: '已取消截图。' };
     }
 
     if (!result?.ok) {
-      const failedMessage = result?.message || '导出失败，可能是渲染问题，再试一次没准行，这次你一定要成功。';
+      const details = result?.details || capture.fail(new Error(result?.message || '截图未返回结果。'));
       setScreenshotExportModalState({
         state: 'failed',
         title: '截图失败',
-        message: failedMessage,
-        retryTask: () => runScreenshotExport(requestPayload, { fromRetry: true }),
-        cancelTask: null
+        details,
+        retryTask
       });
-      return { ok: false, message: failedMessage };
+      return { ok: false, message: details.errorInfo.reason };
     }
 
     showScreenshotConfirmPanel.value = false;
     screenshotRangeStartId.value = '';
     screenshotRangeEndId.value = '';
+    const warning = result.details?.stage === 'warning';
     setScreenshotExportModalState({
-      state: 'success',
+      state: warning ? 'warning' : 'success',
       title: '截图完成',
-      message: '预测截图导出成功。',
-      cancelTask: null,
-      autoCloseMs: 1400
+      message: warning ? '' : result.message,
+      details: result.details,
+      retryTask: warning ? retryTask : null,
+      autoCloseMs: warning ? 0 : 1400
     });
     return { ok: true, message: '' };
   } catch (error) {
     if (!isCurrentCapture()) return { ok: false, message: '已取消截图。' };
     console.error('导出预测截图失败', error);
-    const failedMessage = '导出失败，可能是渲染问题，再试一次没准行，这次你一定要成功。';
+    const details = capture.fail(error);
     setScreenshotExportModalState({
       state: 'failed',
       title: '截图失败',
-      message: failedMessage,
-      retryTask: () => runScreenshotExport(requestPayload, { fromRetry: true }),
-      cancelTask: null
+      details,
+      retryTask
     });
-    return { ok: false, message: failedMessage };
+    return { ok: false, message: details.errorInfo.reason };
   } finally {
     if (activeScreenshotExportContext === cancelContext) {
       activeScreenshotExportContext = null;
@@ -398,6 +368,7 @@ screenshotExportModalVisible,
 screenshotExportModalState,
 screenshotExportModalTitle,
 screenshotExportModalMessage,
+screenshotExportModalDetails,
 screenshotExportModalRetryTask,
 screenshotExportModalCancelTask,
 showScreenshotConfirmPanel,
