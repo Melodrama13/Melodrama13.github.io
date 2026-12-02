@@ -35,7 +35,7 @@
           <h1>角色卡片统计</h1>
         </div>
 
-        <CardDistributionPanel
+        <CardDistributionPanel v-if="isPanelMounted('panel-dist')"
           :showDesktopNameControls="showDesktopNameControls"
           v-model:hideDistCharNames="hideDistCharNames"
           :includeVsInDistUnitSummary="includeVsInDistUnitSummary"
@@ -66,7 +66,7 @@
           :unitLogoMap="unitLogoMap"
         />
 
-        <CardFestivalPanel
+        <CardFestivalPanel v-if="isPanelMounted('panel-festival')"
           v-model:festivalShowCardImages="festivalShowCardImages"
           :showDesktopNameControls="showDesktopNameControls"
           v-model:hideFestivalCharNames="hideFestivalCharNames"
@@ -93,7 +93,7 @@
           :ATTR_LABELS="ATTR_LABELS"
         />
 
-        <CardRelatedRecordsPanel
+        <CardRelatedRecordsPanel v-if="isPanelMounted('panel-related')"
           :intervalPanelShowCardImagesAll="intervalPanelShowCardImagesAll"
           :intervalPanelShowCardImagesIndeterminate="intervalPanelShowCardImagesIndeterminate"
           :onIntervalPanelShowAllCardImagesChange="onIntervalPanelShowAllCardImagesChange"
@@ -133,7 +133,7 @@
           :banShortestDisplayRecords="banShortestDisplayRecords"
         />
 
-        <CardDuoPanel
+        <CardDuoPanel v-if="isPanelMounted('panel-duo')"
           :isExportingPng="isExportingPng"
           :exportElementPng="exportElementPng"
           :getRelatedRecordTitle="getRelatedRecordTitle"
@@ -165,7 +165,7 @@
           :duoEventMatrix="duoEventMatrix"
         />
 
-        <CardSpecialRecordsPanel
+        <CardSpecialRecordsPanel v-if="isPanelMounted('panel-special')"
           :specialPanelShowCardImagesAll="specialPanelShowCardImagesAll"
           :specialPanelShowCardImagesIndeterminate="specialPanelShowCardImagesIndeterminate"
           :onSpecialPanelShowAllCardImagesChange="onSpecialPanelShowAllCardImagesChange"
@@ -241,7 +241,7 @@
           :getCharSingleMark="getCharSingleMark"
         />
 
-        <CardLineupPanel
+        <CardLineupPanel v-if="isPanelMounted('panel-lineup')"
           :lineupShowCardImages="lineupShowCardImages"
           :onLineupShowCardImagesChange="onLineupShowCardImagesChange"
           :toggleLineupExpandedAll="toggleLineupExpandedAll"
@@ -267,7 +267,7 @@
           :isLineupExpanded="isLineupExpanded"
         />
 
-        <CardSupportPanel
+        <CardSupportPanel v-if="isPanelMounted('panel-support')"
           :supportShowCardImages="supportShowCardImages"
           :onSupportShowCardImagesChange="onSupportShowCardImagesChange"
           :supportEnableWlLineup="supportEnableWlLineup"
@@ -298,7 +298,7 @@
           :formatSupportTotal="formatSupportTotal"
         />
         
-        <CardAttributeSummaryPanel
+        <CardAttributeSummaryPanel v-if="isPanelMounted('panel-attr-summary')"
           :isExportingPng="isExportingPng"
           :exportElementPng="exportElementPng"
           :attrSummaryCards="attrSummaryCards"
@@ -310,7 +310,7 @@
           :ATTR_LABELS="ATTR_LABELS"
         />
 
-        <CardYearStatsPanel
+        <CardYearStatsPanel v-if="isPanelMounted('panel-year')"
           :yearPanels="yearPanels"
           :yearRarityOptions="yearRarityOptions"
           :yearCardTypeOptions="yearCardTypeOptions"
@@ -340,7 +340,7 @@
           :ATTR_LABELS="ATTR_LABELS"
         />
 
-        <CharacterCardAttributeMatrixPanel
+        <CharacterCardAttributeMatrixPanel v-if="isPanelMounted('panel-matrix')"
           :includeUnitScoreInPureScore="includeUnitScoreInPureScore"
           :onIncludeUnitScoreInPureScoreChange="onIncludeUnitScoreInPureScoreChange"
           :isExportingPng="isExportingPng"
@@ -361,7 +361,7 @@
           :attrMatrixTotalRow="attrMatrixTotalRow"
         />
 
-        <AffiliatedVsCardAttributeMatrixPanel
+        <AffiliatedVsCardAttributeMatrixPanel v-if="isPanelMounted('panel-vs-matrix')"
           :isExportingPng="isExportingPng"
           :exportElementPng="exportElementPng"
           :ATTRS="ATTRS"
@@ -385,7 +385,7 @@
           :unitLogoMap="unitLogoMap"
         />
 
-        <NuigurumiStatsPanel
+        <NuigurumiStatsPanel v-if="isPanelMounted('panel-nuigurumi')"
             :rows="nuigurumiRows"
             :are-character-names-hidden="nuigurumiHideCharNames"
             :is-card-image-mode="nuigurumiShowCardImages"
@@ -426,6 +426,7 @@
 
 <script setup>
 import { ref } from 'vue';
+import { useProgressivePanelMount } from '../composables/useProgressivePanelMount.js';
 import NuigurumiStatsPanel from '../features/card-stats/NuigurumiStatsPanel.vue';
 import CardDistributionPanel from '../features/card-stats/CardDistributionPanel.vue';
 import CardFestivalPanel from '../features/card-stats/CardFestivalPanel.vue';
@@ -482,6 +483,12 @@ const props = defineProps({
 });
 const emit = defineEmits(['jump-to-event', 'stats-top-state-change']);
 const cardStatsRootRef = ref(null);
+const panelMount = useProgressivePanelMount([
+  'panel-dist', 'panel-festival', 'panel-related', 'panel-duo',
+  'panel-special', 'panel-lineup', 'panel-support', 'panel-attr-summary',
+  'panel-year', 'panel-matrix', 'panel-vs-matrix', 'panel-nuigurumi',
+]);
+const { isPanelMounted, mountedCount, preparePanel } = panelMount;
 
 const constants = useCardConstants({
   get props() { return props; }
@@ -512,6 +519,7 @@ const cutoff = useCardCutoff({
 
 const navigation = useCardNavigation({
   emit,
+  panelMount,
   get navigationCatalog() { return navigationCatalog; },
   cardStatsRootRef,
   get responsiveLayout() { return responsiveLayout; },
@@ -681,6 +689,7 @@ const yearStats = useCardYearStats({
 });
 
 const captureExport = useCardCaptureExport({
+  preparePanel,
   get media() { return media; },
   get captureRendering() { return captureRendering; },
   get captureModal() { return captureModal; },
@@ -739,6 +748,8 @@ useCardEffects({
   media,
   captureModal,
   attributeMatrices,
+  mountedCount,
+  isPanelMounted,
   emit,
 });
 
@@ -775,6 +786,7 @@ const { specialPanelShowCardImagesAll, specialPanelShowCardImagesIndeterminate, 
 const { onMediaImageLoad, onMediaImageError, getLineupSlotCardImageSrc, buildCardImageSrc } = media;
 
 defineExpose({
+  scrollToSection: navigation.scrollToSection,
   get isCaptureSurfaceActive() { return isExportingPng.value || screenshotModalVisible.value; },
   getTopBarState,
   setTopBarDisplayEventIdDraft,

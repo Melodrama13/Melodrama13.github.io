@@ -333,14 +333,6 @@
   --book-round-2d-outline: #9fd3c6;
 }
 
-.has-book-round-toast-jacket :deep(.song-toast-head)::before {
-  content: '';
-  flex: 0 0 34px;
-  height: 34px;
-  border-radius: 8px;
-  background: var(--book-round-toast-jacket) center / cover no-repeat;
-}
-
 /* Serialized flex widths can round down enough to wrap the checkbox in PNGs. */
 :global([data-feature-view="song-book-round-stats-panel"].song-export-clone-root .section-head-left) {
   flex-wrap: nowrap;
@@ -593,11 +585,18 @@
 }
 
 :global([data-feature-view="song-book-round-stats-panel"] .song-book-round-badge) {
-  padding: 1px 4px;
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 40px;
+  max-width: 100%;
+  min-height: 20px;
+  padding: 2px 4px;
   border-radius: var(--ui-control-radius-pill);
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
   font-weight: 800;
   line-height: 1;
+  white-space: nowrap;
 }
 
 :global([data-feature-view="song-book-round-stats-panel"] .song-book-round-missing) {
@@ -631,7 +630,7 @@
 
 :global([data-feature-view="song-book-round-stats-panel"] .shows-song-names .song-book-round-slot:not(.is-empty)) {
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: 'voices badge' 'name name';
+  grid-template-areas: 'voices voices' 'name badge';
   justify-items: start;
   padding-inline: 5px;
   text-align: start;

@@ -12,8 +12,15 @@ export function useCardEffects(inputs) {
     { immediate: true }
   );
 
-  onMounted(() => {
+  let mediaActive = false;
+  const startMediaRecovery = () => {
+    if (mediaActive) return;
+    mediaActive = true;
     inputs.media.startMediaRecovery();
+  };
+
+  onMounted(() => {
+    startMediaRecovery();
     inputs.cutoff.refreshSpoilerClock();
     inputs.cutoff.spoilerClockTimer = window.setInterval(inputs.cutoff.refreshSpoilerClock, inputs.cutoff.SPOILER_CLOCK_INTERVAL_MS);
     inputs.navigation.updateMobileNavState();
@@ -30,9 +37,6 @@ export function useCardEffects(inputs) {
     inputs.navigation.scheduleNavSync();
     inputs.navigation.bindSectionObserver();
     nextTick(() => {
-      inputs.responsiveLayout.bindRelatedJumpChipObservers();
-      inputs.responsiveLayout.bindLineupCardModeLayoutObserver();
-      inputs.responsiveLayout.triggerLineupCardModeRowLayoutSyncBurst();
       inputs.cutoff.scheduleTopBarStateChange();
     });
   });
@@ -89,8 +93,20 @@ export function useCardEffects(inputs) {
     }
   });
 
-  onActivated(() => inputs.media.startMediaRecovery());
-  onDeactivated(() => inputs.media.stopMediaRecovery());
+  onActivated(startMediaRecovery);
+  onDeactivated(() => {
+    mediaActive = false;
+    inputs.media.stopMediaRecovery();
+  });
+
+  watch(inputs.mountedCount, inputs.navigation.bindSectionObserver, { flush: 'post' });
+  for (const id of ['panel-related', 'panel-duo', 'panel-special']) {
+    watch(() => inputs.isPanelMounted(id), inputs.responsiveLayout.bindRelatedJumpChipObservers, { flush: 'post' });
+  }
+  watch(() => inputs.isPanelMounted('panel-lineup'), () => {
+    inputs.responsiveLayout.bindLineupCardModeLayoutObserver();
+    inputs.responsiveLayout.triggerLineupCardModeRowLayoutSyncBurst();
+  }, { flush: 'post' });
 
   watch(inputs.cutoff.displayEventId, () => {
     inputs.cutoff.updateDisplayEventIdDraft();

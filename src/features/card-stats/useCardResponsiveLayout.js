@@ -97,21 +97,12 @@ export function useCardResponsiveLayout(inputs) {
     }
     if (typeof ResizeObserver === 'undefined') return;
     const rootEl = inputs.cardStatsRootRef.value;
-    const statsMain = rootEl instanceof HTMLElement ? rootEl.querySelector('.stats-main') : null;
-    const statsLayout = rootEl instanceof HTMLElement ? rootEl.querySelector('.stats-layout') : null;
-    if (!(statsMain instanceof HTMLElement) && !(statsLayout instanceof HTMLElement) && !(rootEl instanceof HTMLElement)) return;
+    const lineup = rootEl?.querySelector('#panel-lineup');
+    if (!(lineup instanceof HTMLElement)) return;
     lineupCardLayoutResizeObserver = new ResizeObserver(() => {
       queueLineupCardModeRowLayoutSync();
     });
-    if (statsMain instanceof HTMLElement) {
-      lineupCardLayoutResizeObserver.observe(statsMain);
-    }
-    if (statsLayout instanceof HTMLElement) {
-      lineupCardLayoutResizeObserver.observe(statsLayout);
-    }
-    if (rootEl instanceof HTMLElement) {
-      lineupCardLayoutResizeObserver.observe(rootEl);
-    }
+    lineupCardLayoutResizeObserver.observe(lineup);
   };
 
   const applyRelatedJumpChipWidths = (widths) => {

@@ -115,6 +115,10 @@ export function useCardCaptureExport(inputs) {
       const previousIdle = await waitForAssets(inputs.captureRendering.waitPendingCardCaptureRenderTask(1200));
       if (!previousIdle) inputs.captureRendering.forceReleaseCardCaptureRenderTask();
       checkCancelled();
+      if (typeof id === 'string' && !document.getElementById(id)) {
+        await inputs.preparePanel(id);
+        checkCancelled();
+      }
       const targetEl = typeof id === 'string' ? (resolveExportElementById(id) || document.getElementById(id)) : id;
       if (!targetEl) throw new Error('未找到导出区域');
       const deviceTier = inputs.captureRendering.getCaptureDeviceTier();

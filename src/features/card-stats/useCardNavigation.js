@@ -18,6 +18,7 @@ export function useCardNavigation(inputs) {
   const navTopLayoutPrev = ref(null);
 
   let sectionObserver = null;
+  let sectionObserverBindSeq = 0;
 
   let navSyncRaf = 0;
 
@@ -117,10 +118,10 @@ export function useCardNavigation(inputs) {
   };
 
   const scheduleNavSync = () => {
-    if (navSyncRaf) return;
+    if (navSyncRaf || !inputs.cardStatsRootRef.value?.isConnected) return;
     navSyncRaf = requestAnimationFrame(() => {
       navSyncRaf = 0;
-      syncActiveNavByViewport();
+      if (inputs.cardStatsRootRef.value?.isConnected) syncActiveNavByViewport();
     });
   };
 
@@ -248,9 +249,9 @@ export function useCardNavigation(inputs) {
     isGroupActive,
     isGroupExpanded,
     resetMobileNavGroupExpansion,
-    scrollToSection,
-    handleParentNavClick,
-    handleChildNavClick
+    scrollToSection: navigateToSection,
+    handleParentNavClick: navigateToParent,
+    handleChildNavClick: navigateToChild
   } = createStatsNavigationHandlers({
     activeNavId,
     isMobileNav,
@@ -263,13 +264,29 @@ export function useCardNavigation(inputs) {
     setNavCollapsed
   });
 
+  const getNavTarget = id => findAnchorElementByKey(id) || document.getElementById(id);
+  const resolvePanel = id => inputs.navigationCatalog.navGroups.value
+    .find(group => group.id === id || group.children?.some(child => child.id === id))?.id ?? id;
+  const withNavTarget = (id, navigate, panelId) => {
+    if (!id) return Promise.resolve(false);
+    return inputs.panelMount.withNavTarget(id, getNavTarget, panelId ? () => panelId : resolvePanel, navigate);
+  };
+
   const bindSectionObserver = async () => {
+    const seq = ++sectionObserverBindSeq;
     if (sectionObserver) {
       sectionObserver.disconnect();
       sectionObserver = null;
     }
 
     await nextTick();
+    if (seq !== sectionObserverBindSeq || !inputs.cardStatsRootRef.value?.isConnected) {
+      return;
+    }
+    if (sectionObserver) {
+      sectionObserver.disconnect();
+      sectionObserver = null;
+    }
     const ids = inputs.navigationCatalog.navTargetIds.value;
     const host = getScrollContainer();
     const observerRoot = host instanceof HTMLElement && host !== document.documentElement ? host : null;
@@ -340,9 +357,10 @@ export function useCardNavigation(inputs) {
     jumpToHistoryByEventRef,
     isMiniFloatingNav,
     isGroupActive,
-    handleParentNavClick,
+    scrollToSection: (id, options) => withNavTarget(id, () => navigateToSection(id, options)),
+    handleParentNavClick: (group) => withNavTarget(group?.id, () => navigateToParent(group), group?.id),
     isGroupExpanded,
     activeNavId,
-    handleChildNavClick,
+    handleChildNavClick: (group, item) => withNavTarget(item?.id, () => navigateToChild(group, item), group?.id),
   };
 }

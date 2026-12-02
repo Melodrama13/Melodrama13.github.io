@@ -1,4 +1,5 @@
 import { ref, nextTick, watch } from 'vue';
+import { TOOLTIP_HOVER_DELAY_MS } from '../../ui/transientOverlays.js';
 
 /** Tooltips owns its per-instance state and behavior.
  * Named peer ports are explicit, lazy references to preserve cross-feature initialization.
@@ -30,8 +31,6 @@ const openedBirthdayInfoKey = ref('');
 const cardTooltipOffsetMap = ref({});
 
 const songTooltipOffsetMap = ref({});
-
-const TOOLTIP_HOVER_DELAY_MS = 300;
 
 let tooltipHoverTimer = 0;
 

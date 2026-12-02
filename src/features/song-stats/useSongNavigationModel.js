@@ -172,6 +172,11 @@ const navGroups = computed(() => {
       children: []
     },
     {
+      id: 'panel-book-round-stats',
+      title: getSongSectionTitle('panel-book-round-stats'),
+      children: []
+    },
+    {
       id: 'panel-vs-song-stats',
       title: getSongSectionTitle('panel-vs-song-stats'),
       children: [...vsSingerNavChildren.value]
@@ -180,11 +185,6 @@ const navGroups = computed(() => {
       id: 'panel-oc-book-stats',
       title: getSongSectionTitle('panel-oc-book-stats'),
       children: [...ocBookUnitNavChildren.value]
-    },
-    {
-      id: 'panel-book-round-stats',
-      title: getSongSectionTitle('panel-book-round-stats'),
-      children: []
     },
     {
       id: 'panel-another-vocal',

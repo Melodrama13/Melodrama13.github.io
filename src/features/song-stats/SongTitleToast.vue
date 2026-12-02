@@ -13,6 +13,12 @@
             </template>
             <template v-else>
               <div class="song-toast-head">
+                <span
+                  v-if="songImageTitleToast.bookRoundJacketUrl"
+                  class="song-toast-jacket"
+                  :style="{ backgroundImage: `url(${JSON.stringify(songImageTitleToast.bookRoundJacketUrl)})` }"
+                  aria-hidden="true"
+                ></span>
                 <span class="song-toast-id">#{{ songImageTitleToast.idText }}</span>
                 <span class="song-toast-title">{{ songImageTitleToast.title }}</span>
               </div>
@@ -75,3 +81,14 @@ import UiSurfaceTransition from '../../components/ui/UiSurfaceTransition.vue';
 defineProps(["songImageTitleToast"]);
 
 </script>
+
+<style scoped>
+.song-toast-jacket {
+  flex: 0 0 34px;
+  height: 34px;
+  border-radius: 8px;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+</style>

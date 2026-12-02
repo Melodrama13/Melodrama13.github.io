@@ -31,7 +31,7 @@
 
 />
 
-      <div class="stats-main" v-bind="bookRoundToastJacketAttrs">
+      <div class="stats-main">
         <div class="stats-main-head">
           <h1>乐曲统计</h1>
         </div>
@@ -54,14 +54,26 @@
           </p>
         </section>
 
-            <SongUniqueStatsPanel
+            <SongUniqueStatsPanel v-if="isPanelMounted('panel-oc-stats')"
   :isExportingPng="isExportingPng"
   :exportSongPanelPng="exportSongPanelPng"
   :ocUniqueStats="ocUniqueStats"
   v-model:includeDeletedSongsInStats="includeDeletedSongsInStats"
 />
 
-            <VsCommissionedSongStatsPanel
+            <SongBookRoundStatsPanel v-if="isPanelMounted('panel-book-round-stats')"
+              :is-exporting-png="isExportingPng"
+              :book-round-stats="bookRoundStats"
+              :viewport-width="viewportWidth"
+              :characters-by-unit="charactersByUnit"
+              :vs-names="VS_NAMES"
+              :get-character-avatar-src="getCharacterAvatarSrc"
+              @export-panel="exportSongPanelPng"
+              @show-song-title="showBookRoundSongTitle"
+              @clear-song-title="clearSongImageTitleToast"
+            />
+
+            <VsCommissionedSongStatsPanel v-if="isPanelMounted('panel-vs-song-stats')"
               :title="getSongSectionTitle('panel-vs-song-stats')"
               :stats-by-singer="virtualSingerSongStats"
               :is-image-mode="vsSongImageMode"
@@ -86,7 +98,7 @@
               @jacket-error="onSongJacketError"
             />
 
-            <OcCommissionedSongStatsPanel
+            <OcCommissionedSongStatsPanel v-if="isPanelMounted('panel-oc-book-stats')"
               :title="getSongSectionTitle('panel-oc-book-stats')"
               :stats-by-unit="ocBookStatsByUnit"
               :is-image-mode="ocBookImageMode"
@@ -108,19 +120,7 @@
               @jacket-error="onSongJacketError"
             />
 
-            <SongBookRoundStatsPanel
-              :is-exporting-png="isExportingPng"
-              :book-round-stats="bookRoundStats"
-              :viewport-width="viewportWidth"
-              :characters-by-unit="charactersByUnit"
-              :vs-names="VS_NAMES"
-              :get-character-avatar-src="getCharacterAvatarSrc"
-              @export-panel="exportSongPanelPng"
-              @show-song-title="showBookRoundSongTitle"
-              @clear-song-title="clearSongImageTitleToast"
-            />
-
-            <SongAnotherVocalPanel
+            <SongAnotherVocalPanel v-if="isPanelMounted('panel-another-vocal')"
   :anotherImageMode="anotherImageMode"
   :onAnotherImageModeChange="onAnotherImageModeChange"
   :canShowAnvoFillToggle="canShowAnvoFillToggle"
@@ -147,7 +147,7 @@
   v-model:anvoTwoDOnly="anvoTwoDOnly"
 />
 
-            <SongPairStatsPanel
+            <SongPairStatsPanel v-if="isPanelMounted('panel-duo-stats')"
   :duoImageMode="duoImageMode"
   :onDuoImageModeChange="onDuoImageModeChange"
   :toggleAllDuoExpandCollapse="toggleAllDuoExpandCollapse"
@@ -170,7 +170,7 @@
 
 />
 
-            <SongThreeDmvStatsPanel
+            <SongThreeDmvStatsPanel v-if="isPanelMounted('panel-3dmv-stats')"
   :threeDmvImageMode="threeDmvImageMode"
   :onThreeDmvImageModeChange="onThreeDmvImageModeChange"
   :threeDmvCoverOnly="threeDmvCoverOnly"
@@ -186,7 +186,7 @@
 
 />
 
-            <SongTwoDmvStatsPanel
+            <SongTwoDmvStatsPanel v-if="isPanelMounted('panel-2dmv-stats')"
   :twoDmvImageMode="twoDmvImageMode"
   :onTwoDmvImageModeChange="onTwoDmvImageModeChange"
   :twoDmvCoverOnly="twoDmvCoverOnly"
@@ -202,7 +202,7 @@
 
 />
 
-            <SongCoverAlbumStatsPanel
+            <SongCoverAlbumStatsPanel v-if="isPanelMounted('panel-cover-album-stats')"
               :stats-by-unit="coverAlbumStats"
               :get-unit-nav-anchor-id="getCoverAlbumUnitNavAnchorId"
               :only-predicted="coverAlbumOnlyPredicted"
@@ -219,7 +219,7 @@
               @display-mode-change="onCoverAlbumDisplayModeChange"
             />
 
-            <SongAprilFoolStatsPanel
+            <SongAprilFoolStatsPanel v-if="isPanelMounted('panel-april-fool-stats')"
   :isExportingPng="isExportingPng"
   :exportSongPanelPng="exportSongPanelPng"
   :aprilFoolSongStatsByYear="aprilFoolSongStatsByYear"
@@ -229,7 +229,7 @@
   :onSongJacketError="onSongJacketError"
 
 />
-        <SongSearchPanel
+        <SongSearchPanel v-if="isPanelMounted('panel-song-search')"
   :registerSongListWrap="el => songListWrapRef = el"
   :isSongTableOverflowing="isSongTableOverflowing"
   :difficultySortMode="difficultySortMode"
@@ -278,6 +278,7 @@
 </template>
 
 <script setup>
+import { useProgressivePanelMount } from '../composables/useProgressivePanelMount.js';
 import { useSongLifecycle } from '../features/song-stats/useSongLifecycle.js';
 
 import SongNavigationPanel from '../features/song-stats/SongNavigationPanel.vue';
@@ -383,6 +384,13 @@ const { SCROLL_SNAPSHOT_ANCHOR_SELECTOR, getAnchorNodesInStatsMain, findAnchorEl
   scheduleNavSync: (...args) => scheduleNavSync(...args)
 });
 
+const panelMount = useProgressivePanelMount([
+  'panel-oc-stats', 'panel-book-round-stats', 'panel-vs-song-stats', 'panel-oc-book-stats',
+  'panel-another-vocal', 'panel-duo-stats', 'panel-3dmv-stats', 'panel-2dmv-stats',
+  'panel-cover-album-stats', 'panel-april-fool-stats', 'panel-song-search',
+]);
+const { isPanelMounted, mountedCount, preparePanel } = panelMount;
+
 const { exportElementPng } = useSongElementCapture({
   songCaptureRenderTracker,
   prepareSongExportClone: (...args) => prepareSongExportClone(...args)
@@ -408,6 +416,7 @@ const { difficultySortModeIconSrc, difficultySortModeTitle, cycleDifficultySortM
   isSongTableOverflowing,
   songTableResizeObserver,
   withInteractionPinnedPosition: (...args) => withInteractionPinnedPosition(...args),
+  isSearchMounted: () => isPanelMounted('panel-song-search'),
   songs
 });
 
@@ -471,23 +480,8 @@ const { onSongJacketError, onSongJacketLoad, closeSongImageTitleToast, clearSong
   songStatsRootRef
 });
 
-const bookRoundToastJacketAttrs = computed(() => {
-  const jacketUrl = songImageTitleToast.value?.bookRoundJacketUrl;
-  if (!jacketUrl) return {};
-  return {
-    class: 'has-book-round-toast-jacket',
-    style: { '--book-round-toast-jacket': `url(${JSON.stringify(jacketUrl)})` },
-  };
-});
-
-const showBookRoundSongTitle = (event, title, options) => {
-  const previous = songImageTitleToast.value;
-  showSongImageTitle(event, title, options);
-  const current = songImageTitleToast.value;
-  if (current && current !== previous) {
-    current.bookRoundJacketUrl = songsById.value.get(options.songId)?.jacketUrl;
-  }
-};
+const showBookRoundSongTitle = (event, title, options) =>
+  showSongImageTitle(event, title, { ...options, bookRound: true });
 
 const handleSongToastPointerDown = (event) => {
   if (event.target instanceof Element && event.target.closest('button.song-book-round-slot')) return;
@@ -574,6 +568,7 @@ const { exportAnvoFillCanvasPng } = useSongCanvasCapture({
 });
 
 const { exportSongPanelPng } = useSongPanelCapture({
+  preparePanel,
   isExportingPng,
   songExportLifecycle,
   activeSongExportToken,
@@ -609,6 +604,9 @@ const { pickActiveNavTargetIdByViewport, syncActiveNavByViewport, scheduleNavSyn
   mobileNavExpandedGroups,
   sectionObserver,
   navTargetIds,
+  mountedCount,
+  panelMount,
+  songStatsRootRef,
   updateAnvoFillContentWidth: (...args) => updateAnvoFillContentWidth(...args),
   anvoFillDisplay,
   withReadingPosition: (...args) => withReadingPosition(...args),
@@ -660,6 +658,7 @@ connectSongCommissionedDisplayEffects();
 connectSongViewportNavigationEffects();
 
 defineExpose({
+  scrollToSection,
   get isCaptureSurfaceActive() {
     return isExportingPng.value || screenshotModalVisible.value;
   }

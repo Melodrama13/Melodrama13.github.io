@@ -8,6 +8,7 @@ import { formatExportTimestamp, sanitizeExportFileName } from './songCaptureFile
 
 /** Explicit dependencies keep this feature instance isolated. Effects connect after page composition. */
 export function useSongPanelCapture({
+  preparePanel,
   isExportingPng,
   songExportLifecycle,
   activeSongExportToken,
@@ -44,6 +45,8 @@ const exportSongPanelPng = async (panelId, title) => {
 
   const session = startSongCapture(exportToken, title || '当前模块', () => exportSongPanelPng(panelId, title));
   try {
+    if (!document.getElementById(panelId)) await preparePanel(panelId);
+    if (session.cancelContext.isCancelled()) throw new Error('export-cancelled');
     const targetEl = document.getElementById(panelId);
     if (!targetEl) throw new Error('未找到可导出的区域');
     if (panelId === 'panel-another-vocal') {

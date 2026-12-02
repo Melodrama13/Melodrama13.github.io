@@ -1,4 +1,4 @@
-import { onMounted, onDeactivated, onBeforeUnmount, nextTick } from 'vue';
+import { onMounted, onDeactivated, onBeforeUnmount, nextTick, watch } from 'vue';
 import { registerTransientOverlayDismissal } from '../../ui/transientOverlays.js';
 
 /** Coordinates mount/unmount ownership after all song features are connected. */
@@ -73,6 +73,12 @@ onMounted(() => {
   });
   bindSectionObserver();
 });
+
+watch(songListWrapRef, (wrap, previous) => {
+  if (previous instanceof HTMLElement) songTableResizeObserver.value?.unobserve(previous);
+  if (wrap instanceof HTMLElement) songTableResizeObserver.value?.observe(wrap);
+  recalcSongTableOverflow();
+}, { flush: 'post' });
 
 onDeactivated(closeSongImageTitleToast);
 

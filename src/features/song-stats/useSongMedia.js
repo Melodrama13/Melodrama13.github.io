@@ -1,4 +1,5 @@
 import { ref } from 'vue';
+import { TOOLTIP_HOVER_DELAY_MS } from '../../ui/transientOverlays.js';
 import { toFiniteSongId, getScrollContainer, buildSongDifficultyToastItems, formatSongToastDate } from './songFormatters.js';
 
 /** Per-instance state owned by SongMedia. */
@@ -16,6 +17,14 @@ export function useSongMedia({
   songsById,
   songStatsRootRef
 }) {
+let pendingHoverTimer = 0;
+
+const cancelPendingHover = () => {
+  if (!pendingHoverTimer) return;
+  clearTimeout(pendingHoverTimer);
+  pendingHoverTimer = 0;
+};
+
 const onSongJacketError = (event) => {
   const img = event?.target;
   if (!(img instanceof HTMLImageElement)) return;
@@ -43,6 +52,7 @@ const onSongJacketLoad = (event) => {
 };
 
 const closeSongImageTitleToast = () => {
+  cancelPendingHover();
   songImageTitleToast.value = null;
   if (songImageTitleToastTimer.value) {
     clearTimeout(songImageTitleToastTimer.value);
@@ -56,33 +66,31 @@ const clearSongImageTitleToast = (event = null) => {
 };
 
 const handleDocumentPointerDownForSongToast = (event) => {
-  if (!songImageTitleToast.value) return;
+  if (!songImageTitleToast.value && !pendingHoverTimer) return;
   const target = event?.target;
   if (target instanceof Element && target.closest('.song-jacket-media, .song-image-jacket-tile')) return;
   closeSongImageTitleToast();
 };
 
 const handleDocumentKeydownForSongToast = (event) => {
-  if (event.defaultPrevented || event.key !== 'Escape' || !songImageTitleToast.value) return;
+  if (event.defaultPrevented || event.key !== 'Escape') return;
+  if (songImageTitleToast.value) event.preventDefault();
   closeSongImageTitleToast();
-  event.preventDefault();
 };
 
-const showSongImageTitle = (event, rawTitle, options = {}) => {
+const openSongImageTitle = (triggerType, targetEl, rawTitle, options) => {
   const songId = toFiniteSongId(options?.songId);
   const song = songId === null ? null : songsById.value.get(songId);
   const nextTitle = String(song?.title || rawTitle || '').trim() || '-';
   const idText = songId === null ? String(song?.id || '-').trim() || '-' : String(songId);
   const compact = options?.compact === true;
-  const isHoverOpen = event?.type === 'mouseenter';
-  const isClickOpen = event?.type === 'click';
+  const isHoverOpen = triggerType === 'mouseenter';
+  const isClickOpen = triggerType === 'click';
   const toastKey = `${compact ? 'compact' : 'full'}::${songId === null ? '' : songId}::${nextTitle}`;
-  if (isHoverOpen && songImageTitleToast.value?.pinned) return;
   if (isClickOpen && songImageTitleToast.value?.pinned && songImageTitleToast.value?.key === toastKey) {
     closeSongImageTitleToast();
     return;
   }
-  const targetEl = event?.currentTarget instanceof HTMLElement ? event.currentTarget : null;
   const statsMain = songStatsRootRef.value instanceof HTMLElement
     ? songStatsRootRef.value.querySelector('.stats-main')
     : null;
@@ -132,6 +140,7 @@ const showSongImageTitle = (event, rawTitle, options = {}) => {
     compact,
     idText,
     title: nextTitle,
+    bookRoundJacketUrl: options?.bookRound ? song?.jacketUrl : undefined,
     difficulties: song ? buildSongDifficultyToastItems(song) : [],
     mvTags: Array.isArray(song?.mvTags) ? song.mvTags : [],
     groupTags: Array.isArray(song?.groupTags) ? song.groupTags : [],
@@ -152,6 +161,27 @@ const showSongImageTitle = (event, rawTitle, options = {}) => {
       songImageTitleToastTimer.value = 0;
     }, compact ? 1600 : 2800);
   }
+};
+
+const showSongImageTitle = (event, rawTitle, options = {}) => {
+  cancelPendingHover();
+  const triggerType = event?.type;
+  const targetEl = event?.currentTarget instanceof HTMLElement ? event.currentTarget : null;
+
+  if (triggerType === 'mouseenter') {
+    if (songImageTitleToast.value?.pinned) return;
+    if (options?.bookRound && targetEl) {
+      pendingHoverTimer = setTimeout(() => {
+        pendingHoverTimer = 0;
+        if (targetEl.isConnected && targetEl.matches(':hover')) {
+          openSongImageTitle(triggerType, targetEl, rawTitle, options);
+        }
+      }, TOOLTIP_HOVER_DELAY_MS);
+      return;
+    }
+  }
+
+  openSongImageTitle(triggerType, targetEl, rawTitle, options);
 };
 
 return { onSongJacketError, onSongJacketLoad, closeSongImageTitleToast, clearSongImageTitleToast, handleDocumentPointerDownForSongToast, handleDocumentKeydownForSongToast, showSongImageTitle };

@@ -39,6 +39,7 @@ export function useSongSearch({
   isSongTableOverflowing,
   songTableResizeObserver,
   withInteractionPinnedPosition,
+  isSearchMounted,
   songs
 }) {
 const difficultySortModeIconSrc = computed(() => {
@@ -210,13 +211,13 @@ watch(songPageSize, () => {
   currentSongPage.value = 1;
 });
 
-watch([songPageSize, filteredSongs], async () => {
+watch([songPageSize, () => isSearchMounted() && filteredSongs.value], async () => {
   await nextTick();
   recalcSongTableOverflow();
 }, { deep: false });
 
-watch(totalSongPages, (nextTotal) => {
-  if (currentSongPage.value > nextTotal) {
+watch(() => isSearchMounted() ? totalSongPages.value : null, (nextTotal) => {
+  if (nextTotal !== null && currentSongPage.value > nextTotal) {
     currentSongPage.value = nextTotal;
   }
 });

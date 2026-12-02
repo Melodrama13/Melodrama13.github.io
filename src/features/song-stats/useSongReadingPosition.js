@@ -29,13 +29,12 @@ const getAnchorNodesInStatsMain = () => {
 };
 
 const findAnchorElementByKey = (key) => {
-  const wanted = String(key || '');
+  const wanted = String(key || '').trim();
   if (!wanted) return null;
-  const nodes = getAnchorNodesInStatsMain();
-  for (const el of nodes) {
-    if (el instanceof HTMLElement && el.dataset.scrollAnchor === wanted) return el;
+  if (typeof globalThis.CSS?.escape === 'function') {
+    return songStatsRootRef.value?.querySelector(`.stats-main [data-scroll-anchor="${globalThis.CSS.escape(wanted)}"]`) ?? null;
   }
-  return null;
+  return getAnchorNodesInStatsMain().find((el) => el.dataset.scrollAnchor === wanted) ?? null;
 };
 
 const viewportFocus = useViewportFocus({

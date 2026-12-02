@@ -9,9 +9,17 @@ import { createStaticCornerCssClipDeclarations } from './corners/staticCornerCss
 import { createStaticCornerLensSvg } from './corners/staticCornerLens.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const widths = [1, 2, 3, 5, 6];
 const sides = ['top', 'right', 'bottom', 'left'];
 const triangles = { top: 'M0 0H128L64 64Z', right: 'M128 0V128L64 64Z', bottom: 'M0 128H128L64 64Z', left: 'M0 0V128L64 64Z' };
+// The paint plugin emits 1/2px rings, including each side. History's inline
+// borders also emit 3px rings and the editor declares a standalone 6px left.
+// Keep the original sprite coordinates so the retained views rasterize as before.
+const borderMasks = [
+  { width: 1, slot: 2, stroke: true, sides },
+  { width: 2, slot: 7, stroke: true, sides },
+  { width: 3, slot: 12, stroke: true, sides },
+  { width: 6, slot: 22, stroke: false, sides: ['left'] },
+];
 
 function write(file, value) {
   if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== value) {
@@ -25,6 +33,7 @@ export function generateStaticCorners() {
   css.push(`:root{${Object.entries(STATIC_SURFACE_TOKENS).map(([name,value])=>`${name}:${value}`).join(';')}}`);
   const blocks = new Map();
   const paintClips = new Map();
+  const responsivePresets = new Set(STATIC_SURFACE_MODES.flatMap(mode => Object.values(mode.presets)));
   for (const [name, profiles] of Object.entries(STATIC_CORNER_PRESETS)) {
     const box = 128;
     const geometry = createContinuousCornerGeometry({ width: box, height: box, profiles });
@@ -33,24 +42,28 @@ export function generateStaticCorners() {
     const defs = [`<path id="outer" d="${geometry.path}"/>`];
     for (const side of sides) defs.push(`<clipPath id="${side}"><path d="${triangles[side]}"/></clipPath>`);
     const cells = [];
-    const add = (id, paint) => {
-      const i = cells.length, x = i % 6 * box, y = Math.floor(i / 6) * box;
+    const add = (id, paint, slot) => {
+      const x = slot % 6 * box, y = Math.floor(slot / 6) * box;
       cells.push(`<view id="${id}" viewBox="${x} ${y} 128 128"/><g transform="translate(${x} ${y})">${paint}</g>`);
     };
-    add('fill', '<use href="#outer" fill="white"/>');
+    add('fill', '<use href="#outer" fill="white"/>', 0);
     const content = insetContinuousCornerGeometry(geometry, 1);
-    add('innerFill1', `<path d="${content.path}" transform="translate(1 1)" fill="white"/>`);
-    for (const width of widths) {
+    add('innerFill1', `<path d="${content.path}" transform="translate(1 1)" fill="white"/>`, 1);
+    for (const { width, slot, stroke, sides: usedSides } of borderMasks) {
       const inner = insetContinuousCornerGeometry(geometry, width);
       defs.push(`<mask id="ring${width}" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128"><use href="#outer" fill="white"/><path d="${inner.path}" transform="translate(${width} ${width})" fill="black"/></mask>`);
       const paint = `<rect width="128" height="128" fill="white" mask="url(#ring${width})"/>`;
-      add(`stroke${width}`, paint);
-      for (const side of sides) add(`${side}${width}`, `<g clip-path="url(#${side})">${paint}</g>`);
+      if (stroke) add(`stroke${width}`, paint, slot);
+      for (const side of usedSides) {
+        add(`${side}${width}`, `<g clip-path="url(#${side})">${paint}</g>`, slot + 1 + sides.indexOf(side));
+      }
     }
-    add('dashed1', `<path d="${insetContinuousCornerGeometry(geometry, .5).path}" transform="translate(.5 .5)" fill="none" stroke="white" stroke-width="1" stroke-dasharray="4 3"/>`);
-    const activeBase = createContinuousCornerGeometry({ width: 122, height: 122, profiles });
-    defs.push(`<mask id="active-ring" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128"><path d="${offsetContinuousCornerGeometry(activeBase, 3).path}" fill="white"/><path d="${activeBase.path}" transform="translate(3 3)" fill="black"/></mask>`);
-    add('active', '<rect width="128" height="128" fill="white" mask="url(#active-ring)"/>');
+    add('dashed1', `<path d="${insetContinuousCornerGeometry(geometry, .5).path}" transform="translate(.5 .5)" fill="none" stroke="white" stroke-width="1" stroke-dasharray="4 3"/>`, 27);
+    if (name === 'group') {
+      const activeBase = createContinuousCornerGeometry({ width: 122, height: 122, profiles });
+      defs.push(`<mask id="active-ring" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128"><path d="${offsetContinuousCornerGeometry(activeBase, 3).path}" fill="white"/><path d="${activeBase.path}" transform="translate(3 3)" fill="black"/></mask>`);
+      add('active', '<rect width="128" height="128" fill="white" mask="url(#active-ring)"/>', 28);
+    }
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><defs>${defs.join('')}</defs>${cells.join('')}</svg>`;
     write(path.join(root, 'public/ui/corners', `${name}.svg`), svg);
     const version = createHash('sha256').update(svg).digest('hex').slice(0, 8);
@@ -64,25 +77,35 @@ export function generateStaticCorners() {
     const declarations = [
       `--ui-static-fill-mask:${url('fill')}`, `--ui-static-mask-slice:${cuts.join(' ')}`, `--ui-static-mask-width:${cuts.map(v => v + 'px').join(' ')}`,
       `--ui-static-inner-fill-mask:${url('innerFill1')}`,
-      `--ui-static-lower-mask-width:0px ${cuts.slice(1).map(v => v + 'px').join(' ')}`,
       `--ui-static-radius:${r.map(v => v + 'px').join(' ')}`, `--ui-corner-radii:${r.map(v => v + 'px').join(' ')}`,
       `--ui-corner-resolved-curve:${profiles[0].curve}`, `--ui-corner-profiles:${JSON.stringify(profiles)}`,
-      `--ui-static-active-mask:${url('active')}`, `--ui-static-active-slice:${cuts.map(v => v + 3).join(' ')}`, `--ui-static-active-width:${cuts.map(v => v + 3 + 'px').join(' ')}`
     ];
+    // The active ring belongs to history event rows. Only the preview panel
+    // uses the lower-edge inset, including its compact and phone profiles.
+    if (name === 'group') {
+      declarations.push(`--ui-static-active-mask:${url('active')}`,
+        `--ui-static-active-slice:${cuts.map(v => v + 3).join(' ')}`,
+        `--ui-static-active-width:${cuts.map(v => v + 3 + 'px').join(' ')}`);
+    }
+    if (name === 'float' || name.startsWith('float-')) {
+      declarations.push(`--ui-static-lower-mask-width:0px ${cuts.slice(1).map(v => v + 'px').join(' ')}`);
+    }
     // Only these existing presets occur in the activity/precedent overlay.
     // Keep its native fill/ring clips offline, with no element measurements.
     if (['panel','panel-compact','panel-phone','group','compact'].includes(name)) {
       paintClips.set(name,createStaticCornerCssClipDeclarations(geometry,{shadowPadding:name.startsWith('panel')?24:0}));
     }
     declarations.push(`--ui-static-shadow-light:${shadowUrls.light}`,`--ui-static-shadow-dark:${shadowUrls.dark}`,`--ui-static-shadow-slice:${cuts.map(v=>v+24).join(' ')}`,`--ui-static-shadow-width:${cuts.map(v=>`calc(var(--ui-static-shadow-enabled,0) * ${v+24}px)`).join(' ')}`);
-    for (const width of widths) {
-      declarations.push(`--ui-static-mask-stroke-${width}:${url('stroke' + width)}`);
-      for (const side of sides) declarations.push(`--ui-static-mask-${side}-${width}:${url(side + width)}`);
+    for (const { width, stroke, sides: usedSides } of borderMasks) {
+      if (stroke) declarations.push(`--ui-static-mask-stroke-${width}:${url('stroke' + width)}`);
+      for (const side of usedSides) declarations.push(`--ui-static-mask-${side}-${width}:${url(side + width)}`);
     }
     declarations.push(`--ui-static-mask-stroke-dashed-1:${url('dashed1')}`);
     const block = declarations.join(';');
     blocks.set(name, block);
-    css.push(`[data-ui-static-corner="${name}"]{${block}}`);
+    if (!responsivePresets.has(name) && name !== 'sheet') {
+      css.push(`[data-ui-static-corner="${name}"]{${block}}`);
+    }
   }
   for (const variant of STATIC_CORNER_VARIANTS) {
     const rule = `${variant.selector}[data-ui-static-corner]{${blocks.get(variant.preset)}}`;
@@ -91,10 +114,11 @@ export function generateStaticCorners() {
   for (const mode of STATIC_SURFACE_MODES) {
     const rules=[`:root{${Object.entries(mode.tokens).map(([name,value])=>`${name}:${value}`).join(';')}}`];
     for(const [preset,variant]of Object.entries(mode.presets))rules.push(`[data-ui-static-corner="${preset}"]{${blocks.get(variant)}}`);
-    // Repeat structural selectors at the same specificity, after base rules.
-    // A simple attribute override would lose to :has() and panel ID variants.
+    // Base attribute selectors have lower specificity. Repeat a structural
+    // selector only when this breakpoint changes the profile it selects.
     for(const variant of STATIC_CORNER_VARIANTS){
-      const preset=mode.presets[variant.preset]||variant.preset;
+      const preset=mode.presets[variant.preset];
+      if (!preset) continue;
       const rule=`${variant.selector}[data-ui-static-corner]{${blocks.get(preset)}}`;
       rules.push(variant.media?`@media ${variant.media}{${rule}}`:rule);
     }

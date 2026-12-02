@@ -43,6 +43,9 @@ export function useSongViewportNavigation({
   mobileNavExpandedGroups,
   sectionObserver,
   navTargetIds,
+  mountedCount,
+  panelMount,
+  songStatsRootRef,
   updateAnvoFillContentWidth,
   anvoFillDisplay,
   withReadingPosition,
@@ -105,10 +108,10 @@ const syncActiveNavByViewport = () => {
 };
 
 const scheduleNavSync = () => {
-  if (navSyncRaf.value) return;
+  if (navSyncRaf.value || !songStatsRootRef.value?.isConnected) return;
   navSyncRaf.value = requestAnimationFrame(() => {
     navSyncRaf.value = 0;
-    syncActiveNavByViewport();
+    if (songStatsRootRef.value?.isConnected) syncActiveNavByViewport();
   });
 };
 
@@ -174,9 +177,9 @@ const {
   isGroupActive,
   isGroupExpanded,
   resetMobileNavGroupExpansion,
-  scrollToSection,
-  handleParentNavClick,
-  handleChildNavClick
+  scrollToSection: navigateToSection,
+  handleParentNavClick: navigateToParent,
+  handleChildNavClick: navigateToChild
 } = createStatsNavigationHandlers({
   activeNavId,
   isMobileNav,
@@ -189,13 +192,33 @@ const {
   setNavCollapsed
 });
 
+const getNavTarget = id => findAnchorElementByKey(id) || document.getElementById(id);
+const resolvePanel = id => navGroups.value
+  .find(group => group.id === id || group.children?.some(child => child.id === id))?.id ?? id;
+const withNavTarget = (id, navigate, panelId) => {
+  if (!id) return Promise.resolve(false);
+  return panelMount.withNavTarget(id, getNavTarget, panelId ? () => panelId : resolvePanel, navigate);
+};
+const scrollToSection = (id, options) => withNavTarget(id, () => navigateToSection(id, options));
+const handleParentNavClick = group => withNavTarget(group?.id, () => navigateToParent(group), group?.id);
+const handleChildNavClick = (group, item) => withNavTarget(item?.id, () => navigateToChild(group, item), group?.id);
+
+let sectionObserverBindSeq = 0;
 const bindSectionObserver = async () => {
+  const seq = ++sectionObserverBindSeq;
   if (sectionObserver.value) {
     sectionObserver.value.disconnect();
     sectionObserver.value = null;
   }
 
   await nextTick();
+  if (seq !== sectionObserverBindSeq || !songStatsRootRef.value?.isConnected) {
+    return;
+  }
+  if (sectionObserver.value) {
+    sectionObserver.value.disconnect();
+    sectionObserver.value = null;
+  }
   const ids = navTargetIds.value;
   const host = getScrollContainer();
   const observerRoot = host instanceof HTMLElement && host !== document.documentElement ? host : null;
@@ -234,9 +257,9 @@ const bindSectionObserver = async () => {
 };
 
 const connectSongViewportNavigationEffects = () => {
-watch(() => navTargetIds.value.join('|'), () => {
+watch([mountedCount, () => navTargetIds.value.join('|')], () => {
   void bindSectionObserver();
-});
+}, { flush: 'post' });
 };
 
 return { pickActiveNavTargetIdByViewport, syncActiveNavByViewport, scheduleNavSync, handleViewportScroll, bindViewportScrollTracking, handleWindowResize, setNavCollapsed, updateMobileNavState, isStatsNavigationPending, isGroupActive, isGroupExpanded, resetMobileNavGroupExpansion, scrollToSection, handleParentNavClick, handleChildNavClick, bindSectionObserver, connectSongViewportNavigationEffects };
