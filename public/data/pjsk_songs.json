@@ -36081,6 +36081,55 @@
     ]
   },
   {
+    "id": 769,
+    "title": "PERFECT GREEN。",
+    "pronunciation": "ぱーふぇくとぐりーん",
+    "composer": "A4。",
+    "lyricist": "A4。",
+    "arranger": "A4。",
+    "isNewlyWrittenMusic": true,
+    "releaseDate": "2026-12-09 22:05:00",
+    "categories": [
+      "3DMV",
+      "2DMV"
+    ],
+    "units": [
+      "all",
+      "vbs"
+    ],
+    "difficulties": {
+      "easy": 6,
+      "normal": 12,
+      "hard": 17,
+      "expert": 24,
+      "master": 29
+    },
+    "vocals": [
+      {
+        "vocal_id": 1326,
+        "type": "original_song",
+        "released_at": "2026/12/9",
+        "characters": [
+          "镜音铃",
+          "可不",
+          "chorus：flower"
+        ]
+      },
+      {
+        "vocal_id": 2142,
+        "type": "sekai",
+        "released_at": "2026/12/9",
+        "characters": [
+          "青柳冬弥",
+          "镜音铃",
+          "小豆泽心羽",
+          "白石杏",
+          "东云彰人"
+        ]
+      }
+    ]
+  },
+  {
     "id": 773,
     "title": "ダーリン",
     "pronunciation": "だーりん",
