@@ -22,7 +22,7 @@
       "hard": 16,
       "expert": 22,
       "master": 26,
-      "append": 25
+      "append": 26
     },
     "vocals": [
       {
@@ -58,7 +58,7 @@
       "hard": 17,
       "expert": 24,
       "master": 29,
-      "append": 28
+      "append": 29
     },
     "vocals": [
       {
@@ -179,9 +179,9 @@
       "easy": 9,
       "normal": 14,
       "hard": 19,
-      "expert": 28,
-      "master": 32,
-      "append": 34
+      "expert": 29,
+      "master": 33,
+      "append": 33
     },
     "vocals": [
       {
@@ -416,7 +416,7 @@
       "hard": 17,
       "expert": 24,
       "master": 29,
-      "append": 31
+      "append": 30
     },
     "vocals": [
       {
@@ -533,7 +533,7 @@
       "normal": 12,
       "hard": 17,
       "expert": 25,
-      "master": 29
+      "master": 30
     },
     "vocals": [
       {
@@ -641,7 +641,7 @@
       "hard": 17,
       "expert": 23,
       "master": 28,
-      "append": 28
+      "append": 29
     },
     "vocals": [
       {
@@ -1117,7 +1117,7 @@
       "hard": 18,
       "expert": 24,
       "master": 27,
-      "append": 25
+      "append": 26
     },
     "vocals": [
       {
@@ -1264,7 +1264,7 @@
       "hard": 16,
       "expert": 23,
       "master": 28,
-      "append": 27
+      "append": 26
     },
     "vocals": [
       {
@@ -1299,7 +1299,7 @@
       "normal": 14,
       "hard": 19,
       "expert": 27,
-      "master": 31
+      "master": 32
     },
     "vocals": [
       {
@@ -1782,7 +1782,7 @@
       "normal": 13,
       "hard": 17,
       "expert": 26,
-      "master": 30
+      "master": 31
     },
     "vocals": [
       {
@@ -2357,7 +2357,7 @@
       "normal": 12,
       "hard": 17,
       "expert": 24,
-      "master": 27
+      "master": 28
     },
     "vocals": [
       {
@@ -2782,7 +2782,7 @@
       "normal": 13,
       "hard": 19,
       "expert": 26,
-      "master": 31
+      "master": 32
     },
     "vocals": [
       {
@@ -2898,7 +2898,8 @@
       "normal": 11,
       "hard": 16,
       "expert": 23,
-      "master": 27
+      "master": 28,
+      "append": 27
     },
     "vocals": [
       {
@@ -3193,8 +3194,8 @@
       "normal": 12,
       "hard": 16,
       "expert": 23,
-      "master": 28,
-      "append": 26
+      "master": 29,
+      "append": 27
     },
     "vocals": [
       {
@@ -4024,7 +4025,7 @@
       "normal": 13,
       "hard": 17,
       "expert": 24,
-      "master": 27
+      "master": 28
     },
     "vocals": [
       {
@@ -4183,7 +4184,7 @@
       "hard": 16,
       "expert": 22,
       "master": 28,
-      "append": 28
+      "append": 27
     },
     "vocals": [
       {
@@ -4730,7 +4731,7 @@
       "hard": 17,
       "expert": 25,
       "master": 28,
-      "append": 26
+      "append": 25
     },
     "vocals": [
       {
@@ -5118,7 +5119,7 @@
       "normal": 13,
       "hard": 17,
       "expert": 23,
-      "master": 27
+      "master": 28
     },
     "vocals": [
       {
@@ -5270,7 +5271,7 @@
       "normal": 12,
       "hard": 18,
       "expert": 24,
-      "master": 29,
+      "master": 30,
       "append": 29
     },
     "vocals": [
@@ -5336,7 +5337,7 @@
       "hard": 19,
       "expert": 27,
       "master": 32,
-      "append": 33
+      "append": 34
     },
     "vocals": [
       {
@@ -5415,7 +5416,7 @@
       "easy": 9,
       "normal": 14,
       "hard": 19,
-      "expert": 28,
+      "expert": 29,
       "master": 32,
       "append": 35
     },
@@ -5613,7 +5614,7 @@
       "normal": 14,
       "hard": 20,
       "expert": 30,
-      "master": 34
+      "master": 35
     },
     "vocals": [
       {
@@ -6510,7 +6511,7 @@
       "normal": 11,
       "hard": 16,
       "expert": 22,
-      "master": 26
+      "master": 27
     },
     "vocals": [
       {
@@ -6820,7 +6821,7 @@
       "normal": 11,
       "hard": 15,
       "expert": 22,
-      "master": 26,
+      "master": 27,
       "append": 24
     },
     "vocals": [
@@ -6908,7 +6909,7 @@
       "normal": 11,
       "hard": 18,
       "expert": 25,
-      "master": 28,
+      "master": 29,
       "append": 29
     },
     "vocals": [
@@ -7051,7 +7052,7 @@
       "hard": 18,
       "expert": 25,
       "master": 31,
-      "append": 32
+      "append": 33
     },
     "vocals": [
       {
@@ -7586,8 +7587,8 @@
       "easy": 9,
       "normal": 15,
       "hard": 23,
-      "expert": 31,
-      "master": 35
+      "expert": 32,
+      "master": 36
     },
     "vocals": [
       {
@@ -7651,7 +7652,7 @@
       "normal": 15,
       "hard": 23,
       "expert": 30,
-      "master": 35
+      "master": 36
     },
     "vocals": [
       {
@@ -8317,7 +8318,7 @@
       "normal": 13,
       "hard": 19,
       "expert": 28,
-      "master": 32
+      "master": 33
     },
     "vocals": [
       {
@@ -8366,8 +8367,8 @@
       "easy": 9,
       "normal": 14,
       "hard": 23,
-      "expert": 31,
-      "master": 35
+      "expert": 32,
+      "master": 36
     },
     "vocals": [
       {
@@ -8666,7 +8667,7 @@
       "hard": 18,
       "expert": 24,
       "master": 29,
-      "append": 30
+      "append": 29
     },
     "vocals": [
       {
@@ -8737,7 +8738,7 @@
       "normal": 12,
       "hard": 19,
       "expert": 26,
-      "master": 32
+      "master": 31
     },
     "vocals": [
       {
@@ -8805,7 +8806,7 @@
       "easy": 9,
       "normal": 13,
       "hard": 17,
-      "expert": 25,
+      "expert": 26,
       "master": 29
     },
     "vocals": [
@@ -8888,8 +8889,8 @@
       "easy": 9,
       "normal": 14,
       "hard": 20,
-      "expert": 28,
-      "master": 33
+      "expert": 29,
+      "master": 34
     },
     "vocals": [
       {
@@ -11254,7 +11255,7 @@
       "normal": 12,
       "hard": 17,
       "expert": 23,
-      "master": 26
+      "master": 25
     },
     "vocals": [
       {
@@ -11731,7 +11732,7 @@
       "normal": 11,
       "hard": 15,
       "expert": 21,
-      "master": 26
+      "master": 27
     },
     "vocals": [
       {
@@ -12338,7 +12339,7 @@
       "normal": 11,
       "hard": 16,
       "expert": 23,
-      "master": 26
+      "master": 25
     },
     "vocals": [
       {
@@ -12454,7 +12455,7 @@
       "normal": 13,
       "hard": 17,
       "expert": 28,
-      "master": 33
+      "master": 34
     },
     "vocals": [
       {
@@ -12489,7 +12490,7 @@
       "normal": 14,
       "hard": 21,
       "expert": 30,
-      "master": 35
+      "master": 36
     },
     "vocals": [
       {
@@ -12618,7 +12619,7 @@
       "hard": 19,
       "expert": 25,
       "master": 29,
-      "append": 29
+      "append": 30
     },
     "vocals": [
       {
@@ -14608,7 +14609,7 @@
       "hard": 18,
       "expert": 26,
       "master": 30,
-      "append": 31
+      "append": 32
     },
     "vocals": [
       {
@@ -14665,7 +14666,7 @@
       "hard": 15,
       "expert": 22,
       "master": 26,
-      "append": 24
+      "append": 23
     },
     "vocals": [
       {
@@ -15220,7 +15221,7 @@
       "easy": 9,
       "normal": 12,
       "hard": 18,
-      "expert": 25,
+      "expert": 26,
       "master": 30
     },
     "vocals": [
@@ -15258,7 +15259,7 @@
       "hard": 18,
       "expert": 26,
       "master": 31,
-      "append": 33
+      "append": 34
     },
     "vocals": [
       {
@@ -15622,7 +15623,7 @@
       "hard": 15,
       "expert": 22,
       "master": 26,
-      "append": 25
+      "append": 24
     },
     "vocals": [
       {
@@ -16420,7 +16421,7 @@
       "normal": 14,
       "hard": 20,
       "expert": 29,
-      "master": 32
+      "master": 33
     },
     "vocals": [
       {
@@ -16456,7 +16457,7 @@
       "easy": 9,
       "normal": 15,
       "hard": 23,
-      "expert": 31,
+      "expert": 32,
       "master": 37
     },
     "vocals": [
@@ -18609,7 +18610,7 @@
       "normal": 12,
       "hard": 18,
       "expert": 25,
-      "master": 30
+      "master": 29
     },
     "vocals": [
       {
@@ -18734,7 +18735,7 @@
       "hard": 18,
       "expert": 24,
       "master": 28,
-      "append": 27
+      "append": 28
     },
     "vocals": [
       {
@@ -19137,7 +19138,7 @@
       "normal": 13,
       "hard": 17,
       "expert": 22,
-      "master": 26,
+      "master": 27,
       "append": 27
     },
     "vocals": [
@@ -21693,7 +21694,7 @@
       "normal": 12,
       "hard": 17,
       "expert": 24,
-      "master": 28
+      "master": 27
     },
     "vocals": [
       {
@@ -22500,7 +22501,7 @@
       "hard": 19,
       "expert": 26,
       "master": 29,
-      "append": 32
+      "append": 33
     },
     "vocals": [
       {
@@ -22635,7 +22636,7 @@
       "normal": 12,
       "hard": 17,
       "expert": 24,
-      "master": 28
+      "master": 29
     },
     "vocals": [
       {
@@ -23385,7 +23386,7 @@
       "normal": 12,
       "hard": 16,
       "expert": 23,
-      "master": 27
+      "master": 26
     },
     "vocals": [
       {
@@ -23581,7 +23582,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 24,
-      "master": 30
+      "master": 29
     },
     "vocals": [
       {
@@ -24146,7 +24147,7 @@
       "normal": 12,
       "hard": 17,
       "expert": 25,
-      "master": 30
+      "master": 29
     },
     "vocals": [
       {
@@ -24449,7 +24450,7 @@
       "normal": 13,
       "hard": 19,
       "expert": 26,
-      "master": 32
+      "master": 31
     },
     "vocals": [
       {
@@ -26600,7 +26601,7 @@
       "normal": 13,
       "hard": 17,
       "expert": 25,
-      "master": 31
+      "master": 30
     },
     "vocals": [
       {
@@ -26636,7 +26637,7 @@
       "hard": 20,
       "expert": 29,
       "master": 33,
-      "append": 36
+      "append": 37
     },
     "vocals": [
       {
@@ -27102,7 +27103,7 @@
       "easy": 8,
       "normal": 14,
       "hard": 20,
-      "expert": 28,
+      "expert": 26,
       "master": 30
     },
     "vocals": [
@@ -27173,7 +27174,7 @@
       "normal": 13,
       "hard": 19,
       "expert": 26,
-      "master": 32,
+      "master": 31,
       "append": 33
     },
     "vocals": [
@@ -27548,7 +27549,7 @@
       "normal": 12,
       "hard": 18,
       "expert": 26,
-      "master": 32,
+      "master": 31,
       "append": 34
     },
     "vocals": [
@@ -27621,7 +27622,7 @@
       "normal": 12,
       "hard": 16,
       "expert": 22,
-      "master": 27
+      "master": 26
     },
     "vocals": [
       {
@@ -28619,7 +28620,7 @@
       "hard": 18,
       "expert": 25,
       "master": 30,
-      "append": 31
+      "append": 30
     },
     "vocals": [
       {
@@ -29292,7 +29293,7 @@
       "normal": 12,
       "hard": 17,
       "expert": 23,
-      "master": 28
+      "master": 29
     },
     "vocals": [
       {
@@ -29403,7 +29404,7 @@
       "hard": 17,
       "expert": 23,
       "master": 27,
-      "append": 25
+      "append": 26
     },
     "vocals": [
       {
@@ -29620,7 +29621,7 @@
       "normal": 12,
       "hard": 16,
       "expert": 21,
-      "master": 26
+      "master": 25
     },
     "vocals": [
       {
@@ -29790,7 +29791,7 @@
       "normal": 13,
       "hard": 17,
       "expert": 24,
-      "master": 28
+      "master": 27
     },
     "vocals": [
       {
@@ -30182,7 +30183,7 @@
       "easy": 8,
       "normal": 13,
       "hard": 20,
-      "expert": 27,
+      "expert": 28,
       "master": 33,
       "append": 36
     },
@@ -30469,7 +30470,7 @@
       "normal": 12,
       "hard": 17,
       "expert": 24,
-      "master": 28
+      "master": 27
     },
     "vocals": [
       {
@@ -31285,7 +31286,7 @@
       "normal": 13,
       "hard": 21,
       "expert": 28,
-      "master": 33,
+      "master": 32,
       "append": 36
     },
     "vocals": [
@@ -32261,7 +32262,7 @@
       "normal": 13,
       "hard": 17,
       "expert": 24,
-      "master": 29
+      "master": 28
     },
     "vocals": [
       {
@@ -33192,6 +33193,22 @@
           "望月穗波",
           "日野森志步"
         ]
+      },
+      {
+        "vocal_id": 2143,
+        "type": "another_vocal",
+        "released_at": "2026/12/11",
+        "characters": [
+          "天马咲希"
+        ]
+      },
+      {
+        "vocal_id": 2144,
+        "type": "another_vocal",
+        "released_at": "2026/12/11",
+        "characters": [
+          "巡音流歌"
+        ]
       }
     ]
   },
@@ -33375,7 +33392,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 25,
-      "master": 30
+      "master": 29
     },
     "vocals": [
       {
@@ -33429,7 +33446,7 @@
       "normal": 12,
       "hard": 18,
       "expert": 25,
-      "master": 29
+      "master": 28
     },
     "vocals": [
       {
@@ -34537,7 +34554,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 25,
-      "master": 29,
+      "master": 28,
       "append": 30
     },
     "vocals": [
@@ -34812,6 +34829,22 @@
           "天马司",
           "凤笑梦",
           "草薙宁宁"
+        ]
+      },
+      {
+        "vocal_id": 2145,
+        "type": "another_vocal",
+        "released_at": "2026/12/11",
+        "characters": [
+          "神代类"
+        ]
+      },
+      {
+        "vocal_id": 2146,
+        "type": "another_vocal",
+        "released_at": "2026/12/11",
+        "characters": [
+          "MEIKO"
         ]
       }
     ]
@@ -35089,7 +35122,7 @@
       "normal": 12,
       "hard": 17,
       "expert": 24,
-      "master": 28
+      "master": 29
     },
     "vocals": [
       {
@@ -36055,7 +36088,7 @@
       "normal": 13,
       "hard": 19,
       "expert": 25,
-      "master": 29
+      "master": 28
     },
     "vocals": [
       {
@@ -36221,7 +36254,7 @@
       "normal": 12,
       "hard": 17,
       "expert": 23,
-      "master": 28
+      "master": 27
     },
     "vocals": [
       {
@@ -36328,7 +36361,7 @@
       "hard": 21,
       "expert": 27,
       "master": 31,
-      "append": 34
+      "append": 35
     },
     "vocals": [
       {
@@ -36556,7 +36589,7 @@
       "normal": 12,
       "hard": 17,
       "expert": 23,
-      "master": 27
+      "master": 28
     },
     "vocals": [
       {
@@ -36894,7 +36927,7 @@
       "normal": 12,
       "hard": 16,
       "expert": 22,
-      "master": 26
+      "master": 25
     },
     "vocals": [
       {
@@ -37434,6 +37467,87 @@
           "天马咲希",
           "望月穗波",
           "日野森志步"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 837,
+    "title": "ミューテーション",
+    "pronunciation": "みゅーてーしょん",
+    "composer": "もくろ",
+    "lyricist": "もくろ",
+    "arranger": "もくろ",
+    "isNewlyWrittenMusic": false,
+    "releaseDate": "2026-12-14 15:00:00",
+    "categories": [
+      "image"
+    ],
+    "units": [
+      "all",
+      "vs",
+      "vocaloid"
+    ],
+    "difficulties": {
+      "easy": 6,
+      "normal": 12,
+      "hard": 16,
+      "expert": 23,
+      "master": 28
+    },
+    "vocals": [
+      {
+        "vocal_id": 1881,
+        "type": "original_song",
+        "released_at": "2026/12/14",
+        "characters": [
+          "初音未来"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 841,
+    "title": "ダンサーインザバニー",
+    "pronunciation": "だんさーいんざばにー",
+    "composer": "宮守文学",
+    "lyricist": "宮守文学",
+    "arranger": "宮守文学",
+    "isNewlyWrittenMusic": true,
+    "releaseDate": "2026-12-11 15:00:00",
+    "categories": [
+      "2DMV"
+    ],
+    "units": [
+      "all",
+      "ws"
+    ],
+    "difficulties": {
+      "easy": 6,
+      "normal": 12,
+      "hard": 16,
+      "expert": 24,
+      "master": 30
+    },
+    "vocals": [
+      {
+        "vocal_id": 1885,
+        "type": "original_song",
+        "released_at": "2026/12/11",
+        "characters": [
+          "初音未来"
+        ]
+      },
+      {
+        "vocal_id": 2147,
+        "type": "sekai",
+        "released_at": "2026/12/11",
+        "characters": [
+          "神代类",
+          "KAITO",
+          "天马司",
+          "凤笑梦",
+          "草薙宁宁"
         ]
       }
     ]
