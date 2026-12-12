@@ -1062,7 +1062,12 @@
 :root[data-theme='dark'] :is(.nuigurumi-type-chip.is-cfes, .nuigurumi-type-chip.is-limited) {
   color: #173042;
 }
-:root[data-theme='dark'] .song-diff-badge.is-hard { color: #0f172a; }
+:root[data-theme='dark'] .song-diff-badge.is-easy { --song-diff-plus-color: #4ade80; }
+:root[data-theme='dark'] .song-diff-badge.is-normal { --song-diff-plus-color: #7dd3fc; }
+:root[data-theme='dark'] .song-diff-badge.is-hard { --song-diff-plus-color: #fde047; color: #0f172a; }
+:root[data-theme='dark'] .song-diff-badge.is-expert { --song-diff-plus-color: #fb7185; }
+:root[data-theme='dark'] .song-diff-badge.is-master { --song-diff-plus-color: #e879f9; }
+:root[data-theme='dark'] .song-diff-badge.is-append { --song-diff-plus-color: #f9a8d4; }
 :root[data-theme='dark'] .song-mv-chip.is-other { color: var(--ui-appearance-secondary); }
 :root[data-theme='dark'] .nuigurumi-mobile-meta-line.nuigurumi-mobile-type {
   color: var(--ui-appearance-blue);

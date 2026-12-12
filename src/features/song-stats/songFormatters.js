@@ -2,6 +2,7 @@ import { getDefaultScrollContainer } from '../../composables/useStatsNavigation.
 import { toHiragana, toRomaji } from 'wanakana';
 import { UNIT_TAG_ICON_MAP, MV_TAG_MAP, LOCAL_SONG_JACKET_BASE_PATH, SONG_DIFFICULTY_ORDER } from './songDisplayConstants.js';
 import { buildAssetUrl } from '../../utils/assets.js';
+import { parseSongDifficulty } from '../../domain/songDifficulties.js';
 
 export const getScrollContainer = getDefaultScrollContainer;
 
@@ -181,25 +182,22 @@ export const hasSongAppendDifficulty = (song) => !isSongDifficultyMissing(song, 
 
 export const normalizeAsciiAbbr = (raw) => String(raw || '').trim().replace(/[^a-zA-Z]/g, '').toLowerCase();
 
-export const getSongDifficultyText = (song, key) => {
-  const raw = song?.difficulties?.[key];
-  if (raw === null || raw === undefined || raw === '') return '-';
-  const n = Number(raw);
-  return Number.isFinite(n) ? String(n) : String(raw);
-};
+export const getSongDifficultyText = (song, key) => parseSongDifficulty(song?.difficulties?.[key])?.text ?? '-';
 
-export const isSongDifficultyMissing = (song, key) => {
-  const raw = song?.difficulties?.[key];
-  return raw === null || raw === undefined || raw === '';
-};
+export const isSongDifficultyMissing = (song, key) => parseSongDifficulty(song?.difficulties?.[key]) === null;
 
-export const buildSongDifficultyToastItems = (song) => {
-  return SONG_DIFFICULTY_ORDER.map((diff) => ({
-    key: diff.key,
-    text: getSongDifficultyText(song, diff.key),
-    empty: diff.key === 'append' && isSongDifficultyMissing(song, diff.key)
-  }));
-};
+export const buildSongDifficultyItems = (song) => SONG_DIFFICULTY_ORDER.map(({ key }) => {
+  const info = parseSongDifficulty(song?.difficulties?.[key]);
+  return {
+    key,
+    text: info?.text ?? '-',
+    baseText: info?.baseText ?? '-',
+    isPlus: info?.isPlus ?? false,
+    empty: key === 'append' && !info
+  };
+});
+
+export const buildSongDifficultyToastItems = buildSongDifficultyItems;
 
 export const formatSongToastDate = (raw) => {
   const text = String(raw || '').trim();

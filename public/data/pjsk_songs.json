@@ -57,7 +57,7 @@
       "normal": 11,
       "hard": 17,
       "expert": 24,
-      "master": 29,
+      "master": "29+",
       "append": 29
     },
     "vocals": [
@@ -181,7 +181,7 @@
       "hard": 19,
       "expert": 29,
       "master": 33,
-      "append": 33
+      "append": "33+"
     },
     "vocals": [
       {
@@ -261,7 +261,7 @@
       "normal": 11,
       "hard": 16,
       "expert": 23,
-      "master": 27
+      "master": "27+"
     },
     "vocals": [
       {
@@ -416,7 +416,7 @@
       "hard": 17,
       "expert": 24,
       "master": 29,
-      "append": 30
+      "append": "30+"
     },
     "vocals": [
       {
@@ -720,7 +720,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 26,
-      "master": 31
+      "master": "31+"
     },
     "vocals": [
       {
@@ -773,7 +773,7 @@
       "normal": 14,
       "hard": 18,
       "expert": 26,
-      "master": 30,
+      "master": "30+",
       "append": 31
     },
     "vocals": [
@@ -842,7 +842,7 @@
       "normal": 12,
       "hard": 18,
       "expert": 25,
-      "master": 30,
+      "master": "30+",
       "append": 30
     },
     "vocals": [
@@ -890,7 +890,7 @@
       "normal": 11,
       "hard": 17,
       "expert": 23,
-      "master": 28
+      "master": "28+"
     },
     "vocals": [
       {
@@ -951,7 +951,7 @@
       "normal": 13,
       "hard": 19,
       "expert": 27,
-      "master": 32
+      "master": "32+"
     },
     "vocals": [
       {
@@ -1006,7 +1006,7 @@
       "normal": 12,
       "hard": 18,
       "expert": 25,
-      "master": 30
+      "master": "30+"
     },
     "vocals": [
       {
@@ -1053,7 +1053,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 25,
-      "master": 30
+      "master": "30+"
     },
     "vocals": [
       {
@@ -1116,7 +1116,7 @@
       "normal": 12,
       "hard": 18,
       "expert": 24,
-      "master": 27,
+      "master": "27+",
       "append": 26
     },
     "vocals": [
@@ -1192,7 +1192,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 27,
-      "master": 30
+      "master": "30+"
     },
     "vocals": [
       {
@@ -1264,7 +1264,7 @@
       "hard": 16,
       "expert": 23,
       "master": 28,
-      "append": 26
+      "append": "26+"
     },
     "vocals": [
       {
@@ -1404,7 +1404,7 @@
       "normal": 15,
       "hard": 22,
       "expert": 30,
-      "master": 35
+      "master": "35+"
     },
     "vocals": [
       {
@@ -1439,7 +1439,7 @@
       "normal": 11,
       "hard": 16,
       "expert": 23,
-      "master": 27
+      "master": "27+"
     },
     "vocals": [
       {
@@ -1554,8 +1554,8 @@
       "normal": 11,
       "hard": 17,
       "expert": 24,
-      "master": 29,
-      "append": 25
+      "master": "29+",
+      "append": "25+"
     },
     "vocals": [
       {
@@ -1665,7 +1665,7 @@
       "normal": 11,
       "hard": 16,
       "expert": 24,
-      "master": 28
+      "master": "28+"
     },
     "vocals": [
       {
@@ -1914,7 +1914,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 26,
-      "master": 29
+      "master": "29+"
     },
     "vocals": [
       {
@@ -2057,7 +2057,7 @@
       "hard": 17,
       "expert": 26,
       "master": 30,
-      "append": 31
+      "append": "31+"
     },
     "vocals": [
       {
@@ -2166,7 +2166,7 @@
       "normal": 10,
       "hard": 17,
       "expert": 22,
-      "master": 26
+      "master": "26+"
     },
     "vocals": [
       {
@@ -2212,7 +2212,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 26,
-      "master": 30
+      "master": "30+"
     },
     "vocals": [
       {
@@ -2277,7 +2277,7 @@
       "normal": 11,
       "hard": 17,
       "expert": 24,
-      "master": 28,
+      "master": "28+",
       "append": 28
     },
     "vocals": [
@@ -2460,7 +2460,7 @@
       "normal": 13,
       "hard": 17,
       "expert": 24,
-      "master": 29
+      "master": "29+"
     },
     "vocals": [
       {
@@ -2549,7 +2549,7 @@
       "normal": 11,
       "hard": 16,
       "expert": 22,
-      "master": 26
+      "master": "26+"
     },
     "vocals": [
       {
@@ -2621,7 +2621,7 @@
       "normal": 13,
       "hard": 17,
       "expert": 23,
-      "master": 28
+      "master": "28+"
     },
     "vocals": [
       {
@@ -2674,7 +2674,7 @@
       "normal": 12,
       "hard": 18,
       "expert": 23,
-      "master": 27,
+      "master": "27+",
       "append": 28
     },
     "vocals": [
@@ -2734,8 +2734,8 @@
       "normal": 12,
       "hard": 17,
       "expert": 24,
-      "master": 29,
-      "append": 29
+      "master": "29+",
+      "append": "29+"
     },
     "vocals": [
       {
@@ -2829,7 +2829,7 @@
       "normal": 14,
       "hard": 19,
       "expert": 26,
-      "master": 30
+      "master": "30+"
     },
     "vocals": [
       {
@@ -2934,7 +2934,7 @@
       "normal": 11,
       "hard": 18,
       "expert": 26,
-      "master": 29
+      "master": "29+"
     },
     "vocals": [
       {
@@ -2970,7 +2970,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 26,
-      "master": 31
+      "master": "31+"
     },
     "vocals": [
       {
@@ -3077,7 +3077,7 @@
       "normal": 12,
       "hard": 17,
       "expert": 22,
-      "master": 28
+      "master": "28+"
     },
     "vocals": [
       {
@@ -3138,7 +3138,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 26,
-      "master": 31
+      "master": "31+"
     },
     "vocals": [
       {
@@ -3330,7 +3330,7 @@
       "normal": 12,
       "hard": 17,
       "expert": 25,
-      "master": 29,
+      "master": "29+",
       "append": 30
     },
     "vocals": [
@@ -3384,7 +3384,7 @@
       "normal": 12,
       "hard": 16,
       "expert": 24,
-      "master": 28
+      "master": "28+"
     },
     "vocals": [
       {
@@ -3501,8 +3501,8 @@
       "normal": 13,
       "hard": 18,
       "expert": 23,
-      "master": 28,
-      "append": 30
+      "master": "28+",
+      "append": "30+"
     },
     "vocals": [
       {
@@ -3548,8 +3548,8 @@
       "normal": 12,
       "hard": 17,
       "expert": 24,
-      "master": 28,
-      "append": 29
+      "master": "28+",
+      "append": "29+"
     },
     "vocals": [
       {
@@ -3764,7 +3764,7 @@
       "normal": 14,
       "hard": 19,
       "expert": 26,
-      "master": 33
+      "master": "33+"
     },
     "vocals": [
       {
@@ -3843,7 +3843,7 @@
       "hard": 18,
       "expert": 26,
       "master": 31,
-      "append": 30
+      "append": "30+"
     },
     "vocals": [
       {
@@ -3891,7 +3891,7 @@
       "normal": 12,
       "hard": 16,
       "expert": 23,
-      "master": 26,
+      "master": "26+",
       "append": 29
     },
     "vocals": [
@@ -3957,7 +3957,7 @@
       "normal": 12,
       "hard": 18,
       "expert": 26,
-      "master": 30,
+      "master": "30+",
       "append": 32
     },
     "vocals": [
@@ -4025,7 +4025,7 @@
       "normal": 13,
       "hard": 17,
       "expert": 24,
-      "master": 28
+      "master": "28+"
     },
     "vocals": [
       {
@@ -4078,7 +4078,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 25,
-      "master": 29
+      "master": "29+"
     },
     "vocals": [
       {
@@ -4147,7 +4147,7 @@
       "normal": 12,
       "hard": 17,
       "expert": 25,
-      "master": 29
+      "master": "29+"
     },
     "vocals": [
       {
@@ -4183,8 +4183,8 @@
       "normal": 11,
       "hard": 16,
       "expert": 22,
-      "master": 28,
-      "append": 27
+      "master": "28+",
+      "append": "27+"
     },
     "vocals": [
       {
@@ -4247,7 +4247,7 @@
       "normal": 12,
       "hard": 18,
       "expert": 24,
-      "master": 29,
+      "master": "29+",
       "append": 30
     },
     "vocals": [
@@ -4303,8 +4303,8 @@
       "normal": 13,
       "hard": 18,
       "expert": 26,
-      "master": 30,
-      "append": 31
+      "master": "30+",
+      "append": "31+"
     },
     "vocals": [
       {
@@ -4365,7 +4365,7 @@
       "normal": 12,
       "hard": 16,
       "expert": 23,
-      "master": 27
+      "master": "27+"
     },
     "vocals": [
       {
@@ -4400,7 +4400,7 @@
       "normal": 12,
       "hard": 17,
       "expert": 25,
-      "master": 28
+      "master": "28+"
     },
     "vocals": [
       {
@@ -4436,7 +4436,7 @@
       "normal": 14,
       "hard": 20,
       "expert": 26,
-      "master": 32,
+      "master": "32+",
       "append": 31
     },
     "vocals": [
@@ -4499,7 +4499,7 @@
       "normal": 12,
       "hard": 18,
       "expert": 25,
-      "master": 29
+      "master": "29+"
     },
     "vocals": [
       {
@@ -4624,7 +4624,7 @@
       "normal": 12,
       "hard": 18,
       "expert": 26,
-      "master": 31
+      "master": "31+"
     },
     "vocals": [
       {
@@ -4659,7 +4659,7 @@
       "normal": 12,
       "hard": 18,
       "expert": 26,
-      "master": 30
+      "master": "30+"
     },
     "vocals": [
       {
@@ -4694,7 +4694,7 @@
       "normal": 12,
       "hard": 17,
       "expert": 26,
-      "master": 30
+      "master": "30+"
     },
     "vocals": [
       {
@@ -4731,7 +4731,7 @@
       "hard": 17,
       "expert": 25,
       "master": 28,
-      "append": 25
+      "append": "25+"
     },
     "vocals": [
       {
@@ -4846,7 +4846,7 @@
       "normal": 10,
       "hard": 17,
       "expert": 24,
-      "master": 29
+      "master": "29+"
     },
     "vocals": [
       {
@@ -4881,7 +4881,7 @@
       "normal": 12,
       "hard": 18,
       "expert": 26,
-      "master": 30
+      "master": "30+"
     },
     "vocals": [
       {
@@ -4917,8 +4917,8 @@
       "normal": 13,
       "hard": 18,
       "expert": 25,
-      "master": 29,
-      "append": 27
+      "master": "29+",
+      "append": "27+"
     },
     "vocals": [
       {
@@ -4972,7 +4972,7 @@
       "normal": 12,
       "hard": 17,
       "expert": 24,
-      "master": 28
+      "master": "28+"
     },
     "vocals": [
       {
@@ -5043,7 +5043,7 @@
       "normal": 14,
       "hard": 18,
       "expert": 26,
-      "master": 31
+      "master": "31+"
     },
     "vocals": [
       {
@@ -5226,7 +5226,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 25,
-      "master": 29
+      "master": "29+"
     },
     "vocals": [
       {
@@ -5272,7 +5272,7 @@
       "hard": 18,
       "expert": 24,
       "master": 30,
-      "append": 29
+      "append": "29+"
     },
     "vocals": [
       {
@@ -5336,7 +5336,7 @@
       "normal": 14,
       "hard": 19,
       "expert": 27,
-      "master": 32,
+      "master": "32+",
       "append": 34
     },
     "vocals": [
@@ -5417,7 +5417,7 @@
       "normal": 14,
       "hard": 19,
       "expert": 29,
-      "master": 32,
+      "master": "32+",
       "append": 35
     },
     "vocals": [
@@ -5543,7 +5543,7 @@
       "normal": 12,
       "hard": 18,
       "expert": 24,
-      "master": 28
+      "master": "28+"
     },
     "vocals": [
       {
@@ -5650,7 +5650,7 @@
       "hard": 16,
       "expert": 23,
       "master": 27,
-      "append": 28
+      "append": "28+"
     },
     "vocals": [
       {
@@ -5781,8 +5781,8 @@
       "normal": 13,
       "hard": 18,
       "expert": 25,
-      "master": 29,
-      "append": 31
+      "master": "29+",
+      "append": "31+"
     },
     "vocals": [
       {
@@ -5845,8 +5845,8 @@
       "normal": 14,
       "hard": 20,
       "expert": 29,
-      "master": 35,
-      "append": 35
+      "master": "35+",
+      "append": "35+"
     },
     "vocals": [
       {
@@ -5917,8 +5917,8 @@
       "normal": 14,
       "hard": 19,
       "expert": 27,
-      "master": 32,
-      "append": 34
+      "master": "32+",
+      "append": "34+"
     },
     "vocals": [
       {
@@ -5983,7 +5983,7 @@
       "normal": 12,
       "hard": 19,
       "expert": 25,
-      "master": 30
+      "master": "30+"
     },
     "vocals": [
       {
@@ -6101,7 +6101,7 @@
       "normal": 11,
       "hard": 18,
       "expert": 25,
-      "master": 30
+      "master": "30+"
     },
     "vocals": [
       {
@@ -6185,7 +6185,7 @@
       "normal": 12,
       "hard": 18,
       "expert": 24,
-      "master": 27
+      "master": "27+"
     },
     "vocals": [
       {
@@ -6246,7 +6246,7 @@
       "normal": 13,
       "hard": 17,
       "expert": 24,
-      "master": 27,
+      "master": "27+",
       "append": 29
     },
     "vocals": [
@@ -6366,7 +6366,7 @@
       "normal": 11,
       "hard": 15,
       "expert": 22,
-      "master": 26
+      "master": "26+"
     },
     "vocals": [
       {
@@ -6438,7 +6438,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 24,
-      "master": 28
+      "master": "28+"
     },
     "vocals": [
       {
@@ -6567,7 +6567,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 26,
-      "master": 29
+      "master": "29+"
     },
     "vocals": [
       {
@@ -6711,7 +6711,7 @@
       "normal": 11,
       "hard": 16,
       "expert": 23,
-      "master": 27
+      "master": "27+"
     },
     "vocals": [
       {
@@ -6777,7 +6777,7 @@
       "normal": 12,
       "hard": 16,
       "expert": 24,
-      "master": 26
+      "master": "26+"
     },
     "vocals": [
       {
@@ -6822,7 +6822,7 @@
       "hard": 15,
       "expert": 22,
       "master": 27,
-      "append": 24
+      "append": "24+"
     },
     "vocals": [
       {
@@ -6910,7 +6910,7 @@
       "hard": 18,
       "expert": 25,
       "master": 29,
-      "append": 29
+      "append": "29+"
     },
     "vocals": [
       {
@@ -6945,7 +6945,7 @@
       "normal": 12,
       "hard": 17,
       "expert": 25,
-      "master": 30,
+      "master": "30+",
       "append": 30
     },
     "vocals": [
@@ -6981,7 +6981,7 @@
       "normal": 12,
       "hard": 18,
       "expert": 25,
-      "master": 29
+      "master": "29+"
     },
     "vocals": [
       {
@@ -7016,7 +7016,7 @@
       "normal": 12,
       "hard": 17,
       "expert": 24,
-      "master": 29
+      "master": "29+"
     },
     "vocals": [
       {
@@ -7051,7 +7051,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 25,
-      "master": 31,
+      "master": "31+",
       "append": 33
     },
     "vocals": [
@@ -7130,7 +7130,7 @@
       "normal": 11,
       "hard": 16,
       "expert": 23,
-      "master": 27
+      "master": "27+"
     },
     "vocals": [
       {
@@ -7191,8 +7191,8 @@
       "normal": 11,
       "hard": 17,
       "expert": 25,
-      "master": 29,
-      "append": 28
+      "master": "29+",
+      "append": "28+"
     },
     "vocals": [
       {
@@ -7279,7 +7279,7 @@
       "normal": 11,
       "hard": 18,
       "expert": 26,
-      "master": 29
+      "master": "29+"
     },
     "vocals": [
       {
@@ -7554,7 +7554,7 @@
       "normal": 11,
       "hard": 18,
       "expert": 25,
-      "master": 30
+      "master": "30+"
     },
     "vocals": [
       {
@@ -7620,7 +7620,7 @@
       "normal": 15,
       "hard": 23,
       "expert": 31,
-      "master": 36
+      "master": "36+"
     },
     "vocals": [
       {
@@ -7729,7 +7729,7 @@
       "normal": 12,
       "hard": 18,
       "expert": 25,
-      "master": 30
+      "master": "30+"
     },
     "vocals": [
       {
@@ -7776,7 +7776,7 @@
       "normal": 12,
       "hard": 17,
       "expert": 26,
-      "master": 31
+      "master": "31+"
     },
     "vocals": [
       {
@@ -7904,7 +7904,7 @@
       "normal": 14,
       "hard": 17,
       "expert": 24,
-      "master": 27,
+      "master": "27+",
       "append": 27
     },
     "vocals": [
@@ -7967,7 +7967,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 25,
-      "master": 29
+      "master": "29+"
     },
     "vocals": [
       {
@@ -8027,8 +8027,8 @@
       "normal": 14,
       "hard": 19,
       "expert": 27,
-      "master": 31,
-      "append": 33
+      "master": "31+",
+      "append": "33+"
     },
     "vocals": [
       {
@@ -8496,7 +8496,7 @@
       "normal": 12,
       "hard": 17,
       "expert": 24,
-      "master": 27
+      "master": "27+"
     },
     "vocals": [
       {
@@ -8604,7 +8604,7 @@
       "normal": 12,
       "hard": 16,
       "expert": 25,
-      "master": 28
+      "master": "28+"
     },
     "vocals": [
       {
@@ -8738,7 +8738,7 @@
       "normal": 12,
       "hard": 19,
       "expert": 26,
-      "master": 31
+      "master": "31+"
     },
     "vocals": [
       {
@@ -8854,7 +8854,7 @@
       "normal": 13,
       "hard": 17,
       "expert": 26,
-      "master": 30
+      "master": "30+"
     },
     "vocals": [
       {
@@ -9006,8 +9006,8 @@
       "normal": 12,
       "hard": 18,
       "expert": 24,
-      "master": 28,
-      "append": 28
+      "master": "28+",
+      "append": "28+"
     },
     "vocals": [
       {
@@ -9081,7 +9081,7 @@
       "normal": 11,
       "hard": 16,
       "expert": 23,
-      "master": 26,
+      "master": "26+",
       "append": 25
     },
     "vocals": [
@@ -9258,8 +9258,8 @@
       "normal": 13,
       "hard": 18,
       "expert": 24,
-      "master": 28,
-      "append": 29
+      "master": "28+",
+      "append": "29+"
     },
     "vocals": [
       {
@@ -9316,7 +9316,7 @@
       "hard": 16,
       "expert": 23,
       "master": 27,
-      "append": 26
+      "append": "26+"
     },
     "vocals": [
       {
@@ -9394,7 +9394,7 @@
       "normal": 12,
       "hard": 17,
       "expert": 24,
-      "master": 29
+      "master": "29+"
     },
     "vocals": [
       {
@@ -9514,7 +9514,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 26,
-      "master": 30
+      "master": "30+"
     },
     "vocals": [
       {
@@ -9614,7 +9614,7 @@
       "normal": 14,
       "hard": 19,
       "expert": 27,
-      "master": 33
+      "master": "33+"
     },
     "vocals": [
       {
@@ -9676,7 +9676,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 24,
-      "master": 28
+      "master": "28+"
     },
     "vocals": [
       {
@@ -9863,7 +9863,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 24,
-      "master": 28
+      "master": "28+"
     },
     "vocals": [
       {
@@ -9986,7 +9986,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 26,
-      "master": 29
+      "master": "29+"
     },
     "vocals": [
       {
@@ -10172,7 +10172,7 @@
       "normal": 12,
       "hard": 18,
       "expert": 25,
-      "master": 28
+      "master": "28+"
     },
     "vocals": [
       {
@@ -10234,7 +10234,7 @@
       "normal": 11,
       "hard": 16,
       "expert": 23,
-      "master": 26
+      "master": "26+"
     },
     "vocals": [
       {
@@ -10599,7 +10599,7 @@
       "normal": 11,
       "hard": 17,
       "expert": 25,
-      "master": 28
+      "master": "28+"
     },
     "vocals": [
       {
@@ -10634,7 +10634,7 @@
       "normal": 12,
       "hard": 18,
       "expert": 25,
-      "master": 28
+      "master": "28+"
     },
     "vocals": [
       {
@@ -10768,7 +10768,7 @@
       "normal": 11,
       "hard": 15,
       "expert": 22,
-      "master": 26
+      "master": "26+"
     },
     "vocals": [
       {
@@ -10875,7 +10875,7 @@
       "normal": 14,
       "hard": 18,
       "expert": 25,
-      "master": 29,
+      "master": "29+",
       "append": 33
     },
     "vocals": [
@@ -10982,7 +10982,7 @@
       "normal": 11,
       "hard": 16,
       "expert": 23,
-      "master": 27
+      "master": "27+"
     },
     "vocals": [
       {
@@ -11017,8 +11017,8 @@
       "normal": 13,
       "hard": 18,
       "expert": 26,
-      "master": 29,
-      "append": 32
+      "master": "29+",
+      "append": "32+"
     },
     "vocals": [
       {
@@ -11093,7 +11093,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 25,
-      "master": 31
+      "master": "31+"
     },
     "vocals": [
       {
@@ -11156,7 +11156,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 25,
-      "master": 29
+      "master": "29+"
     },
     "vocals": [
       {
@@ -11290,7 +11290,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 28,
-      "master": 32
+      "master": "32+"
     },
     "vocals": [
       {
@@ -11336,7 +11336,7 @@
       "normal": 12,
       "hard": 18,
       "expert": 25,
-      "master": 30
+      "master": "30+"
     },
     "vocals": [
       {
@@ -11427,7 +11427,7 @@
       "normal": 12,
       "hard": 16,
       "expert": 24,
-      "master": 27
+      "master": "27+"
     },
     "vocals": [
       {
@@ -11474,7 +11474,7 @@
       "normal": 12,
       "hard": 17,
       "expert": 25,
-      "master": 31
+      "master": "31+"
     },
     "vocals": [
       {
@@ -11520,7 +11520,7 @@
       "normal": 13,
       "hard": 19,
       "expert": 27,
-      "master": 31
+      "master": "31+"
     },
     "vocals": [
       {
@@ -11565,7 +11565,7 @@
       "normal": 12,
       "hard": 18,
       "expert": 25,
-      "master": 29,
+      "master": "29+",
       "append": 32
     },
     "vocals": [
@@ -11822,7 +11822,7 @@
       "normal": 12,
       "hard": 18,
       "expert": 25,
-      "master": 29
+      "master": "29+"
     },
     "vocals": [
       {
@@ -12034,7 +12034,7 @@
       "normal": 11,
       "hard": 17,
       "expert": 23,
-      "master": 27
+      "master": "27+"
     },
     "vocals": [
       {
@@ -12229,7 +12229,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 23,
-      "master": 29
+      "master": "29+"
     },
     "vocals": [
       {
@@ -12525,7 +12525,7 @@
       "normal": 14,
       "hard": 18,
       "expert": 27,
-      "master": 31
+      "master": "31+"
     },
     "vocals": [
       {
@@ -12802,7 +12802,7 @@
       "hard": 16,
       "expert": 23,
       "master": 27,
-      "append": 28
+      "append": "28+"
     },
     "vocals": [
       {
@@ -12893,7 +12893,7 @@
       "normal": 12,
       "hard": 16,
       "expert": 23,
-      "master": 27
+      "master": "27+"
     },
     "vocals": [
       {
@@ -12964,7 +12964,7 @@
       "normal": 13,
       "hard": 17,
       "expert": 25,
-      "master": 30
+      "master": "30+"
     },
     "vocals": [
       {
@@ -13082,7 +13082,7 @@
       "normal": 12,
       "hard": 17,
       "expert": 25,
-      "master": 30
+      "master": "30+"
     },
     "vocals": [
       {
@@ -13117,7 +13117,7 @@
       "normal": 11,
       "hard": 17,
       "expert": 24,
-      "master": 28
+      "master": "28+"
     },
     "vocals": [
       {
@@ -13213,7 +13213,7 @@
       "normal": 13,
       "hard": 17,
       "expert": 25,
-      "master": 30
+      "master": "30+"
     },
     "vocals": [
       {
@@ -13312,8 +13312,8 @@
       "normal": 12,
       "hard": 17,
       "expert": 25,
-      "master": 29,
-      "append": 29
+      "master": "29+",
+      "append": "29+"
     },
     "vocals": [
       {
@@ -13370,7 +13370,7 @@
       "hard": 17,
       "expert": 23,
       "master": 28,
-      "append": 28
+      "append": "28+"
     },
     "vocals": [
       {
@@ -13427,7 +13427,7 @@
       "hard": 18,
       "expert": 26,
       "master": 31,
-      "append": 32
+      "append": "32+"
     },
     "vocals": [
       {
@@ -13618,7 +13618,7 @@
       "hard": 18,
       "expert": 25,
       "master": 31,
-      "append": 31
+      "append": "31+"
     },
     "vocals": [
       {
@@ -13671,7 +13671,7 @@
       "normal": 13,
       "hard": 19,
       "expert": 27,
-      "master": 32
+      "master": "32+"
     },
     "vocals": [
       {
@@ -13706,7 +13706,7 @@
       "normal": 12,
       "hard": 17,
       "expert": 24,
-      "master": 29
+      "master": "29+"
     },
     "vocals": [
       {
@@ -13741,7 +13741,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 24,
-      "master": 28
+      "master": "28+"
     },
     "vocals": [
       {
@@ -13840,7 +13840,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 24,
-      "master": 29
+      "master": "29+"
     },
     "vocals": [
       {
@@ -14025,7 +14025,7 @@
       "hard": 17,
       "expert": 23,
       "master": 27,
-      "append": 30
+      "append": "30+"
     },
     "vocals": [
       {
@@ -14079,7 +14079,7 @@
       "normal": 12,
       "hard": 18,
       "expert": 25,
-      "master": 31
+      "master": "31+"
     },
     "vocals": [
       {
@@ -14700,7 +14700,7 @@
       "normal": 11,
       "hard": 17,
       "expert": 23,
-      "master": 28
+      "master": "28+"
     },
     "vocals": [
       {
@@ -14762,7 +14762,7 @@
       "normal": 11,
       "hard": 16,
       "expert": 22,
-      "master": 26
+      "master": "26+"
     },
     "vocals": [
       {
@@ -14886,7 +14886,7 @@
       "normal": 12,
       "hard": 17,
       "expert": 24,
-      "master": 29
+      "master": "29+"
     },
     "vocals": [
       {
@@ -14922,7 +14922,7 @@
       "normal": 12,
       "hard": 18,
       "expert": 24,
-      "master": 29
+      "master": "29+"
     },
     "vocals": [
       {
@@ -14956,7 +14956,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 25,
-      "master": 31
+      "master": "31+"
     },
     "vocals": [
       {
@@ -15176,7 +15176,7 @@
       "normal": 13,
       "hard": 17,
       "expert": 26,
-      "master": 30
+      "master": "30+"
     },
     "vocals": [
       {
@@ -15258,7 +15258,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 26,
-      "master": 31,
+      "master": "31+",
       "append": 34
     },
     "vocals": [
@@ -15412,7 +15412,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 27,
-      "master": 31
+      "master": "31+"
     },
     "vocals": [
       {
@@ -15468,7 +15468,7 @@
       "normal": 13,
       "hard": 19,
       "expert": 26,
-      "master": 31
+      "master": "31+"
     },
     "vocals": [
       {
@@ -15566,7 +15566,7 @@
       "hard": 17,
       "expert": 24,
       "master": 29,
-      "append": 30
+      "append": "30+"
     },
     "vocals": [
       {
@@ -15728,7 +15728,7 @@
       "normal": 12,
       "hard": 17,
       "expert": 23,
-      "master": 28
+      "master": "28+"
     },
     "vocals": [
       {
@@ -15967,7 +15967,7 @@
       "normal": 14,
       "hard": 18,
       "expert": 25,
-      "master": 29
+      "master": "29+"
     },
     "vocals": [
       {
@@ -16350,7 +16350,7 @@
       "normal": 12,
       "hard": 18,
       "expert": 24,
-      "master": 28
+      "master": "28+"
     },
     "vocals": [
       {
@@ -16386,7 +16386,7 @@
       "normal": 12,
       "hard": 18,
       "expert": 27,
-      "master": 30
+      "master": "30+"
     },
     "vocals": [
       {
@@ -16421,7 +16421,7 @@
       "normal": 14,
       "hard": 20,
       "expert": 29,
-      "master": 33
+      "master": "33+"
     },
     "vocals": [
       {
@@ -16458,7 +16458,7 @@
       "normal": 15,
       "hard": 23,
       "expert": 32,
-      "master": 37
+      "master": "37+"
     },
     "vocals": [
       {
@@ -17070,7 +17070,7 @@
       "normal": 12,
       "hard": 18,
       "expert": 24,
-      "master": 29
+      "master": "29+"
     },
     "vocals": [
       {
@@ -17237,7 +17237,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 24,
-      "master": 29
+      "master": "29+"
     },
     "vocals": [
       {
@@ -17392,7 +17392,7 @@
       "normal": 12,
       "hard": 18,
       "expert": 24,
-      "master": 27
+      "master": "27+"
     },
     "vocals": [
       {
@@ -17622,7 +17622,7 @@
       "normal": 12,
       "hard": 20,
       "expert": 27,
-      "master": 32
+      "master": "32+"
     },
     "vocals": [
       {
@@ -18168,7 +18168,7 @@
       "normal": 14,
       "hard": 19,
       "expert": 27,
-      "master": 30
+      "master": "30+"
     },
     "vocals": [
       {
@@ -18253,7 +18253,7 @@
       "hard": 19,
       "expert": 25,
       "master": 29,
-      "append": 32
+      "append": "32+"
     },
     "vocals": [
       {
@@ -18415,7 +18415,7 @@
       "hard": 19,
       "expert": 25,
       "master": 29,
-      "append": 26
+      "append": "26+"
     },
     "vocals": [
       {
@@ -18519,7 +18519,7 @@
       "normal": 14,
       "hard": 23,
       "expert": 31,
-      "master": 37
+      "master": "37+"
     },
     "vocals": [
       {
@@ -18610,7 +18610,7 @@
       "normal": 12,
       "hard": 18,
       "expert": 25,
-      "master": 29
+      "master": "29+"
     },
     "vocals": [
       {
@@ -18935,7 +18935,7 @@
       "normal": 13,
       "hard": 19,
       "expert": 27,
-      "master": 31
+      "master": "31+"
     },
     "vocals": [
       {
@@ -18970,7 +18970,7 @@
       "normal": 13,
       "hard": 20,
       "expert": 26,
-      "master": 30
+      "master": "30+"
     },
     "vocals": [
       {
@@ -19040,7 +19040,7 @@
       "normal": 11,
       "hard": 17,
       "expert": 23,
-      "master": 28
+      "master": "28+"
     },
     "vocals": [
       {
@@ -19139,7 +19139,7 @@
       "hard": 17,
       "expert": 22,
       "master": 27,
-      "append": 27
+      "append": "27+"
     },
     "vocals": [
       {
@@ -19509,7 +19509,7 @@
       "normal": 12,
       "hard": 18,
       "expert": 24,
-      "master": 28
+      "master": "28+"
     },
     "vocals": [
       {
@@ -19639,8 +19639,8 @@
       "normal": 13,
       "hard": 18,
       "expert": 28,
-      "master": 31,
-      "append": 34
+      "master": "31+",
+      "append": "34+"
     },
     "vocals": [
       {
@@ -19817,7 +19817,7 @@
       "normal": 13,
       "hard": 19,
       "expert": 26,
-      "master": 30
+      "master": "30+"
     },
     "vocals": [
       {
@@ -20062,7 +20062,7 @@
       "normal": 12,
       "hard": 16,
       "expert": 23,
-      "master": 27
+      "master": "27+"
     },
     "vocals": [
       {
@@ -20247,7 +20247,7 @@
       "normal": 13,
       "hard": 19,
       "expert": 27,
-      "master": 32
+      "master": "32+"
     },
     "vocals": [
       {
@@ -20295,7 +20295,7 @@
       "normal": 11,
       "hard": 17,
       "expert": 22,
-      "master": 25
+      "master": "25+"
     },
     "vocals": [
       {
@@ -20433,7 +20433,7 @@
       "hard": 20,
       "expert": 27,
       "master": 31,
-      "append": 30
+      "append": "30+"
     },
     "vocals": [
       {
@@ -20583,7 +20583,7 @@
       "normal": 13,
       "hard": 19,
       "expert": 26,
-      "master": 31
+      "master": "31+"
     },
     "vocals": [
       {
@@ -20653,7 +20653,7 @@
       "normal": 13,
       "hard": 19,
       "expert": 26,
-      "master": 31
+      "master": "31+"
     },
     "vocals": [
       {
@@ -20954,7 +20954,7 @@
       "hard": 18,
       "expert": 26,
       "master": 29,
-      "append": 30
+      "append": "30+"
     },
     "vocals": [
       {
@@ -21694,7 +21694,7 @@
       "normal": 12,
       "hard": 17,
       "expert": 24,
-      "master": 27
+      "master": "27+"
     },
     "vocals": [
       {
@@ -21828,7 +21828,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 24,
-      "master": 28,
+      "master": "28+",
       "append": 29
     },
     "vocals": [
@@ -22016,7 +22016,7 @@
       "normal": 12,
       "hard": 19,
       "expert": 27,
-      "master": 31
+      "master": "31+"
     },
     "vocals": [
       {
@@ -22121,7 +22121,7 @@
       "hard": 21,
       "expert": 30,
       "master": 32,
-      "append": 35
+      "append": "35+"
     },
     "vocals": [
       {
@@ -22186,8 +22186,8 @@
       "normal": 14,
       "hard": 21,
       "expert": 30,
-      "master": 33,
-      "append": 37
+      "master": "33+",
+      "append": "37+"
     },
     "vocals": [
       {
@@ -22220,8 +22220,8 @@
       "normal": 13,
       "hard": 19,
       "expert": 26,
-      "master": 30,
-      "append": 31
+      "master": "30+",
+      "append": "31+"
     },
     "vocals": [
       {
@@ -22285,7 +22285,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 27,
-      "master": 32
+      "master": "32+"
     },
     "vocals": [
       {
@@ -22500,7 +22500,7 @@
       "normal": 14,
       "hard": 19,
       "expert": 26,
-      "master": 29,
+      "master": "29+",
       "append": 33
     },
     "vocals": [
@@ -22564,7 +22564,7 @@
       "normal": 13,
       "hard": 17,
       "expert": 24,
-      "master": 28,
+      "master": "28+",
       "append": 27
     },
     "vocals": [
@@ -22772,7 +22772,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 26,
-      "master": 29
+      "master": "29+"
     },
     "vocals": [
       {
@@ -23229,7 +23229,7 @@
       "normal": 13,
       "hard": 17,
       "expert": 24,
-      "master": 28
+      "master": "28+"
     },
     "vocals": [
       {
@@ -23277,7 +23277,7 @@
       "hard": 19,
       "expert": 27,
       "master": 31,
-      "append": 33
+      "append": "33+"
     },
     "vocals": [
       {
@@ -23386,7 +23386,7 @@
       "normal": 12,
       "hard": 16,
       "expert": 23,
-      "master": 26
+      "master": "26+"
     },
     "vocals": [
       {
@@ -23449,7 +23449,7 @@
       "normal": 13,
       "hard": 17,
       "expert": 24,
-      "master": 29
+      "master": "29+"
     },
     "vocals": [
       {
@@ -23582,7 +23582,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 24,
-      "master": 29
+      "master": "29+"
     },
     "vocals": [
       {
@@ -23877,7 +23877,7 @@
       "normal": 15,
       "hard": 23,
       "expert": 31,
-      "master": 34,
+      "master": "34+",
       "append": 37
     },
     "vocals": [
@@ -23913,8 +23913,8 @@
       "normal": 15,
       "hard": 23,
       "expert": 31,
-      "master": 34,
-      "append": 37
+      "master": "34+",
+      "append": "37+"
     },
     "vocals": [
       {
@@ -24147,7 +24147,7 @@
       "normal": 12,
       "hard": 17,
       "expert": 25,
-      "master": 29
+      "master": "29+"
     },
     "vocals": [
       {
@@ -24264,7 +24264,7 @@
       "normal": 13,
       "hard": 17,
       "expert": 24,
-      "master": 28
+      "master": "28+"
     },
     "vocals": [
       {
@@ -24450,7 +24450,7 @@
       "normal": 13,
       "hard": 19,
       "expert": 26,
-      "master": 31
+      "master": "31+"
     },
     "vocals": [
       {
@@ -25339,7 +25339,7 @@
       "normal": 12,
       "hard": 19,
       "expert": 25,
-      "master": 30
+      "master": "30+"
     },
     "vocals": [
       {
@@ -25747,7 +25747,7 @@
       "normal": 12,
       "hard": 17,
       "expert": 24,
-      "master": 28,
+      "master": "28+",
       "append": 30
     },
     "vocals": [
@@ -26219,7 +26219,7 @@
       "normal": 14,
       "hard": 18,
       "expert": 25,
-      "master": 30
+      "master": "30+"
     },
     "vocals": [
       {
@@ -26601,7 +26601,7 @@
       "normal": 13,
       "hard": 17,
       "expert": 25,
-      "master": 30
+      "master": "30+"
     },
     "vocals": [
       {
@@ -26760,7 +26760,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 25,
-      "master": 29
+      "master": "29+"
     },
     "vocals": [
       {
@@ -26877,7 +26877,7 @@
       "hard": 17,
       "expert": 24,
       "master": 28,
-      "append": 27
+      "append": "27+"
     },
     "vocals": [
       {
@@ -26931,7 +26931,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 27,
-      "master": 31
+      "master": "31+"
     },
     "vocals": [
       {
@@ -27041,7 +27041,7 @@
       "normal": 12,
       "hard": 18,
       "expert": 24,
-      "master": 30
+      "master": "30+"
     },
     "vocals": [
       {
@@ -27174,7 +27174,7 @@
       "normal": 13,
       "hard": 19,
       "expert": 26,
-      "master": 31,
+      "master": "31+",
       "append": 33
     },
     "vocals": [
@@ -27401,7 +27401,7 @@
       "hard": 18,
       "expert": 25,
       "master": 30,
-      "append": 33
+      "append": "33+"
     },
     "vocals": [
       {
@@ -27549,7 +27549,7 @@
       "normal": 12,
       "hard": 18,
       "expert": 26,
-      "master": 31,
+      "master": "31+",
       "append": 34
     },
     "vocals": [
@@ -27586,7 +27586,7 @@
       "hard": 19,
       "expert": 27,
       "master": 31,
-      "append": 33
+      "append": "33+"
     },
     "vocals": [
       {
@@ -27622,7 +27622,7 @@
       "normal": 12,
       "hard": 16,
       "expert": 22,
-      "master": 26
+      "master": "26+"
     },
     "vocals": [
       {
@@ -27741,7 +27741,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 24,
-      "master": 29
+      "master": "29+"
     },
     "vocals": [
       {
@@ -28034,7 +28034,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 25,
-      "master": 29
+      "master": "29+"
     },
     "vocals": [
       {
@@ -28234,7 +28234,7 @@
       "normal": 12,
       "hard": 17,
       "expert": 24,
-      "master": 28
+      "master": "28+"
     },
     "vocals": [
       {
@@ -28620,7 +28620,7 @@
       "hard": 18,
       "expert": 25,
       "master": 30,
-      "append": 30
+      "append": "30+"
     },
     "vocals": [
       {
@@ -29171,7 +29171,7 @@
       "normal": 12,
       "hard": 18,
       "expert": 26,
-      "master": 31
+      "master": "31+"
     },
     "vocals": [
       {
@@ -29621,7 +29621,7 @@
       "normal": 12,
       "hard": 16,
       "expert": 21,
-      "master": 25
+      "master": "25+"
     },
     "vocals": [
       {
@@ -29791,7 +29791,7 @@
       "normal": 13,
       "hard": 17,
       "expert": 24,
-      "master": 27
+      "master": "27+"
     },
     "vocals": [
       {
@@ -30075,7 +30075,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 26,
-      "master": 30
+      "master": "30+"
     },
     "vocals": [
       {
@@ -30222,7 +30222,7 @@
       "hard": 18,
       "expert": 26,
       "master": 31,
-      "append": 32
+      "append": "32+"
     },
     "vocals": [
       {
@@ -30279,7 +30279,7 @@
       "hard": 18,
       "expert": 26,
       "master": 31,
-      "append": 33
+      "append": "33+"
     },
     "vocals": [
       {
@@ -30401,7 +30401,7 @@
       "hard": 19,
       "expert": 25,
       "master": 29,
-      "append": 29
+      "append": "29+"
     },
     "vocals": [
       {
@@ -30470,7 +30470,7 @@
       "normal": 12,
       "hard": 17,
       "expert": 24,
-      "master": 27
+      "master": "27+"
     },
     "vocals": [
       {
@@ -30681,7 +30681,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 26,
-      "master": 31
+      "master": "31+"
     },
     "vocals": [
       {
@@ -30950,7 +30950,7 @@
       "normal": 12,
       "hard": 18,
       "expert": 25,
-      "master": 29
+      "master": "29+"
     },
     "vocals": [
       {
@@ -31286,8 +31286,8 @@
       "normal": 13,
       "hard": 21,
       "expert": 28,
-      "master": 32,
-      "append": 36
+      "master": "32+",
+      "append": "36+"
     },
     "vocals": [
       {
@@ -31323,7 +31323,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 26,
-      "master": 31
+      "master": "31+"
     },
     "vocals": [
       {
@@ -31855,7 +31855,7 @@
       "hard": 16,
       "expert": 22,
       "master": 27,
-      "append": 27
+      "append": "27+"
     },
     "vocals": [
       {
@@ -32109,7 +32109,7 @@
       "normal": 15,
       "hard": 24,
       "expert": 31,
-      "master": 34,
+      "master": "34+",
       "append": 37
     },
     "vocals": [
@@ -32262,7 +32262,7 @@
       "normal": 13,
       "hard": 17,
       "expert": 24,
-      "master": 28
+      "master": "28+"
     },
     "vocals": [
       {
@@ -32814,7 +32814,7 @@
       "normal": 13,
       "hard": 19,
       "expert": 28,
-      "master": 31
+      "master": "31+"
     },
     "vocals": [
       {
@@ -33090,7 +33090,7 @@
       "normal": 12,
       "hard": 18,
       "expert": 25,
-      "master": 30
+      "master": "30+"
     },
     "vocals": [
       {
@@ -33392,7 +33392,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 25,
-      "master": 29
+      "master": "29+"
     },
     "vocals": [
       {
@@ -33446,7 +33446,7 @@
       "normal": 12,
       "hard": 18,
       "expert": 25,
-      "master": 28
+      "master": "28+"
     },
     "vocals": [
       {
@@ -33833,7 +33833,7 @@
       "normal": 14,
       "hard": 19,
       "expert": 26,
-      "master": 31
+      "master": "31+"
     },
     "vocals": [
       {
@@ -34292,7 +34292,7 @@
       "normal": 13,
       "hard": 19,
       "expert": 26,
-      "master": 30
+      "master": "30+"
     },
     "vocals": [
       {
@@ -34554,7 +34554,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 25,
-      "master": 28,
+      "master": "28+",
       "append": 30
     },
     "vocals": [
@@ -34655,7 +34655,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 25,
-      "master": 29
+      "master": "29+"
     },
     "vocals": [
       {
@@ -34771,7 +34771,7 @@
       "normal": 12,
       "hard": 17,
       "expert": 24,
-      "master": 29
+      "master": "29+"
     },
     "vocals": [
       {
@@ -34815,8 +34815,8 @@
       "normal": 12,
       "hard": 18,
       "expert": 24,
-      "master": 29,
-      "append": 30
+      "master": "29+",
+      "append": "30+"
     },
     "vocals": [
       {
@@ -35122,7 +35122,7 @@
       "normal": 12,
       "hard": 17,
       "expert": 24,
-      "master": 29
+      "master": "29+"
     },
     "vocals": [
       {
@@ -35169,7 +35169,7 @@
       "normal": 14,
       "hard": 21,
       "expert": 27,
-      "master": 33,
+      "master": "33+",
       "append": 35
     },
     "vocals": [
@@ -35202,8 +35202,8 @@
       "normal": 14,
       "hard": 21,
       "expert": 29,
-      "master": 33,
-      "append": 36
+      "master": "33+",
+      "append": "36+"
     },
     "vocals": [
       {
@@ -35236,7 +35236,7 @@
       "hard": 18,
       "expert": 25,
       "master": 30,
-      "append": 31
+      "append": "31+"
     },
     "vocals": [
       {
@@ -35606,8 +35606,8 @@
       "normal": 14,
       "hard": 21,
       "expert": 31,
-      "master": 34,
-      "append": 37
+      "master": "34+",
+      "append": "37+"
     },
     "vocals": [
       {
@@ -35642,7 +35642,7 @@
       "hard": 17,
       "expert": 24,
       "master": 28,
-      "append": 29
+      "append": "29+"
     },
     "vocals": [
       {
@@ -35761,7 +35761,7 @@
       "normal": 11,
       "hard": 17,
       "expert": 25,
-      "master": 28
+      "master": "28+"
     },
     "vocals": [
       {
@@ -36088,7 +36088,7 @@
       "normal": 13,
       "hard": 19,
       "expert": 25,
-      "master": 28
+      "master": "28+"
     },
     "vocals": [
       {
@@ -36135,7 +36135,7 @@
       "normal": 12,
       "hard": 17,
       "expert": 24,
-      "master": 29
+      "master": "29+"
     },
     "vocals": [
       {
@@ -36254,7 +36254,7 @@
       "normal": 12,
       "hard": 17,
       "expert": 23,
-      "master": 27
+      "master": "27+"
     },
     "vocals": [
       {
@@ -36325,7 +36325,7 @@
       "hard": 18,
       "expert": 26,
       "master": 32,
-      "append": 35
+      "append": "35+"
     },
     "vocals": [
       {
@@ -36624,7 +36624,7 @@
       "normal": 12,
       "hard": 16,
       "expert": 24,
-      "master": 29
+      "master": "29+"
     },
     "vocals": [
       {
@@ -36775,7 +36775,7 @@
       "normal": 13,
       "hard": 17,
       "expert": 26,
-      "master": 31
+      "master": "31+"
     },
     "vocals": [
       {
@@ -36927,7 +36927,7 @@
       "normal": 12,
       "hard": 16,
       "expert": 22,
-      "master": 25
+      "master": "25+"
     },
     "vocals": [
       {
@@ -37333,7 +37333,7 @@
       "normal": 12,
       "hard": 17,
       "expert": 24,
-      "master": 28
+      "master": "28+"
     },
     "vocals": [
       {
@@ -37368,7 +37368,7 @@
       "normal": 13,
       "hard": 18,
       "expert": 26,
-      "master": 29
+      "master": "29+"
     },
     "vocals": [
       {
@@ -37446,7 +37446,7 @@
       "normal": 13,
       "hard": 17,
       "expert": 23,
-      "master": 27
+      "master": "27+"
     },
     "vocals": [
       {
@@ -37493,7 +37493,7 @@
       "normal": 12,
       "hard": 16,
       "expert": 23,
-      "master": 28
+      "master": "28+"
     },
     "vocals": [
       {

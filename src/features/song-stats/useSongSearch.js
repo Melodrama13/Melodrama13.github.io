@@ -1,6 +1,7 @@
 import { ref, computed, watch, nextTick } from 'vue';
 import { normalizeSearchText, normalizeSearchHiragana, normalizeSearchRomaji, isSongDifficultyMissing, normalizeSongId } from './songFormatters.js';
 import { SONG_PAGE_SIZE_OPTIONS } from './songDisplayConstants.js';
+import { getSongDifficultySortValue, matchesSongDifficultyQuery, parseSongDifficultyQuery } from '../../domain/songDifficulties.js';
 
 /** Per-instance state owned by SongSearch. */
 export function createSongSearchState() {
@@ -95,7 +96,9 @@ const filteredSongs = computed(() => {
   const rawKeyword = String(keyword.value || '').trim();
   const key = normalizeSearchText(rawKeyword);
   const keyHiragana = normalizeSearchHiragana(rawKeyword);
-  const keyRomaji = normalizeSearchRomaji(rawKeyword);
+  const difficultyQuery = parseSongDifficultyQuery(rawKeyword);
+  // Romaji normalization strips "+" and would turn "mas+" into a search for "mas".
+  const keyRomaji = difficultyQuery && /[+＋]$/.test(key) ? '' : normalizeSearchRomaji(rawKeyword);
   const isIdSearch = key.startsWith('#');
   const idQuery = isIdSearch ? key.slice(1).trim() : '';
   const mv = mvFilter.value;
@@ -117,7 +120,7 @@ const filteredSongs = computed(() => {
         || (keyHiragana && song.pronunciationHiragana.includes(keyHiragana))
         || (keyRomaji && song.pronunciationRomaji.includes(keyRomaji));
     }
-    if (!textHit) return false;
+    if (!textHit && !matchesSongDifficultyQuery(song, difficultyQuery)) return false;
 
     if (mv === '3d' && !song.categoryKeys.includes('3dmv')) return false;
     if (mv === '2d' && !song.categoryKeys.includes('2dmv') && !song.categoryKeys.includes('vs_2dmv')) return false;
@@ -142,10 +145,8 @@ const filteredSongs = computed(() => {
   }
 
   return [...filtered].sort((a, b) => {
-    const rawA = a?.difficulties?.[sortKey];
-    const rawB = b?.difficulties?.[sortKey];
-    const diffA = rawA === null || rawA === undefined || rawA === '' ? null : Number(rawA);
-    const diffB = rawB === null || rawB === undefined || rawB === '' ? null : Number(rawB);
+    const diffA = getSongDifficultySortValue(a, sortKey);
+    const diffB = getSongDifficultySortValue(b, sortKey);
     const hasA = Number.isFinite(diffA);
     const hasB = Number.isFinite(diffB);
 

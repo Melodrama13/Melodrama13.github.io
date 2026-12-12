@@ -419,6 +419,11 @@
     font-size: 0.78rem;
   }
 
+  :global([data-feature-page="songs"] .song-diff-plus) {
+    top: -3.5px;
+    right: -4px;
+    font-size: 13px;
+  }
 }
 
 @media (max-width: 520px) {
@@ -615,9 +620,11 @@
   .song-col-credit, :global([data-feature-page="songs"] :is(.song-col-credit)), :global(:is(.song-col-credit)[data-feature-page="songs"]) {
     width: 12.5%;
   }
+}
 
+@media (max-width: 768px) {
   .song-diff-wrap, :global([data-feature-page="songs"] :is(.song-diff-wrap)), :global(:is(.song-diff-wrap)[data-feature-page="songs"]) {
-    gap: 4px;
+    gap: 5px;
   }
 
   .song-diff-badge, :global([data-feature-page="songs"] :is(.song-diff-badge)), :global(:is(.song-diff-badge)[data-feature-page="songs"]) {
@@ -629,6 +636,12 @@
     max-height: 25px;
     flex: 0 0 25px;
     font-size: 0.7rem;
+  }
+
+  :global([data-feature-page="songs"] .song-diff-plus) {
+    top: -3px;
+    right: -3.5px;
+    font-size: 12px;
   }
 }
 

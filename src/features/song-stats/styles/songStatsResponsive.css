@@ -109,6 +109,8 @@
 }
 
 .song-diff-badge, :global([data-feature-page="songs"] :is(.song-diff-badge)), :global(:is(.song-diff-badge)[data-feature-page="songs"]) {
+  position: relative;
+  overflow: visible;
   width: 32px;
   height: 32px;
   min-width: 32px;
@@ -127,28 +129,50 @@
   color: #ffffff;
 }
 
+:global([data-feature-page="songs"] .song-diff-plus) {
+  position: absolute;
+  top: -4px;
+  right: -4.5px;
+  width: auto;
+  height: auto;
+  background: transparent;
+  box-shadow: none;
+  color: var(--song-diff-plus-color, currentColor);
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1;
+  pointer-events: none;
+  z-index: 1;
+}
+
 .song-diff-badge.is-easy, :global([data-feature-page="songs"] :is(.song-diff-badge.is-easy)), :global(:is(.song-diff-badge.is-easy)[data-feature-page="songs"]) {
+  --song-diff-plus-color: #0ea659;
   background: #14d473;
 }
 
 .song-diff-badge.is-normal, :global([data-feature-page="songs"] :is(.song-diff-badge.is-normal)), :global(:is(.song-diff-badge.is-normal)[data-feature-page="songs"]) {
+  --song-diff-plus-color: #0284c7;
   background: #38bef0;
 }
 
 .song-diff-badge.is-hard, :global([data-feature-page="songs"] :is(.song-diff-badge.is-hard)), :global(:is(.song-diff-badge.is-hard)[data-feature-page="songs"]) {
+  --song-diff-plus-color: #b45309;
   background: #f9c803;
   color: #0f172a;
 }
 
 .song-diff-badge.is-expert, :global([data-feature-page="songs"] :is(.song-diff-badge.is-expert)), :global(:is(.song-diff-badge.is-expert)[data-feature-page="songs"]) {
+  --song-diff-plus-color: #e11d58;
   background: #f64478;
 }
 
 .song-diff-badge.is-master, :global([data-feature-page="songs"] :is(.song-diff-badge.is-master)), :global(:is(.song-diff-badge.is-master)[data-feature-page="songs"]) {
+  --song-diff-plus-color: #9333ea;
   background: #c735f9;
 }
 
 .song-diff-badge.is-append, :global([data-feature-page="songs"] :is(.song-diff-badge.is-append)), :global(:is(.song-diff-badge.is-append)[data-feature-page="songs"]) {
+  --song-diff-plus-color: #db2777;
   background: #f883cb;
 }
 
@@ -261,7 +285,7 @@
 .song-toast-diff-wrap, :global([data-feature-page="songs"] :is(.song-toast-diff-wrap)), :global(:is(.song-toast-diff-wrap)[data-feature-page="songs"]) {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   margin-top: 7px;
 }
 
@@ -277,6 +301,12 @@
   box-sizing: border-box;
   font-size: 0.64rem;
   line-height: 1;
+}
+
+:global([data-feature-page="songs"] .song-toast-diff-wrap .song-diff-plus) {
+  top: -3px;
+  right: -3.5px;
+  font-size: 11.5px;
 }
 
 .song-toast-tag-meta, :global([data-feature-page="songs"] :is(.song-toast-tag-meta)), :global(:is(.song-toast-tag-meta)[data-feature-page="songs"]) {

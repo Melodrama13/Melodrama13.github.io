@@ -26,9 +26,10 @@
                 <span
                   v-for="diff in songImageTitleToast.difficulties"
                   :key="`toast-diff-${diff.key}`"
-                  :class="['song-diff-badge', `is-${diff.key}`, { 'is-empty': diff.empty }]"
+                  :class="['song-diff-badge', `is-${diff.key}`, { 'is-empty': diff.empty, 'is-plus': diff.isPlus }]"
                 >
-                  {{ diff.empty ? '' : diff.text }}
+                  <span v-if="!diff.empty" class="song-diff-num">{{ diff.baseText }}</span>
+                  <span v-if="diff.isPlus" class="song-diff-plus">+</span>
                 </span>
               </div>
               <div v-if="songImageTitleToast.mvTags.length || songImageTitleToast.groupTags.length" class="song-toast-tag-meta">

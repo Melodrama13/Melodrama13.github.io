@@ -11,7 +11,7 @@
               v-model.trim="keyword"
               class="pjsk-ui-field song-search"
               type="text"
-              placeholder="按 ID（请加前缀#，如 #241）/ 歌曲名（支持假名与罗马音）/ 词曲作者搜索"
+              placeholder="按 ID（#241）/ 歌名（假名/罗马音）/ 作者 / 难度（25+、mas 31+、apd+）搜索"
               aria-label="搜索乐曲"
             />
           </section>
@@ -140,11 +140,12 @@
                   <td class="song-diff-cell">
                     <div class="song-diff-wrap">
                       <span
-                        v-for="diff in SONG_DIFFICULTY_ORDER"
+                        v-for="diff in buildSongDifficultyItems(song)"
                         :key="`diff-${song.id}-${diff.key}`"
-                        :class="['song-diff-badge', `is-${diff.key}`, { 'is-empty': diff.key === 'append' && isSongDifficultyMissing(song, diff.key) }]"
+                        :class="['song-diff-badge', `is-${diff.key}`, { 'is-empty': diff.empty, 'is-plus': diff.isPlus }]"
                       >
-                        {{ diff.key === 'append' && isSongDifficultyMissing(song, diff.key) ? '' : getSongDifficultyText(song, diff.key) }}
+                        <span v-if="!diff.empty" class="song-diff-num">{{ diff.baseText }}</span>
+                        <span v-if="diff.isPlus" class="song-diff-plus">+</span>
                       </span>
                     </div>
                   </td>
@@ -187,8 +188,8 @@
 
 <script setup>
 import { RotateCcw } from 'lucide-vue-next';
-import { getSongSectionTitle, GROUP_FILTER_OPTIONS, DIFFICULTY_SORT_OPTIONS, SONG_DIFFICULTY_ORDER, SONG_PAGE_SIZE_OPTIONS } from './songDisplayConstants.js';
-import { isSongDifficultyMissing, getSongDifficultyText } from './songFormatters.js';
+import { getSongSectionTitle, GROUP_FILTER_OPTIONS, DIFFICULTY_SORT_OPTIONS, SONG_PAGE_SIZE_OPTIONS } from './songDisplayConstants.js';
+import { buildSongDifficultyItems } from './songFormatters.js';
 
 /** Feature view: native markup and callbacks are preserved; state remains in its controller. */
 defineProps(["registerSongListWrap","isSongTableOverflowing","difficultySortMode","difficultySortModeTitle","cycleDifficultySortMode","difficultySortModeIconSrc","pagedSongs","showSongImageTitle","clearSongImageTitleToast","onSongJacketLoad","onSongJacketError","filteredSongs","emptyPagedRowCount","currentSongPage","changeSongPage","totalSongPages","backToSongHome","songPageSize","onSongPageSizeChange"]);
