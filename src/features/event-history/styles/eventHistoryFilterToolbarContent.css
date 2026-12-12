@@ -29,6 +29,13 @@
   box-shadow: 0 8px 18px rgba(20, 184, 166, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.44) !important;
 }
 
+.filter-bar > .nav-btn.is-soft-active {
+  background: var(--ui-history-toggle-on-bg);
+  border-color: var(--ui-history-toggle-on-border);
+  color: var(--ui-history-toggle-on-label);
+  box-shadow: none;
+}
+
 /* Shared control feedback keeps the base fill and selected state intact. */
 
 /* 展开动画 */
@@ -53,6 +60,20 @@
   flex: 0 1 10px;
   min-width: 2px;
   pointer-events: none;
+}
+
+.filter-bar:not(.is-compact) > .toolbar-gap.is-divider {
+  position: relative;
+  height: 18px;
+}
+
+.filter-bar:not(.is-compact) > .toolbar-gap.is-divider::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 1px;
+  height: 18px;
+  background: var(--ui-history-toolbar-divider);
 }
 
 .filter-bar:not(.is-compact) > button:is(.sort-btn, .nav-btn) {

@@ -28,6 +28,16 @@
   --ui-control-feedback-overlay: rgba(224, 237, 255, 0.10);
   --ui-control-glass-feedback-overlay: rgba(224, 237, 255, 0.12);
   --ui-control-hover-glass-fill: rgba(224, 237, 255, 0.08);
+  --ui-choice-glass-bg: rgba(30, 43, 64, 0.72);
+  --ui-choice-glass-border: rgba(191, 209, 235, 0.52);
+  --ui-choice-glass-border-hover: #6ee7d4;
+  --ui-choice-glass-highlight: rgba(241, 245, 249, 0.34);
+  --ui-choice-glass-selected: #14b8a6;
+  --ui-choice-check-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3.6 7.1 6 9.5 10.5 4.8' fill='none' stroke='%23042f2e' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --ui-tooltip-surface-bg: linear-gradient(155deg, rgba(24, 34, 50, 0.92), rgba(17, 25, 39, 0.86));
+  --ui-tooltip-surface-border: rgba(148, 163, 184, 0.30);
+  --ui-tooltip-surface-shadow: 0 16px 36px rgba(2, 6, 23, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --ui-tooltip-surface-opaque-bg: var(--ui-appearance-surface);
   --ui-image-placeholder: rgba(148, 163, 184, 0.16);
   --ui-image-sheen: rgba(226, 232, 240, 0.14);
   --ui-capture-label: var(--ui-appearance-label);
@@ -62,40 +72,49 @@
     radial-gradient(ellipse 230px 220px at calc(100% - 90px) 84%, rgba(251, 146, 160, 0.12), rgba(175, 73, 108, 0.04) 52%, transparent 84%),
     radial-gradient(ellipse at 10% 78%, rgba(32, 119, 111, 0.10), transparent 42%),
     linear-gradient(180deg, #101624 0%, #101b25 48%, #181724 100%);
-  --ui-glass-refractive-bg: linear-gradient(145deg, rgba(70, 82, 105, 0.34), rgba(29, 39, 57, 0.26) 46%, rgba(22, 31, 48, 0.22));
-  --ui-glass-regular-bg: linear-gradient(145deg, rgba(59, 72, 96, 0.62), rgba(31, 42, 61, 0.55) 52%, rgba(25, 35, 51, 0.48));
-  --ui-glass-prominent-bg: linear-gradient(145deg, rgba(48, 62, 85, 0.82), rgba(29, 41, 61, 0.78) 52%, rgba(22, 33, 49, 0.74));
+  --ui-glass-refractive-bg: linear-gradient(145deg, rgba(70, 82, 105, 0.22), rgba(29, 39, 57, 0.12) 48%, rgba(22, 31, 48, 0.08));
+  --ui-glass-regular-bg: linear-gradient(145deg, rgba(59, 72, 96, 0.40), rgba(31, 42, 61, 0.30) 52%, rgba(25, 35, 51, 0.24));
+  --ui-glass-prominent-bg: linear-gradient(145deg, rgba(42, 49, 63, 0.60), rgba(19, 24, 34, 0.48));
+  --ui-glass-dense-panel-bg: linear-gradient(145deg, rgba(36, 44, 58, 0.72), rgba(19, 24, 34, 0.62));
   --ui-glass-modal-bg: linear-gradient(145deg, rgba(44, 57, 79, 0.96), rgba(27, 39, 58, 0.94) 54%, rgba(23, 33, 49, 0.92));
   --ui-glass-fallback-bg: #202b3d;
   --ui-glass-depth-ink: rgba(0, 0, 0, 0.30);
   --ui-glass-chip-bg: rgba(65, 81, 108, 0.30);
   --ui-glass-chip-bg-hover: rgba(82, 100, 130, 0.42);
-  --ui-glass-rim-light: rgba(218, 232, 255, 0.30);
-  --ui-glass-rim-dark: rgba(3, 8, 20, 0.64);
-  --ui-glass-rim-cyan: rgba(103, 232, 249, 0.20);
-  --ui-glass-rim-rose: rgba(251, 113, 133, 0.14);
-  --ui-glass-specular-highlight: radial-gradient(ellipse 54% 44% at var(--ui-glass-pointer-x) var(--ui-glass-pointer-y), rgba(225, 238, 255, 0.16), rgba(225, 238, 255, 0.025) 46%, transparent 72%);
-  --ui-glass-shadow-refractive: 0 18px 50px rgba(0, 0, 0, 0.24), inset 0 1px 0 var(--ui-glass-rim-light), inset 0 -1px 0 var(--ui-glass-rim-dark), inset 1px 0 0 var(--ui-glass-rim-cyan), inset -1px 0 0 var(--ui-glass-rim-rose);
+  --ui-glass-rim-light: rgba(241, 245, 249, 0.40);
+  --ui-glass-rim-dark: rgba(3, 8, 20, 0.14);
+  --ui-glass-rim-cyan: rgba(241, 245, 249, 0.10);
+  --ui-glass-rim-rose: rgba(255, 255, 255, 0.06);
+  --ui-glass-specular-highlight: radial-gradient(ellipse 54% 44% at var(--ui-glass-pointer-x) var(--ui-glass-pointer-y), rgba(241, 245, 249, 0.16), rgba(241, 245, 249, 0.025) 46%, transparent 72%);
+  --ui-glass-shadow-refractive: 0 14px 42px rgba(0, 0, 0, 0.20), inset 0 1px 0 var(--ui-glass-rim-light);
   --ui-glass-shadow-regular: var(--ui-glass-shadow-refractive);
-  --ui-glass-shadow-modal: 0 26px 72px rgba(0, 0, 0, 0.40), inset 0 1px 0 var(--ui-glass-rim-light), inset 0 -1px 0 var(--ui-glass-rim-dark);
-  --ui-glass-shadow-prominent: 0 20px 54px rgba(0, 0, 0, 0.30), 0 6px 18px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(225, 238, 255, 0.36), inset 0 0 0 1px rgba(186, 208, 239, 0.12), inset 1px 0 0 rgba(103, 232, 249, 0.20), inset -1px 0 0 rgba(251, 113, 133, 0.12), inset 0 -1px 0 rgba(3, 8, 20, 0.62);
-  --ui-glass-optical-prominent-shadow: var(--ui-glass-shadow-prominent);
-  --ui-glass-optical-rim-prominent: conic-gradient(from 210deg at 50% 50%, rgba(231, 240, 255, 0.44), rgba(165, 243, 252, 0.22) 70deg, rgba(166, 143, 248, 0.22) 106deg, rgba(6, 12, 26, 0.32) 150deg, rgba(251, 113, 133, 0.16) 230deg, rgba(231, 240, 255, 0.34) 320deg, rgba(231, 240, 255, 0.44));
-  --ui-glass-optical-prominent-rim: var(--ui-glass-optical-rim-prominent);
-  --ui-glass-optical-micro-border: rgba(180, 202, 234, 0.24);
-  --ui-glass-optical-micro-shadow: 0 3px 12px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(223, 236, 255, 0.18), inset 0 -1px 0 rgba(3, 8, 20, 0.42);
-  --ui-glass-optical-micro-group-shadow: 0 8px 22px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(223, 236, 255, 0.16), inset 0 -1px 0 rgba(3, 8, 20, 0.42);
+  --ui-glass-shadow-modal: 0 26px 72px rgba(0, 0, 0, 0.36), inset 0 1px 0 var(--ui-glass-rim-light);
+  --ui-glass-shadow-prominent: 0 18px 52px rgba(0, 0, 0, 0.26), 0 4px 16px rgba(0, 0, 0, 0.08), inset 0 1px 0 var(--ui-glass-rim-light);
+  --ui-glass-optical-rim-prominent: linear-gradient(
+    160deg,
+    rgba(241, 245, 249, 0.44),
+    rgba(241, 245, 249, 0.22) 34%,
+    rgba(226, 232, 240, 0.10) 66%,
+    var(--ui-glass-rim-dark)
+  );
+  --ui-glass-optical-micro-border: rgba(226, 232, 240, 0.24);
+  --ui-glass-optical-micro-shadow: 0 3px 12px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(241, 245, 249, 0.18);
+  --ui-glass-optical-micro-group-shadow: 0 7px 22px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(241, 245, 249, 0.16);
   --ui-glass-optical-control-bg: linear-gradient(145deg, rgba(82, 99, 128, 0.48), rgba(44, 60, 85, 0.38));
   --ui-glass-optical-control-bg-hover: linear-gradient(145deg, rgba(101, 119, 149, 0.56), rgba(59, 76, 102, 0.46));
   --ui-glass-optical-group-bg: linear-gradient(145deg, rgba(64, 81, 108, 0.28), rgba(35, 49, 72, 0.18));
   --ui-glass-editor-micro-control-fill: rgba(50, 67, 93, 0.64);
   --ui-glass-editor-micro-tag-fill: linear-gradient(145deg, rgba(59, 76, 102, 0.54), rgba(38, 53, 77, 0.42));
-  --ui-glass-mobile-lens-bg: linear-gradient(145deg, rgba(113, 132, 161, 0.24), rgba(38, 54, 78, 0.16) 48%, rgba(36, 53, 78, 0.12));
+  --ui-glass-mobile-lens-bg: linear-gradient(145deg, rgba(148, 163, 184, 0.24), rgba(30, 41, 59, 0.12));
   --ui-glass-optical-lens-bg: linear-gradient(155deg, rgba(180, 201, 230, 0.12), rgba(88, 111, 145, 0.035) 48%, rgba(4, 11, 27, 0.12));
   --ui-glass-mobile-track-bg: linear-gradient(145deg, rgba(96, 117, 149, 0.18), rgba(25, 37, 56, 0.16));
   --ui-glass-mobile-track-border: rgba(188, 209, 240, 0.24);
   --ui-glass-mobile-track-shadow: inset 0 0.5px 0 rgba(225, 238, 255, 0.22), inset 0 -0.5px 0 rgba(3, 8, 20, 0.35), 0 6px 18px rgba(0, 0, 0, 0.20);
-  --ui-glass-mobile-lens-shadow: 0 9px 24px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(225, 238, 255, 0.40), inset 0 -1px 0 rgba(3, 8, 20, 0.56), inset 1px 0 0 rgba(34, 211, 238, 0.26), inset -1px 0 0 rgba(251, 113, 133, 0.18);
+  --ui-glass-mobile-lens-shadow: 0 7px 24px rgba(0, 0, 0, 0.20), inset 0 1px 0 var(--ui-glass-rim-light);
+  --ui-glass-mobile-dock-bg: linear-gradient(145deg, rgba(31, 39, 53, 0.30), rgba(19, 24, 34, 0.22));
+  --ui-glass-mobile-source-bg: linear-gradient(145deg, rgba(31, 39, 53, 0.42), rgba(19, 24, 34, 0.30));
+  --ui-glass-mobile-dock-veil: linear-gradient(transparent, rgba(16, 22, 36, 0.22) 58%, rgba(16, 22, 36, 0.42));
+  --ui-glass-mobile-dock-label-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
   --ui-glass-selector-idle-shadow: 0 2px 7px rgba(0, 0, 0, 0.36), 0 0.5px 1.5px rgba(0, 0, 0, 0.24), inset 0 0.5px 0 rgba(225, 238, 255, 0.16);
   --ui-glass-lens-bevel-shadow: inset 0 0.5px 0 rgba(225, 238, 255, 0.30), inset 0 -0.5px 0 rgba(225, 238, 255, 0.18), inset 0.5px 0 0.75px rgba(3, 8, 20, 0.35), inset -0.5px 0 0.75px rgba(3, 8, 20, 0.30), 0 3px 9px rgba(0, 0, 0, 0.24);
   --ui-glass-lens-reflection: linear-gradient(180deg, rgba(225, 238, 255, 0.35), rgba(225, 238, 255, 0.05) 24%, rgba(3, 8, 20, 0.30) 49%, rgba(225, 238, 255, 0.035) 70%, rgba(225, 238, 255, 0.26));
@@ -117,8 +136,29 @@
   --ui-stats-nav-glass-shadow: var(--ui-glass-shadow-prominent);
   --ui-stats-nav-control-bg: var(--ui-glass-optical-control-bg);
   --ui-stats-nav-control-bg-hover: var(--ui-glass-optical-control-bg-hover);
-  --ui-stats-nav-active-bg: linear-gradient(135deg, rgba(59, 130, 246, 0.28), rgba(56, 189, 248, 0.12));
-  --ui-stats-nav-active-border: rgba(147, 197, 253, 0.50);
+  --ui-stats-nav-active-bg: linear-gradient(135deg, rgba(226, 232, 240, 0.16), rgba(226, 232, 240, 0.08));
+  --ui-stats-nav-active-border: rgba(226, 232, 240, 0.28);
+  --ui-stats-nav-active-shadow: 0 3px 10px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(241, 245, 249, 0.14);
+  --ui-stats-nav-hover: rgba(241, 245, 249, 0.08);
+  --ui-stats-nav-guide: rgba(226, 232, 240, 0.16);
+  --ui-stats-nav-collapse-bg: rgba(226, 232, 240, 0.10);
+  --ui-stats-nav-collapse-bg-hover: rgba(226, 232, 240, 0.18);
+  --ui-history-toggle-on-bg: rgba(110, 231, 212, 0.13);
+  --ui-history-toggle-on-border: rgba(110, 231, 212, 0.30);
+  --ui-history-toggle-on-label: var(--ui-appearance-accent);
+  --ui-history-toolbar-divider: rgba(226, 232, 240, 0.20);
+}
+
+:root[data-ui-glass-mode='opaque'] {
+  --ui-tooltip-surface-bg: var(--ui-tooltip-surface-opaque-bg);
+  --ui-tooltip-surface-filter: none;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root:root {
+    --ui-tooltip-surface-bg: var(--ui-tooltip-surface-opaque-bg);
+    --ui-tooltip-surface-filter: none;
+  }
 }
 
 :root[data-theme='dark'],
@@ -481,7 +521,6 @@
 :root[data-theme='dark'] .song-cover-album-head,
 :root[data-theme='dark'] .stats-nav.mobile-floating .nav-cutoff,
 :root[data-theme='dark'] .stats-nav.mobile-floating .nav-section,
-:root[data-theme='dark'] .stats-nav.mobile-floating .nav-group,
 :root[data-theme='dark'] .song-screenshot-modal-mask,
 :root[data-theme='dark'] .song-3dmv-total-circle {
   background: var(--ui-appearance-fill);
@@ -565,7 +604,6 @@
 :root[data-theme='dark'] .fes-type-icon-placeholder,
 :root[data-theme='dark'] .song-mv-pill-placeholder,
 :root[data-theme='dark'] .song-tooltip .info-icon,
-:root[data-theme='dark'] .tooltip-content,
 :root[data-theme='dark'] .preview-config-panel,
 :root[data-theme='dark'] .preview-config-reset,
 :root[data-theme='dark'] .preview-config-btn,
@@ -581,7 +619,6 @@
 :root[data-theme='dark'] .preview-daily-score-cell.is-cfes,
 :root[data-theme='dark'] .preview-char-attr-card,
 :root[data-theme='dark'] .birthday-row,
-:root[data-theme='dark'] .birthday-info-popover,
 :root[data-theme='dark'] .birthday-info-card,
 :root[data-theme='dark'] .predict-switch-dialog-icon,
 :root[data-theme='dark'] .predict-switch-dialog-btn,
@@ -634,7 +671,6 @@
 :root[data-theme='dark'] .song-list-wrap,
 :root[data-theme='dark'] .song-group-pill,
 :root[data-theme='dark'] .song-page-btn,
-:root[data-theme='dark'] .song-image-title-toast,
 :root[data-theme='dark'] .song-page-size-select,
 :root[data-theme='dark'] .pjsk-table th,
 :root[data-theme='dark'] .pjsk-table td {
@@ -679,7 +715,6 @@
 :root[data-theme='dark'] .song-list-wrap.is-h-scroll .song-table td:nth-child(2),
 :root[data-theme='dark'] .song-group-pill.is-other,
 :root[data-theme='dark'] .song-page-btn,
-:root[data-theme='dark'] .song-image-title-toast,
 :root[data-theme='dark'] .song-page-size-select,
 :root[data-theme='dark'] .song-placeholder-row td {
   background: var(--ui-appearance-surface);
@@ -695,8 +730,6 @@
 :root[data-theme='dark'] .fes-type-icon-placeholder,
 :root[data-theme='dark'] .song-mv-pill-placeholder,
 :root[data-theme='dark'] .song-tooltip .info-icon,
-:root[data-theme='dark'] .tooltip-content,
-:root[data-theme='dark'] .birthday-info-popover,
 :root[data-theme='dark'] .ev-id,
 :root[data-theme='dark'] .pool-section,
 :root[data-theme='dark'] .drawer-footer,
@@ -842,6 +875,10 @@
 
 :root[data-theme='dark'] .vs-original-stat-table .vs-original-type-cell {
   background-color: var(--ui-appearance-surface-soft);
+}
+
+:root[data-theme='dark'][data-ui-glass-mode='frosted'] .stats-nav.mobile-floating .nav-link:not(.active) {
+  color: var(--ui-appearance-label);
 }
 
 :root[data-theme='dark'] .nav-link.active {
@@ -1020,9 +1057,6 @@
 :root[data-theme='dark'] .song-april-year-count {
   color: var(--ui-control-label-muted);
 }
-:root[data-theme='dark'] .card-detail-tooltip {
-  --card-tooltip-surface-bg: var(--ui-glass-optical-control-bg);
-}
 
 /* These categorical chips intentionally retain their light fill and dark ink. */
 :root[data-theme='dark'] :is(.nuigurumi-type-chip.is-cfes, .nuigurumi-type-chip.is-limited) {
@@ -1053,18 +1087,9 @@
   background: rgba(167, 139, 250, 0.18);
 }
 
-/* Only monochrome UI glyphs are recolored; card art, jackets and unit logos are
-   deliberately outside this selector. */
-:root[data-theme='dark'] :is(.floating-menu-icon, .matrix-sort-icon,
-  .reset-mini-icon, .stats-top-reset-icon, .nav-collapse-fab-icon,
-  .song-mini-icon-btn-img, .song-diff-order-icon, .song-home-btn-icon) {
-  filter: brightness(0) saturate(100%) invert(90%);
-}
-:root[data-theme='dark'] :is(.primary-tab-button .btn-icon,
-  .compact-btn-icon[src^='/data/icon/'], .nav-collapse-icon) {
-  filter: brightness(0) saturate(100%) invert(90%);
-}
-:root[data-theme='dark'] .mobile-tab-switcher > .primary-tab-button.active .btn-icon {
+/* Legacy image glyphs retain their dark-mode tint. SVGs inherit currentColor. */
+:root[data-theme='dark'] :is(.matrix-sort-icon, .song-mini-icon-btn-img,
+  .song-diff-order-icon, .primary-tab-button img.btn-icon) {
   filter: brightness(0) saturate(100%) invert(90%);
 }
 :root[data-theme='dark'] :is(.song-oc-unit-logo, .song-cover-album-group-logo,

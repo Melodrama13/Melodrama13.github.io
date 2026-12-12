@@ -37,27 +37,17 @@
   filter: brightness(0.86);
 }
 
-.nav-collapse-fab:hover,
 .id-step-btn:hover,
 .reset-mini-btn:hover,
-.nav-link:hover,
 .lineup-toggle-btn:hover,
 .record-sort-btn:hover:not(.active),
-:global([data-feature-page="cards"] :is(.nav-collapse-fab:hover)),
-:global(:is(.nav-collapse-fab:hover)[data-feature-page="cards"]),
 :global([data-feature-page="cards"] :is(.id-step-btn:hover)),
 :global(:is(.id-step-btn:hover)[data-feature-page="cards"]),
 :global([data-feature-page="cards"] :is(.reset-mini-btn:hover)),
 :global(:is(.reset-mini-btn:hover)[data-feature-page="cards"]),
-:global([data-feature-page="cards"] :is(.nav-link:hover)),
-:global(:is(.nav-link:hover)[data-feature-page="cards"]),
 :global([data-feature-page="cards"] :is(.lineup-toggle-btn:hover)),
 :global(:is(.lineup-toggle-btn:hover)[data-feature-page="cards"]),
 :global([data-feature-page="cards"] :is(.record-sort-btn:hover:not(.active))),
 :global(:is(.record-sort-btn:hover:not(.active))[data-feature-page="cards"]) {
   background: var(--stats-nav-control-bg-hover);
-}
-
-.nav-collapse-fab:hover, :global([data-feature-page="cards"] :is(.nav-collapse-fab:hover)), :global(:is(.nav-collapse-fab:hover)[data-feature-page="cards"]) {
-  background: #dc2626;
 }

@@ -55,7 +55,7 @@ export function useGlassTabFeedback({ currentTab, primaryTabs, isMobileViewport,
           };
           waitForNativeMotion();
         } else {
-          const duration = Math.max(getUiMotionTiming('navigation', lens).duration, getUiMotionTiming('release', lens).duration);
+          const duration = Math.max(getUiMotionTiming('navigation', lens).duration, getUiMotionTiming('release-spring', lens).duration);
           fallbackTimer = setTimeout(() => { fallbackTimer = null; finish(); }, duration);
         }
       });

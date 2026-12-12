@@ -638,12 +638,9 @@
 
 .stats-nav.mobile-floating .nav-cutoff,
 .stats-nav.mobile-floating .nav-section,
-.stats-nav.mobile-floating .nav-group,
 :global([data-feature-page="songs"] :is(.stats-nav.mobile-floating .nav-cutoff)),
 :global(:is(.stats-nav.mobile-floating .nav-cutoff)[data-feature-page="songs"]),
 :global([data-feature-page="songs"] :is(.stats-nav.mobile-floating .nav-section)),
-:global(:is(.stats-nav.mobile-floating .nav-section)[data-feature-page="songs"]),
-:global([data-feature-page="songs"] :is(.stats-nav.mobile-floating .nav-group)),
-:global(:is(.stats-nav.mobile-floating .nav-group)[data-feature-page="songs"]) {
+:global(:is(.stats-nav.mobile-floating .nav-section)[data-feature-page="songs"]) {
   background: rgba(255, 255, 255, 0.4);
 }

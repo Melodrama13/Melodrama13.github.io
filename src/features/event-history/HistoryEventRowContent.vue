@@ -74,8 +74,8 @@
                     <div v-if="renderCardDecorations" class="stars-overlay">
                       <img v-for="n in parseInt(card.Rarity)" :key="n" :src="group.key === 'f' || card.Rarity == 4 ? '/elements/rarity_rstar.png' : '/elements/rarity_ystar.png'" class="star-icon" />
                     </div>
-                    <div v-if="shouldRenderCardTooltipContent(row.key, card, slotKey)" class="card-detail-tooltip" :style="getCardTooltipStyle(row.key, card, slotKey)">
-                      <div class="card-tooltip-hero" :class="{ 'is-text-only': getVisibleCardTooltipImageList(card).length === 0 }">
+                    <div class="card-detail-tooltip" :aria-hidden="!isCardTooltipOpen(row.key, card, slotKey)">
+                      <div v-if="shouldRenderCardTooltipContent(row.key, card, slotKey)" class="card-tooltip-hero" :class="{ 'is-text-only': getVisibleCardTooltipImageList(card).length === 0 }">
                         <div v-if="getVisibleCardTooltipImageList(card).length > 0" class="card-tooltip-media" :class="{ 'is-dual': getVisibleCardTooltipImageList(card).length > 1 }">
                           <div
                             v-for="src in getVisibleCardTooltipImageList(card)"
@@ -137,15 +137,15 @@
                   class="song-tooltip"
                   :class="{ 'is-open': isSongTooltipOpen(row.key) }"
                   v-if="hasSongTooltip(row.event)"
-                  :style="getSongTooltipStyle(row.key)"
+                  tabindex="0"
                   @mouseenter="handleSongTooltipEnter(row.key, $event)"
                   @mouseleave="clearTooltipRaisedEvent(row.key)"
                   @focusin="handleSongTooltipEnter(row.key, $event)"
                   @focusout="clearTooltipRaisedEvent(row.key)"
                   @click.stop="toggleSongTooltip(row.key, $event)"
                 >
-                  <span class="info-icon" aria-hidden="true">🎵</span>
-                  <div class="tooltip-content">
+                  <span class="info-icon" aria-hidden="true"><Music2 :size="14" :stroke-width="1.85" /></span>
+                  <div class="tooltip-content" :aria-hidden="!isSongTooltipOpen(row.key)">
                     <div v-if="shouldRenderSongTooltipContent(row.key)" class="song-tooltip-hero">
                       <div class="song-tooltip-jacket-wrap" :class="{ 'is-failed': !getSongTooltipImageSrc(row.event) }">
                         <img crossorigin="anonymous" loading="lazy" decoding="async"
@@ -199,7 +199,7 @@
 <script setup>
 import { isCompilationEvent } from '../../utils/compilationEvents.js';
 import { isPrecedentEventAvailable } from './precedentRecords.js';
-import { Info } from 'lucide-vue-next';
+import { Info, Music2 } from 'lucide-vue-next';
 import { computed } from 'vue';
 import CardArtwork from '../../components/ui/CardArtwork.vue';
 
@@ -219,7 +219,7 @@ const props = defineProps({
   historyNow: { type: Date, default: () => new Date() },
 });
 const { hasAttributeIcon, formatEventDatePadded } = props.formatting;
-const { getCardTooltipStyle, handleCardTooltipEnter, getSongTooltipStyle, handleSongTooltipEnter, clearTooltipRaisedEvent, toggleCardTooltip, isCardTooltipOpen, shouldRenderCardTooltipContent, toggleSongTooltip, isSongTooltipOpen, shouldRenderSongTooltipContent } = props.tooltips;
+const { handleCardTooltipEnter, handleSongTooltipEnter, clearTooltipRaisedEvent, toggleCardTooltip, isCardTooltipOpen, shouldRenderCardTooltipContent, toggleSongTooltip, isSongTooltipOpen, shouldRenderSongTooltipContent } = props.tooltips;
 const { hasSong3DMV, hasSong2DMV, getSongIdText, getSongTooltipImageSrc, onCardTooltipImageLoad, onSongTooltipImageError, onSongTooltipImageLoad, getSongTitleText, getSongComposerText, getSongLyricistText, getSongArrangerText, hasSongTooltip } = props.songMedia;
 const { getPredictStatus } = props.predictionEligibility;
 const { removePredict } = props.predictionEditor;

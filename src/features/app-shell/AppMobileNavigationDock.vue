@@ -29,7 +29,7 @@
           @click="selectPrimaryTab(tab, $event)"
         >
           <span class="btn-with-icon">
-            <img :src="MOBILE_TAB_ICONS[index]" class="btn-icon" alt="" draggable="false" />
+            <component :is="PRIMARY_TAB_ICONS[index]" class="btn-icon" :stroke-width="1.85" aria-hidden="true" />
             <span>{{ MOBILE_TAB_LABELS[index] }}</span>
           </span>
         </button>
@@ -51,6 +51,7 @@
         type="button"
         class="pjsk-ui-action mobile-source-trigger ui-liquid-glass ui-liquid-glass--refractive"
         :class="{ 'is-open': sourceMenuOpen }"
+        data-ui-motion-swell="true"
         aria-haspopup="dialog"
         aria-controls="app-settings-panel"
         :aria-expanded="sourceMenuOpen"
@@ -59,7 +60,7 @@
         @pointerdown.stop
         @click.stop="toggleSourceMenu"
       >
-        <Settings :size="20" aria-hidden="true" />
+        <Settings :size="20" :stroke-width="1.85" aria-hidden="true" />
       </button>
     </div>
 </template>
@@ -73,7 +74,7 @@ const props = defineProps({
   sourceMenu: { type: Object, required: true },
   predictionSources: { type: Object, required: true },
 });
-const { isMobileTabDragging, mobileTabSwitcherStyle, onPrimaryTabPointerDown, onPrimaryTabPointerMove, onPrimaryTabPointerUp, onPrimaryTabPointerCancel, PRIMARY_TABS, selectPrimaryTab, MOBILE_TAB_ICONS, MOBILE_TAB_LABELS, mobileTabIndex, isMobileTabPressed, isTabGliderActive, primaryTabPressedIndex, primaryTabSwitcherRef } = props.tabGestures;
+const { isMobileTabDragging, mobileTabSwitcherStyle, onPrimaryTabPointerDown, onPrimaryTabPointerMove, onPrimaryTabPointerUp, onPrimaryTabPointerCancel, PRIMARY_TABS, selectPrimaryTab, PRIMARY_TAB_ICONS, MOBILE_TAB_LABELS, mobileTabIndex, isMobileTabPressed, isTabGliderActive, primaryTabPressedIndex, primaryTabSwitcherRef } = props.tabGestures;
 const { currentTab } = props.tabCatalog;
 const { showSourceDropdownInNav } = props.tabNavigation;
 const { sourceMenuOpen, toggleSourceMenu, mobileSourceTriggerRef } = props.sourceMenu;

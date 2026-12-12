@@ -33,9 +33,11 @@
   :responsive-navigation="responsiveNavigation"
 />
       <Teleport to="body">
-        <UiSurfaceTransition kind="popover">
+        <UiSurfaceTransition v-slot="{ present }" kind="popover" :edge="isSmallTabletViewport ? 'bottom' : 'right'"
+          :anchor="sourceMenu.getSettingsAnchor" :shown="sourceMenuOpen && showSourceDropdownInNav">
         <div
-          v-if="sourceMenuOpen && showSourceDropdownInNav"
+          v-if="present"
+          v-show="sourceMenuOpen && showSourceDropdownInNav"
           ref="sourceMenuPanelRef"
           v-liquid-glass
           id="app-settings-panel"

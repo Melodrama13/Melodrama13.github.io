@@ -13,7 +13,11 @@
       :aria-current="currentPage && modelValue === item.value ? 'page' : undefined"
       :aria-pressed="currentPage ? undefined : modelValue === item.value"
       @click="selectPrimaryTab(item.value, $event)">
-      <span class="btn-with-icon"><img v-if="item.icon" :src="item.icon" class="btn-icon" alt="" draggable="false" /><span>{{ item.label }}</span></span>
+      <span class="btn-with-icon">
+        <img v-if="typeof item.icon === 'string' && item.icon" :src="item.icon" class="btn-icon" alt="" draggable="false" />
+        <component v-else-if="item.icon" :is="item.icon" class="btn-icon" :stroke-width="1.85" aria-hidden="true" />
+        <span>{{ item.label }}</span>
+      </span>
     </button>
     <span v-if="mobileTabIndex >= 0 && desktopTabGliderRect.width > 0" v-liquid-glass="!contained"
       class="desktop-tab-glider mobile-tab-glider ui-liquid-glass ui-liquid-glass--refractive"
@@ -68,8 +72,8 @@ if (!props.controller) {
 .ui-glass-tabs > .desktop-tab-track { position: absolute; inset: -3px -6px; z-index: 0; border: 1px solid var(--ui-glass-mobile-track-border); border-radius: 999px; pointer-events: none; }
 .ui-glass-tabs > .primary-tab-button { display: inline-flex; position: relative; z-index: 1; align-items: center; justify-content: center; min-height: 42px; box-sizing: border-box; border: 0; border-radius: 999px; background: transparent; box-shadow: none; color: var(--ui-control-label); font-size: 0.86rem; white-space: nowrap; touch-action: pan-y; cursor: pointer; }
 .ui-glass-tabs > .primary-tab-button.active { color: var(--ui-control-focus-color); }
-.ui-glass-tabs > .desktop-tab-glider { display: block; position: absolute; z-index: 2; left: 0; box-sizing: border-box; border: 1px solid transparent; border-radius: 999px; pointer-events: none; translate: calc(var(--desktop-tab-left) + var(--desktop-tab-drag-x)) 0; scale: 1; transition: translate var(--ui-motion-navigation), scale var(--ui-motion-release); }
-.ui-glass-tabs.is-tab-dragging > .desktop-tab-glider { transition: scale var(--ui-motion-release); }
+.ui-glass-tabs > .desktop-tab-glider { display: block; position: absolute; z-index: 2; left: 0; box-sizing: border-box; border: 1px solid transparent; border-radius: 999px; pointer-events: none; translate: calc(var(--desktop-tab-left) + var(--desktop-tab-drag-x)) 0; scale: 1; transition: translate var(--ui-motion-navigation), scale var(--ui-motion-release-spring); }
+.ui-glass-tabs.is-tab-dragging > .desktop-tab-glider { transition: scale var(--ui-motion-release-spring); }
 .ui-glass-tabs > .desktop-tab-glider[data-ui-glass-pressed='true'] { scale: var(--ui-motion-selector-press-scale); }
 :global(:root[data-ui-glass-motion='reduced']) .ui-glass-tabs > .desktop-tab-glider { transition: none; scale: 1; }
 </style>

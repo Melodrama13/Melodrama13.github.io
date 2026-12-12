@@ -37,6 +37,7 @@
 }
 
 .nav-scroll, :global(:is([data-feature-page="cards"], [data-feature-page="songs"], [data-feature-page="history"]) :is(.nav-scroll)), :global(:is(.nav-scroll):is([data-feature-page="cards"], [data-feature-page="songs"], [data-feature-page="history"])) {
+  position: relative;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -59,16 +60,16 @@
   overflow: hidden;
   border-width: 1px;
   border-style: solid;
-  border-color: var(--stats-nav-glass-line);
+  border-color: transparent;
   border-radius: var(--stats-nav-inner-radius);
-  background: rgba(255, 255, 255, 0.12);
-  box-shadow: var(--ui-glass-micro-group-shadow, inset 0 1px 0 rgba(255, 255, 255, 0.34));
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   padding: 8px 6px 6px;
 }
 
 .nav-group, :global(:is([data-feature-page="cards"], [data-feature-page="songs"], [data-feature-page="history"]) :is(.nav-group)), :global(:is(.nav-group):is([data-feature-page="cards"], [data-feature-page="songs"], [data-feature-page="history"])) {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -79,12 +80,8 @@
   margin-bottom: 0;
 }
 
-.nav-collapse-fab-icon, :global(:is([data-feature-page="cards"], [data-feature-page="songs"], [data-feature-page="history"]) :is(.nav-collapse-fab-icon)), :global(:is(.nav-collapse-fab-icon):is([data-feature-page="cards"], [data-feature-page="songs"], [data-feature-page="history"])) {
-  width: 16px;
-  height: 16px;
-  object-fit: contain;
-  display: block;
-  filter: brightness(0) saturate(100%) invert(100%);
+.nav-collapse-fab:hover, :global(:is([data-feature-page="cards"], [data-feature-page="songs"], [data-feature-page="history"]) :is(.nav-collapse-fab:hover)), :global(:is(.nav-collapse-fab:hover):is([data-feature-page="cards"], [data-feature-page="songs"], [data-feature-page="history"])) {
+  background: var(--ui-stats-nav-collapse-bg-hover);
 }
 
 .floating-menu-btn, :global(:is([data-feature-page="cards"], [data-feature-page="songs"], [data-feature-page="history"]) :is(.floating-menu-btn)), :global(:is(.floating-menu-btn):is([data-feature-page="cards"], [data-feature-page="songs"], [data-feature-page="history"])) {
@@ -96,7 +93,7 @@
   border-radius: 999px;
   border-width: 2px;
   border-style: solid;
-  color: #f8fafc;
+  color: var(--ui-control-label);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -106,33 +103,34 @@
 }
 
 .floating-menu-icon, :global(:is([data-feature-page="cards"], [data-feature-page="songs"], [data-feature-page="history"]) :is(.floating-menu-icon)), :global(:is(.floating-menu-icon):is([data-feature-page="cards"], [data-feature-page="songs"], [data-feature-page="history"])) {
-  width: 17px;
-  height: 17px;
-  object-fit: contain;
   display: block;
-  filter: brightness(0) saturate(100%);
 }
 
 .nav-link, :global(:is([data-feature-page="cards"], [data-feature-page="songs"], [data-feature-page="history"]) :is(.nav-link)), :global(:is(.nav-link):is([data-feature-page="cards"], [data-feature-page="songs"], [data-feature-page="history"])) {
+  position: relative;
+  z-index: 1;
   width: 100%;
   text-align: left;
   min-height: 32px;
   padding: 6px 12px;
-  border: 1px solid var(--stats-nav-glass-line);
+  border: 1px solid transparent;
   border-radius: 999px;
-  background: var(--stats-nav-control-bg);
+  background: transparent;
   color: #374151;
   cursor: pointer;
   font-size: 0.82rem;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  box-shadow: var(--ui-glass-micro-shadow, inset 0 1px 0 rgba(255, 255, 255, 0.38));
+  box-shadow: none;
+}
+
+.nav-link:not(.active):hover, :global(:is([data-feature-page="cards"], [data-feature-page="songs"], [data-feature-page="history"]) :is(.nav-link:not(.active):hover)), :global(:is(.nav-link:not(.active):hover):is([data-feature-page="cards"], [data-feature-page="songs"], [data-feature-page="history"])) {
+  background: var(--ui-stats-nav-hover);
 }
 
 .nav-link-main, :global(:is([data-feature-page="cards"], [data-feature-page="songs"], [data-feature-page="history"]) :is(.nav-link-main)), :global(:is(.nav-link-main):is([data-feature-page="cards"], [data-feature-page="songs"], [data-feature-page="history"])) {
   font-weight: 700;
-  border-color: rgba(148, 163, 184, 0.34);
 }
 
 .nav-sub-list, :global(:is([data-feature-page="cards"], [data-feature-page="songs"], [data-feature-page="history"]) :is(.nav-sub-list)), :global(:is(.nav-sub-list):is([data-feature-page="cards"], [data-feature-page="songs"], [data-feature-page="history"])) {
@@ -142,6 +140,12 @@
   gap: 4px;
   margin-left: 6px;
   padding-left: 10px;
+  animation: stats-nav-sub-reveal var(--ui-motion-duration-feedback) var(--ui-motion-ease-release) both;
+}
+
+@keyframes stats-nav-sub-reveal {
+  from { opacity: 0; translate: 0 -4px; }
+  to { opacity: 1; translate: 0 0; }
 }
 
 .nav-sub-list::before, :global(:is([data-feature-page="cards"], [data-feature-page="songs"], [data-feature-page="history"]) :is(.nav-sub-list)::before), :global(:is(.nav-sub-list):is([data-feature-page="cards"], [data-feature-page="songs"], [data-feature-page="history"])::before) {
@@ -151,7 +155,7 @@
   top: 2px;
   bottom: 2px;
   width: 1px;
-  background: #cbd5e1;
+  background: var(--ui-stats-nav-guide);
 }
 
 .nav-link-sub, :global(:is([data-feature-page="cards"], [data-feature-page="songs"], [data-feature-page="history"]) :is(.nav-link-sub)), :global(:is(.nav-link-sub):is([data-feature-page="cards"], [data-feature-page="songs"], [data-feature-page="history"])) {
@@ -164,8 +168,39 @@
 }
 
 .nav-link.active, :global(:is([data-feature-page="cards"], [data-feature-page="songs"], [data-feature-page="history"]) :is(.nav-link.active)), :global(:is(.nav-link.active):is([data-feature-page="cards"], [data-feature-page="songs"], [data-feature-page="history"])) {
+  color: #1d4ed8;
+}
+
+.nav-link.active, :global(:is([data-feature-page="cards"], [data-feature-page="songs"], [data-feature-page="history"]) :is(.nav-link.active)), :global(:is(.nav-link.active):is([data-feature-page="cards"], [data-feature-page="songs"], [data-feature-page="history"])),
+.nav-active-glider, :global(:is([data-feature-page="cards"], [data-feature-page="songs"], [data-feature-page="history"]) :is(.nav-active-glider)), :global(:is(.nav-active-glider):is([data-feature-page="cards"], [data-feature-page="songs"], [data-feature-page="history"])) {
   background: var(--stats-nav-active-bg);
   border-color: var(--stats-nav-active-border);
-  color: #1d4ed8;
-  box-shadow: 0 6px 18px rgba(59, 130, 246, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.66);
+  box-shadow: var(--ui-stats-nav-active-shadow);
+}
+
+.nav-active-glider, :global(:is([data-feature-page="cards"], [data-feature-page="songs"], [data-feature-page="history"]) :is(.nav-active-glider)), :global(:is(.nav-active-glider):is([data-feature-page="cards"], [data-feature-page="songs"], [data-feature-page="history"])) {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 0;
+  box-sizing: border-box;
+  border-width: 1px;
+  border-style: solid;
+  border-radius: 999px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.nav-active-glider.is-ready, :global(:is([data-feature-page="cards"], [data-feature-page="songs"], [data-feature-page="history"]) :is(.nav-active-glider.is-ready)), :global(:is(.nav-active-glider.is-ready):is([data-feature-page="cards"], [data-feature-page="songs"], [data-feature-page="history"])) {
+  transition: translate var(--ui-motion-navigation), width var(--ui-motion-navigation),
+    height var(--ui-motion-navigation), opacity var(--ui-motion-navigation);
+}
+
+.has-active-glider .nav-active-glider, :global(:is([data-feature-page="cards"], [data-feature-page="songs"], [data-feature-page="history"]) :is(.has-active-glider .nav-active-glider)), :global(:is(.has-active-glider .nav-active-glider):is([data-feature-page="cards"], [data-feature-page="songs"], [data-feature-page="history"])) {
+  opacity: 1;
+}
+
+.has-active-glider .nav-link.active, :global(:is([data-feature-page="cards"], [data-feature-page="songs"], [data-feature-page="history"]) :is(.has-active-glider .nav-link.active)), :global(:is(.has-active-glider .nav-link.active):is([data-feature-page="cards"], [data-feature-page="songs"], [data-feature-page="history"])) {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
 }

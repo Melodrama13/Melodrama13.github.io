@@ -49,7 +49,3 @@
 .pjsk-song-stats button:not(:disabled):active, :global([data-feature-page="songs"] :is(.pjsk-song-stats button:not(:disabled):active)), :global(:is(.pjsk-song-stats button:not(:disabled):active)[data-feature-page="songs"]) {
   filter: brightness(0.86);
 }
-
- .nav-link:hover, :global([data-feature-page="songs"] :is(.nav-link:hover)), :global(:is(.nav-link:hover)[data-feature-page="songs"]) {
-  background: var(--stats-nav-control-bg-hover);
-}

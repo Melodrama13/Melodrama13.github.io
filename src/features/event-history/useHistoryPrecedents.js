@@ -210,7 +210,7 @@ export function useHistoryPrecedents(ports) {
   const open = (event, id) => {
     dismissTransientOverlays();
     hasOpened.value = true;
-    if (event?.currentTarget && event.currentTarget instanceof HTMLElement) triggerElement = event.currentTarget;
+    triggerElement = event?.currentTarget instanceof HTMLElement ? event.currentTarget : null;
     ports.filtering.showFilter.value = false;
     if (id !== undefined) {
       selectedEventId.value = String(id);
@@ -222,6 +222,7 @@ export function useHistoryPrecedents(ports) {
     visibleCount.value = mode.value === 'event' ? 8 : 5;
     isOpen.value = true;
   };
+  const getTrigger = () => triggerElement?.isConnected ? triggerElement : null;
   const toggle = event => isOpen.value ? close() : open(event);
   const jumpToRecord = id => {
     close(false);
@@ -429,7 +430,7 @@ export function useHistoryPrecedents(ports) {
   return {
     isOpen, mode, draft, appliedQuery, hasSearched, visibleCount, selectedEventId, selectedEventDetails, catalog, eventOptions, characterOptions,
     isValid, hasPendingChanges, result, draftColorBounds, quantityOptions, records, filteredRecords, visibleRecords, recordSections, question, extraConditionCount, milestoneFilter, milestoneCategories, milestoneRules,
-    search, selectType, applyPreset, applyFamily, family, project, sequences, periodOptions, open, close, toggle, jumpToRecord, recordTitle, recordTitleName, recordDescription, advancementLabel, advancementOrigin, recordCheckpoints, evidenceEvent,
+    search, selectType, applyPreset, applyFamily, family, project, sequences, periodOptions, open, close, getTrigger, toggle, jumpToRecord, recordTitle, recordTitleName, recordDescription, advancementLabel, advancementOrigin, recordCheckpoints, evidenceEvent,
     attributeLabels: PRECEDENT_ATTRIBUTE_LABELS,
     scopeOptions: PRECEDENT_SCOPE_OPTIONS,
     skillLabels: SKILL_LABELS,

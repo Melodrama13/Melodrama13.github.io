@@ -51,6 +51,21 @@ export const syncCaptureCloneFormControls = (sourceRoot, cloneRoot) => {
 };
 
 /**
+ * Paint cloned statistics choices as static boxes. A replaced native input's
+ * check mark is browser-dependent, and indeterminate is lost in SVG serialization.
+ */
+export const paintCaptureCheckboxes = (cloneRoot) => {
+  for (const input of cloneRoot.querySelectorAll('input.pjsk-ui-choice[type="checkbox"]')) {
+    const box = input.ownerDocument.createElement('span');
+    box.className = 'ui-export-checkbox';
+    box.dataset.choiceState = input.indeterminate ? 'mixed' : input.checked ? 'checked' : 'unchecked';
+    box.setAttribute('aria-hidden', 'true');
+    box.style.cssText = input.style.cssText;
+    input.replaceWith(box);
+  }
+};
+
+/**
  * Freeze nonempty computed CSS variables on one capture element, then return a
  * function restoring its previous inline values. Retains existing restoration
  * and priority semantics; non-HTMLElement inputs produce an empty restore.

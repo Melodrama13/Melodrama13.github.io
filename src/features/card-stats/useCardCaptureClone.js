@@ -1,5 +1,5 @@
 import { copyCaptureCssVariables, copyCaptureCssVariablesFromAncestors, copyCaptureFeatureBoundary } from '../../services/capture/captureStyleContext.js';
-import { syncCaptureCloneFormControls } from '../../services/capture/captureElementState.js';
+import { paintCaptureCheckboxes, syncCaptureCloneFormControls } from '../../services/capture/captureElementState.js';
 import { syncCardYearCaptureLayout } from './cardYearCaptureLayout.js';
 import { getStaticCornerPaintElement } from '../../ui/staticCorners.js';
 
@@ -607,6 +607,7 @@ export function useCardCaptureClone(inputs) {
     host.style.overflow = 'visible';
     host.style.pointerEvents = 'none';
     host.style.zIndex = '-1';
+    paintCaptureCheckboxes(clone);
     host.appendChild(clone);
     document.body.appendChild(host);
     await inputs.captureExport.waitNextPaint();

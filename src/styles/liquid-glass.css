@@ -72,6 +72,12 @@ body {
   --ui-glass-refraction-spread: var(--ui-glass-refraction-spread-prominent);
 }
 
+/* Keep foreground controls distinct when a panel floats over dense content. */
+:is(.filter-panel, .precedent-panel, .stats-nav.mobile-floating).ui-liquid-glass--prominent {
+  --ui-glass-surface-bg: var(--ui-glass-dense-panel-bg);
+  --ui-glass-refraction-blur-radius: 15;
+}
+
 .ui-liquid-glass--refractive.ui-glass-optical-detail,
 .ui-liquid-glass--prominent.ui-glass-optical-detail,
 .predict-drawer.is-mobile-sheet.ui-liquid-glass--prominent {
@@ -187,6 +193,14 @@ body {
   --ui-glass-surface-filter: var(--ui-glass-filter-frosted-refractive);
 }
 
+.mobile-tab-switcher > .mobile-tab-track.ui-liquid-glass {
+  --ui-glass-surface-bg: var(--ui-glass-mobile-dock-bg);
+}
+
+.mobile-source-trigger.ui-liquid-glass {
+  --ui-glass-surface-bg: var(--ui-glass-mobile-source-bg);
+}
+
 .mobile-tab-track.ui-liquid-glass::before {
   opacity: 0.18;
 }
@@ -255,11 +269,9 @@ body {
   opacity: 0.18;
 }
 
-/* Selected tabs rest as a shadow. The same cached lens becomes glass while
-   held or moving, without a drop shadow or an extra backdrop surface. */
-.mobile-tab-glider[data-ui-glass-lens-role='selector'][data-ui-glass-active] {
-  --ui-glass-surface-shadow: none;
-  box-shadow: none !important;
+/* The active lens carries its own bevel while held or moving. */
+.mobile-tab-glider[data-ui-glass-lens-role='selector'][data-ui-glass-active='true'] {
+  box-shadow: var(--ui-glass-lens-bevel-shadow) !important;
 }
 
 :root[data-ui-glass-mode] .mobile-tab-glider[data-ui-glass-lens-role='selector'][data-ui-glass-active='false'] {
@@ -300,10 +312,15 @@ body {
   --ui-glass-surface-filter: var(--ui-glass-filter-frosted-prominent);
 }
 
-/* Dense query/floating text stays readable when WebKit does not composite the
-   backdrop inside a scrolling/sticky context. Keep the shared optical rim. */
-:root[data-ui-glass-mode='frosted'] :is(.precedent-panel, .preview-panel, .preview-config-panel).ui-liquid-glass--prominent {
-  background-color: color-mix(in srgb, var(--ui-glass-fallback-bg) 88%, transparent);
+/* Dense panels retain one readable tint when WebKit loses the scrolling
+   backdrop. The optical highlight and border still use the shared material. */
+:root[data-ui-glass-mode='frosted'] :is(.stats-nav.mobile-floating, .filter-panel,
+  .precedent-panel, .preview-panel, .preview-config-panel, .app-settings-panel).ui-liquid-glass--prominent {
+  --ui-glass-surface-bg: color-mix(in srgb, var(--ui-glass-fallback-bg) 72%, transparent);
+}
+
+:root[data-ui-glass-mode='frosted'] .filter-panel .row-label {
+  color: var(--ui-control-label);
 }
 
 /* Keep the readable tint independent of WebKit's scroll-sensitive masked
@@ -380,11 +397,6 @@ body {
   clip-path: var(--ui-static-clip-stroke-2);
 }
 
-/* Settings also places dense form text over arbitrary scrolling content. */
-:root[data-ui-glass-mode='frosted'] .app-settings-panel.ui-liquid-glass--prominent {
-  background-color: color-mix(in srgb, var(--ui-glass-fallback-bg) 88%, transparent);
-}
-
 :root[data-ui-glass-mode='frosted'] :is(.mobile-tab-glider, .mobile-source-trigger).ui-liquid-glass {
   --ui-glass-surface-filter: var(--ui-glass-mobile-lens-filter);
 }
@@ -396,6 +408,12 @@ body {
 :root[data-ui-glass-mode='frosted'] .ui-liquid-glass {
   -webkit-backdrop-filter: var(--ui-glass-surface-filter) !important;
   backdrop-filter: var(--ui-glass-surface-filter) !important;
+}
+
+:root[data-ui-glass-mode='opaque'] {
+  --ui-glass-mobile-dock-veil: none;
+  --ui-glass-mobile-dock-label-shadow: none;
+  --ui-glass-mobile-dock-icon-filter: none;
 }
 
 :root[data-ui-glass-mode='opaque'] .ui-liquid-glass {

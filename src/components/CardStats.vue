@@ -1,15 +1,18 @@
 <template>
   <div ref="cardStatsRootRef" class="pjsk-stats" :class="{ 'matrix-sort-anchor-suppressed': suppressMatrixViewportAnchor }">
     <div class="stats-layout" :class="{ 'nav-collapsed': navCollapsed, 'mobile-nav-overlay': isNavTopLayout, 'mobile-nav-open': !navCollapsed }">
-      <button
-        v-if="navCollapsed"
-        v-liquid-glass
-        class="pjsk-ui-action floating-menu-btn export-hide ui-liquid-glass ui-liquid-glass--prominent ui-glass-optical-detail"
-        title="展开统计菜单"
-        @click="setNavCollapsed(false)"
-      >
-        <img src="/data/icon/menu.png" class="floating-menu-icon" alt="菜单" />
-      </button>
+      <UiSurfaceTransition kind="fade">
+        <button
+          v-if="navCollapsed"
+          v-liquid-glass
+          class="pjsk-ui-action floating-menu-btn export-hide ui-liquid-glass ui-liquid-glass--prominent ui-glass-optical-detail"
+          data-ui-motion-swell="true"
+          title="展开统计菜单"
+          @click="setNavCollapsed(false)"
+        >
+          <PanelLeftOpen class="floating-menu-icon" :size="18" :stroke-width="1.85" aria-hidden="true" />
+        </button>
+      </UiSurfaceTransition>
       <CardStatsNavigation
           :isNavTopLayout="isNavTopLayout"
           :navCollapsed="navCollapsed"
@@ -425,6 +428,8 @@
 </template>
 
 <script setup>
+import UiSurfaceTransition from './ui/UiSurfaceTransition.vue';
+import { PanelLeftOpen } from 'lucide-vue-next';
 import { ref } from 'vue';
 import { useProgressivePanelMount } from '../composables/useProgressivePanelMount.js';
 import NuigurumiStatsPanel from '../features/card-stats/NuigurumiStatsPanel.vue';

@@ -28,10 +28,6 @@ const pinnedSongTooltipEventKey = ref('');
 
 const openedBirthdayInfoKey = ref('');
 
-const cardTooltipOffsetMap = ref({});
-
-const songTooltipOffsetMap = ref({});
-
 let tooltipHoverTimer = 0;
 
 const cancelPendingTooltipOpen = () => {
@@ -62,8 +58,6 @@ const closeCardAndSongTooltips = () => {
   pinnedCardTooltipKey.value = '';
   pinnedSongTooltipEventKey.value = '';
   tooltipRaisedEventKey.value = null;
-  cardTooltipOffsetMap.value = {};
-  songTooltipOffsetMap.value = {};
 };
 const closeInlineTooltips = () => {
   closeCardAndSongTooltips();
@@ -79,29 +73,6 @@ const hasAnyInlineTooltipOpen = () => (
   || !!openedBirthdayInfoKey.value
 );
 
-const setCardTooltipOffset = (tooltipKey, offsetX = 0, offsetY = 0) => {
-  if (!tooltipKey) return;
-  cardTooltipOffsetMap.value = {
-    ...cardTooltipOffsetMap.value,
-    [tooltipKey]: {
-      '--card-tooltip-shift-x': `${Math.round(offsetX)}px`,
-      '--card-tooltip-shift-y': `${Math.round(offsetY)}px`
-    }
-  };
-};
-
-const clearCardTooltipOffset = (tooltipKey) => {
-  if (!tooltipKey || !cardTooltipOffsetMap.value[tooltipKey]) return;
-  const next = { ...cardTooltipOffsetMap.value };
-  delete next[tooltipKey];
-  cardTooltipOffsetMap.value = next;
-};
-
-const getCardTooltipStyle = (eventKey, card, slotKey = '') => {
-  const key = makeCardTooltipKey(eventKey, card, slotKey);
-  return cardTooltipOffsetMap.value[key] || null;
-};
-
 const getTooltipViewportEdges = () => {
   const container = ports.navigation.historyContainer.value;
   const containerRect = container instanceof HTMLElement ? container.getBoundingClientRect() : null;
@@ -114,44 +85,47 @@ const getTooltipViewportEdges = () => {
   };
 };
 
-const adjustCardTooltipViewport = (eventKey, card, slotKey = '', hostEl = null) => {
-  const tooltipKey = makeCardTooltipKey(eventKey, card, slotKey);
-  const host = hostEl instanceof HTMLElement ? hostEl : null;
-  if (!tooltipKey || !host || !host.isConnected) return;
-
-  const tooltipEl = host.querySelector('.card-detail-tooltip');
-  if (!(tooltipEl instanceof HTMLElement)) return;
-
-  const rect = tooltipEl.getBoundingClientRect();
+// CSS composes the animated translation/scale outside the positioning
+// transform. Invert only those individual properties and the prior correction.
+const positionTooltip = (tooltip, name) => {
+  const rect = tooltip.getBoundingClientRect();
+  const style = getComputedStyle(tooltip);
+  const [translateX = 0, translateY = 0] = style.translate === 'none' ? [] : style.translate.split(' ').map(parseFloat);
+  const [scaleX = 1, scaleY = scaleX] = style.scale === 'none' ? [] : style.scale.split(' ').map(Number);
+  const [originX, originY] = style.transformOrigin.split(' ').map(parseFloat);
+  const placement = new DOMMatrixReadOnly(style.transform === 'none' ? undefined : style.transform);
+  const xProperty = `--${name}-tooltip-shift-x`;
+  const yProperty = `--${name}-tooltip-shift-y`;
+  const previousX = parseFloat(style.getPropertyValue(xProperty)) || 0;
+  const previousY = parseFloat(style.getPropertyValue(yProperty)) || 0;
+  const left = rect.left - translateX + (1 - scaleX) * (placement.m41 - originX) - previousX;
+  const top = rect.top - translateY + (1 - scaleY) * (placement.m42 - originY) - previousY;
+  const right = left + rect.width / scaleX;
+  const bottom = top + rect.height / scaleY;
   const edges = getTooltipViewportEdges();
-  // Focus and click can schedule two passes in one frame. Measure and extend
-  // the applied DOM offset rather than clearing reactive state before it paints.
-  let shiftX = parseFloat(tooltipEl.style.getPropertyValue('--card-tooltip-shift-x')) || 0;
-  let shiftY = parseFloat(tooltipEl.style.getPropertyValue('--card-tooltip-shift-y')) || 0;
-
-  if (rect.left < edges.left) {
-    shiftX += edges.left - rect.left;
-  }
-  if (rect.right > edges.right) {
-    shiftX -= rect.right - edges.right;
-  }
-  if (rect.top < edges.top) {
-    shiftY += edges.top - rect.top;
-  }
-  if (rect.bottom > edges.bottom) {
-    shiftY -= rect.bottom - edges.bottom;
-  }
-
-  setCardTooltipOffset(tooltipKey, shiftX, shiftY);
+  // When a tooltip cannot fit in both directions, preserve the leading edge
+  // so the sticky controls and the start of the tooltip remain reachable.
+  const x = Math.max(edges.left - left, Math.min(0, edges.right - right));
+  const y = Math.max(edges.top - top, Math.min(0, edges.bottom - bottom));
+  // Keep the corrected position on the mounted node through its leave.
+  tooltip.style.setProperty(xProperty, `${Math.round(x)}px`);
+  tooltip.style.setProperty(yProperty, `${Math.round(y)}px`);
 };
 
-const adjustCardTooltipViewportAfterOpen = async (eventKey, card, slotKey = '', hostEl = null) => {
+const positionTooltipAfterOpen = async (host, selector, name, isOpen) => {
   await nextTick();
-  await new Promise((resolve) => requestAnimationFrame(resolve));
-  if (!(hostEl instanceof HTMLElement) || !hostEl.isConnected) return;
-  if (!isCardTooltipOpen(eventKey, card, slotKey)) return;
-  adjustCardTooltipViewport(eventKey, card, slotKey, hostEl);
+  if (!host.isConnected || !isOpen()) return;
+  const tooltip = host.querySelector(selector);
+  if (tooltip) positionTooltip(tooltip, name);
 };
+
+const adjustCardTooltipViewportAfterOpen = (eventKey, card, slotKey, host) => positionTooltipAfterOpen(
+  host, '.card-detail-tooltip', 'card', () => isCardTooltipOpen(eventKey, card, slotKey)
+);
+
+const adjustSongTooltipViewportAfterOpen = (eventKey, host) => positionTooltipAfterOpen(
+  host, '.tooltip-content', 'song', () => isSongTooltipOpen(eventKey)
+);
 
 const handleCardTooltipEnter = (eventKey, card, slotKey = '', event) => {
   cancelPendingTooltipOpen();
@@ -177,68 +151,6 @@ const handleCardTooltipEnter = (eventKey, card, slotKey = '', event) => {
     return;
   }
   openTooltip();
-};
-
-const setSongTooltipOffset = (eventKey, offsetX = 0, offsetY = 0) => {
-  const key = String(eventKey || '').trim();
-  if (!key) return;
-  songTooltipOffsetMap.value = {
-    ...songTooltipOffsetMap.value,
-    [key]: {
-      '--song-tooltip-shift-x': `${Math.round(offsetX)}px`,
-      '--song-tooltip-shift-y': `${Math.round(offsetY)}px`
-    }
-  };
-};
-
-const clearSongTooltipOffset = (eventKey) => {
-  const key = String(eventKey || '').trim();
-  if (!key || !songTooltipOffsetMap.value[key]) return;
-  const next = { ...songTooltipOffsetMap.value };
-  delete next[key];
-  songTooltipOffsetMap.value = next;
-};
-
-const getSongTooltipStyle = (eventKey) => {
-  const key = String(eventKey || '').trim();
-  return songTooltipOffsetMap.value[key] || null;
-};
-
-const adjustSongTooltipViewport = (eventKey, hostEl = null) => {
-  const key = String(eventKey || '').trim();
-  const host = hostEl instanceof HTMLElement ? hostEl : null;
-  if (!key || !host) return;
-
-  const tooltipEl = host.querySelector('.tooltip-content');
-  if (!(tooltipEl instanceof HTMLElement)) return;
-
-  const rect = tooltipEl.getBoundingClientRect();
-  const edges = getTooltipViewportEdges();
-  let shiftX = parseFloat(tooltipEl.style.getPropertyValue('--song-tooltip-shift-x')) || 0;
-  let shiftY = parseFloat(tooltipEl.style.getPropertyValue('--song-tooltip-shift-y')) || 0;
-
-  if (rect.left < edges.left) {
-    shiftX += edges.left - rect.left;
-  }
-  if (rect.right > edges.right) {
-    shiftX -= rect.right - edges.right;
-  }
-  if (rect.top < edges.top) {
-    shiftY += edges.top - rect.top;
-  }
-  if (rect.bottom > edges.bottom) {
-    shiftY -= rect.bottom - edges.bottom;
-  }
-
-  setSongTooltipOffset(key, shiftX, shiftY);
-};
-
-const adjustSongTooltipViewportAfterOpen = async (eventKey, hostEl = null) => {
-  await nextTick();
-  await new Promise((resolve) => requestAnimationFrame(resolve));
-  if (!(hostEl instanceof HTMLElement) || !hostEl.isConnected) return;
-  if (!isSongTooltipOpen(eventKey)) return;
-  adjustSongTooltipViewport(eventKey, hostEl);
 };
 
 const handleSongTooltipEnter = (eventKey, event) => {
@@ -309,16 +221,13 @@ const clearTooltipRaisedEvent = (eventKey) => {
   cancelPendingTooltipOpen();
   const key = String(eventKey || '').trim();
   if (openedCardTooltipKey.value.startsWith(`${key}::`) && openedCardTooltipKey.value !== pinnedCardTooltipKey.value) {
-    clearCardTooltipOffset(openedCardTooltipKey.value);
     openedCardTooltipKey.value = '';
   }
   if (openedSongTooltipEventKey.value === key && openedSongTooltipEventKey.value !== pinnedSongTooltipEventKey.value) {
     openedSongTooltipEventKey.value = '';
-    clearSongTooltipOffset(key);
   }
   if (tooltipRaisedEventKey.value === eventKey && !hasOpenTooltipForEventKey(eventKey)) {
     tooltipRaisedEventKey.value = null;
-    clearSongTooltipOffset(eventKey);
   }
 };
 
@@ -332,20 +241,14 @@ const toggleCardTooltip = (eventKey, card, slotKey = '', event = null) => {
   if (pinnedCardTooltipKey.value === key) {
     openedCardTooltipKey.value = '';
     pinnedCardTooltipKey.value = '';
-    clearCardTooltipOffset(key);
     if (openedSongTooltipEventKey.value !== String(eventKey || '').trim()) {
       clearTooltipRaisedEvent(eventKey);
     }
     return;
   }
 
-  if (openedCardTooltipKey.value && openedCardTooltipKey.value !== key) {
-    cardTooltipOffsetMap.value = {};
-  }
-
   openedCardTooltipKey.value = key;
   openedSongTooltipEventKey.value = '';
-  clearSongTooltipOffset(eventKey);
   pinnedCardTooltipKey.value = key;
   pinnedSongTooltipEventKey.value = '';
   setTooltipRaisedEvent(eventKey);
@@ -367,13 +270,11 @@ const toggleSongTooltip = (eventKey, event = null) => {
   if (pinnedSongTooltipEventKey.value === key) {
     openedSongTooltipEventKey.value = '';
     pinnedSongTooltipEventKey.value = '';
-    clearSongTooltipOffset(key);
     clearTooltipRaisedEvent(key);
     return;
   }
   openedSongTooltipEventKey.value = key;
   openedCardTooltipKey.value = '';
-  if (pinnedCardTooltipKey.value) clearCardTooltipOffset(pinnedCardTooltipKey.value);
   pinnedSongTooltipEventKey.value = key;
   pinnedCardTooltipKey.value = '';
   if (event?.currentTarget instanceof HTMLElement) {
@@ -389,9 +290,7 @@ const shouldRenderSongTooltipContent = (eventKey) => renderedSongTooltipEventKey
 
 return {
   tooltipRaisedEventKey,
-  getCardTooltipStyle,
   handleCardTooltipEnter,
-  getSongTooltipStyle,
   handleSongTooltipEnter,
   toggleBirthdayInfo,
   isBirthdayInfoOpen,

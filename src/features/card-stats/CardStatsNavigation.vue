@@ -1,8 +1,8 @@
 <template>
 <UiSurfaceTransition kind="navigation">
 <aside v-show="!navCollapsed" :inert="navCollapsed" data-feature-view="card-stats-navigation" data-feature-page="cards" v-liquid-glass="!navCollapsed" class="stats-nav card-panel ui-liquid-glass ui-liquid-glass--prominent ui-glass-optical-detail" :class="{ 'mobile-floating': isNavTopLayout, 'is-collapsed': navCollapsed, 'is-open': !navCollapsed }">
-        <button class="pjsk-ui-action nav-collapse-fab export-hide" @click="setNavCollapsed(true)" title="收起统计菜单">
-          <img src="/data/icon/menu_open.png" class="nav-collapse-fab-icon" alt="收起菜单" />
+        <button class="pjsk-ui-action nav-collapse-fab export-hide" data-ui-motion-swell="true" @click="setNavCollapsed(true)" title="收起统计菜单">
+          <PanelLeftClose :size="16" :stroke-width="1.85" aria-hidden="true" />
         </button>
 
         <div class="nav-cutoff" :class="{ 'mini-cutoff': isMiniFloatingNav }">
@@ -32,14 +32,15 @@
               </button>
               <button type="button" class="pjsk-ui-action reset-mini-btn" title="恢复当前活动 ID" @click="resetTopBarDisplayEventId">
                 <span class="mobile-cutoff-lens ui-liquid-glass ui-liquid-glass--chip" aria-hidden="true"></span>
-                <img src="/data/icon/reset.png" class="reset-mini-icon" alt="" />
+                <RotateCcw class="reset-mini-icon" :size="14" :stroke-width="1.85" aria-hidden="true" />
               </button>
             </div>
           </div>
         </div>
 
           <div class="nav-quick-wrap">
-            <div class="nav-scroll">
+            <div ref="navScroll" class="nav-scroll" :class="{ 'has-active-glider': indicatorStyle }">
+              <span class="nav-active-glider" :class="{ 'is-ready': indicatorReady }" :style="indicatorStyle" aria-hidden="true"></span>
               <div v-for="group in navGroups" :key="group.id" class="nav-group">
                 <button
                   class="pjsk-ui-action nav-link nav-link-main"
@@ -71,7 +72,15 @@
 </template>
 
 <script setup>
+import { PanelLeftClose, RotateCcw } from 'lucide-vue-next';
 import UiSurfaceTransition from '../../components/ui/UiSurfaceTransition.vue';
-defineProps(["isNavTopLayout","navCollapsed","setNavCollapsed","isMiniFloatingNav","safeMaxEventId","adjustDisplayEventId","onDisplayEventIdFocus","onDisplayEventIdInput","onDisplayEventIdBlur","resetTopBarDisplayEventId","navGroups","isGroupActive","handleParentNavClick","isGroupExpanded","activeNavId","handleChildNavClick"]);
+import { useStatsNavIndicator } from '../../composables/useStatsNavIndicator.js';
+const props = defineProps(["isNavTopLayout","navCollapsed","setNavCollapsed","isMiniFloatingNav","safeMaxEventId","adjustDisplayEventId","onDisplayEventIdFocus","onDisplayEventIdInput","onDisplayEventIdBlur","resetTopBarDisplayEventId","navGroups","isGroupActive","handleParentNavClick","isGroupExpanded","activeNavId","handleChildNavClick"]);
 const displayEventIdDraft = defineModel('displayEventIdDraft');
+const { navScroll, indicatorReady, indicatorStyle } = useStatsNavIndicator({
+  getActiveId: () => props.activeNavId,
+  isCollapsed: () => props.navCollapsed,
+  getGroups: () => props.navGroups,
+  isGroupExpanded: group => props.isGroupExpanded(group),
+});
 </script>

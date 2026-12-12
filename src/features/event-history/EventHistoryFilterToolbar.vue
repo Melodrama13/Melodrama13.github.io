@@ -11,7 +11,8 @@
           <span class="toolbar-gap" aria-hidden="true"></span>
           <button class="pjsk-ui-action"
             @click="$emit('toggle-birthday-rows', $event)"
-            :class="['nav-btn', { 'compact-tip': isCompact, 'is-icon-only': isCompact, 'active-highlight': !areBirthdayRowsHidden }]"
+            :class="['nav-btn', { 'compact-tip': isCompact, 'is-icon-only': isCompact, 'is-soft-active': !areBirthdayRowsHidden }]"
+            :aria-pressed="!areBirthdayRowsHidden"
             :title="areBirthdayRowsHidden ? '已隐藏生日行' : '显示生日行'"
             :data-tip="isCompact ? '生日行' : null"
           >
@@ -23,31 +24,33 @@
           <span class="toolbar-gap" aria-hidden="true"></span>
           <button class="pjsk-ui-action"
             @click="$emit('toggle-preview-rows', $event)"
-            :class="['nav-btn', { 'compact-tip': isCompact, 'is-icon-only': isCompact, 'active-highlight': !arePreviewRowsHidden }]"
+            :class="['nav-btn', { 'compact-tip': isCompact, 'is-icon-only': isCompact, 'is-soft-active': !arePreviewRowsHidden }]"
+            :aria-pressed="!arePreviewRowsHidden"
             :title="arePreviewRowsHidden ? '已隐藏生放送行' : '显示生放送行'"
             :data-tip="isCompact ? '生放送' : null"
           >
             <span class="toolbar-button-content">
-              <img src="/data/icon/live.png" class="compact-btn-icon" alt="生放送" />
+              <Tv class="compact-btn-icon" :stroke-width="1.85" aria-hidden="true" />
               <span v-if="!isCompact">生放送：{{ arePreviewRowsHidden ? '隐藏' : '显示' }}</span>
             </span>
           </button>
           <span class="toolbar-gap" aria-hidden="true"></span>
           <button class="pjsk-ui-action"
             @click="$emit('toggle-collab-pools', $event)"
-            :class="['nav-btn', { 'compact-tip': isCompact, 'is-icon-only': isCompact, 'active-highlight': !areCollabPoolsHidden }]"
+            :class="['nav-btn', { 'compact-tip': isCompact, 'is-icon-only': isCompact, 'is-soft-active': !areCollabPoolsHidden }]"
+            :aria-pressed="!areCollabPoolsHidden"
             :title="areCollabPoolsHidden ? '已隐藏联动卡池' : '显示联动卡池'"
             :data-tip="isCompact ? '联动卡池' : null"
           >
             <span class="toolbar-button-content">
-              <img src="/data/icon/collaboration.png" class="compact-btn-icon" alt="联动" />
+              <Link2 class="compact-btn-icon" :stroke-width="1.85" aria-hidden="true" />
               <span v-if="!isCompact">联动卡池：{{ areCollabPoolsHidden ? '隐藏' : '显示' }}</span>
             </span>
           </button>
-          <span class="toolbar-gap" aria-hidden="true"></span>
+          <span class="toolbar-gap is-divider" aria-hidden="true"></span>
           <button class="pjsk-ui-action" @click="$emit('navigate', 'top')" :class="['nav-btn', 'compact-tip', { 'is-icon-only': isCompact }]" title="顶部" data-tip="回到顶部">
             <span class="toolbar-button-content">
-              <img src="/data/icon/top.png" class="compact-btn-icon" alt="顶部" />
+              <ArrowUpToLine class="compact-btn-icon" :stroke-width="1.85" aria-hidden="true" />
               <span v-if="!isCompact">顶部</span>
             </span>
           </button>
@@ -58,11 +61,11 @@
           <span class="toolbar-gap" aria-hidden="true"></span>
           <button class="pjsk-ui-action" @click="$emit('navigate', 'bottom')" :class="['nav-btn', 'compact-tip', { 'is-icon-only': isCompact }]" title="底部" data-tip="前往底部">
             <span class="toolbar-button-content">
-              <img src="/data/icon/bottom.png" class="compact-btn-icon" alt="底部" />
+              <ArrowDownToLine class="compact-btn-icon" :stroke-width="1.85" aria-hidden="true" />
               <span v-if="!isCompact">底部</span>
             </span>
           </button>
-          <span class="toolbar-gap" aria-hidden="true"></span>
+          <span class="toolbar-gap is-divider" aria-hidden="true"></span>
           <button class="pjsk-ui-action"
             @click="$emit('toggle-precedents', $event)"
             title="活动详情、查先例与本期纪录"
@@ -72,7 +75,7 @@
             data-tip="活动详情与先例"
           >
             <span class="toolbar-button-content">
-              <History class="compact-btn-icon" aria-hidden="true" />
+              <History class="compact-btn-icon" :stroke-width="1.85" aria-hidden="true" />
               <span v-if="!isCompact">先例</span>
             </span>
           </button>
@@ -84,7 +87,7 @@
             data-tip="筛选面板"
           >
             <span class="toolbar-button-content">
-              <img src="/data/icon/filter.png" class="compact-btn-icon" alt="筛选" />
+              <SlidersHorizontal class="compact-btn-icon" :stroke-width="1.85" aria-hidden="true" />
               <span v-if="!isCompact">{{ hasActiveFilters ? `筛选：${filterHitEventCount}个活动` : '筛选' }}</span>
               <span v-else-if="hasActiveFilters" class="compact-filter-count">{{ filterHitEventCount }}</span>
             </span>
@@ -93,7 +96,7 @@
 </template>
 
 <script setup>
-import { History } from 'lucide-vue-next';
+import { ArrowDownToLine, ArrowUpToLine, History, Link2, SlidersHorizontal, Tv } from 'lucide-vue-next';
 /** Display-only panel; state and capture/navigation actions belong to the page. */
 defineProps({
   isCompact: { type: Boolean, required: true },

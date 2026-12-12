@@ -21,12 +21,13 @@
         />
         <button class="pjsk-ui-action pjsk-ui-btn-circle stats-top-mini-btn" title="增加 1" @click="adjustStatsTopDisplayEventId(1)">＋</button>
         <button class="pjsk-ui-action pjsk-ui-btn-circle stats-top-mini-btn stats-top-reset-btn" :title="`恢复到当前参考活动 ID：${statsTopAutoCurrentId || '-'}`" @click="resetStatsTopDisplayEventId">
-          <img src="/data/icon/reset.png" class="stats-top-reset-icon" alt="复位" />
+          <RotateCcw class="stats-top-reset-icon" :size="14" :stroke-width="1.85" aria-hidden="true" />
         </button>
       </div>
 </template>
 
 <script setup>
+import { RotateCcw } from 'lucide-vue-next';
 const props = defineProps({
   tabNavigation: { type: Object, required: true },
   statsControls: { type: Object, required: true },

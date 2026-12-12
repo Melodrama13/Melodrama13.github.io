@@ -12,33 +12,36 @@
               :title="translateAttr(row.attribute)"
             />
           </div>
-          <div v-if="isBirthdayInfoOpen(row)" class="birthday-info-popover">
-            <div class="birthday-info-card-media">
-            <CardArtwork
-              v-if="getBirthdayCardImageSrc(row)"
-              :src="getBirthdayCardImageSrc(row)"
-              class="birthday-info-card"
-              :size="60"
-              :show-frame="false"
-              :show-attribute="false"
-              :show-unit="false"
-              :show-stars="false"
-              :show-ribbon="false"
-              :alt="`${row.name} 生日卡面`"
-              @load="onBirthdayCardImageLoad($event, row)"
-              @error="onBirthdayCardImageError($event, row)"
-            />
+          <UiSurfaceTransition kind="feedback">
+            <div v-if="isBirthdayInfoOpen(row)" class="birthday-info-popover">
+              <div class="birthday-info-card-media">
+              <CardArtwork
+                v-if="getBirthdayCardImageSrc(row)"
+                :src="getBirthdayCardImageSrc(row)"
+                class="birthday-info-card"
+                :size="60"
+                :show-frame="false"
+                :show-attribute="false"
+                :show-unit="false"
+                :show-stars="false"
+                :show-ribbon="false"
+                :alt="`${row.name} 生日卡面`"
+                @load="onBirthdayCardImageLoad($event, row)"
+                @error="onBirthdayCardImageError($event, row)"
+              />
+              </div>
+              <div class="birthday-info-content">
+                <div class="birthday-info-title">{{ row.name }}</div>
+                <div class="birthday-info-meta">卡面ID：{{ row.cardId || '-' }}</div>
+                <div class="birthday-info-meta">属性：{{ translateAttr(row.attribute) }}</div>
+              </div>
             </div>
-            <div class="birthday-info-content">
-              <div class="birthday-info-title">{{ row.name }}</div>
-              <div class="birthday-info-meta">卡面ID：{{ row.cardId || '-' }}</div>
-              <div class="birthday-info-meta">属性：{{ translateAttr(row.attribute) }}</div>
-            </div>
-          </div>
+          </UiSurfaceTransition>
 </template>
 
 <script setup>
 import CardArtwork from '../../components/ui/CardArtwork.vue';
+import UiSurfaceTransition from '../../components/ui/UiSurfaceTransition.vue';
 const props = defineProps({
   formatting: { type: Object, required: true },
   tooltips: { type: Object, required: true },

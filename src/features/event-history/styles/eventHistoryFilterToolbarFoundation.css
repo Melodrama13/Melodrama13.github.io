@@ -93,16 +93,6 @@ button:not(:disabled):active {
   object-fit: contain;
   flex: 0 0 17px;
   display: block;
-  filter: var(--history-icon-filter, none);
-}
-
-/* Optional PNG tinting for highlighted filter buttons. */
-.nav-btn.active-highlight .compact-btn-icon {
-  --history-icon-filter: brightness(0) saturate(100%) invert(43%) sepia(58%) saturate(900%) hue-rotate(130deg) brightness(95%) contrast(90%);
-}
-
-.nav-btn.active-highlight .compact-btn-icon.birthday-toggle-icon {
-  --history-icon-filter: none;
 }
 
 .compact-filter-count {

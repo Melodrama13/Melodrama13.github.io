@@ -15,9 +15,11 @@
   min-height: 32px;
   height: 32px;
   padding: 0;
-  border: 2px solid #b91c1c;
+  border: 1px solid var(--ui-glass-optical-micro-border);
   border-radius: 999px;
-  background: #ef4444;
+  background: var(--ui-stats-nav-collapse-bg);
+  box-shadow: var(--ui-glass-optical-micro-shadow);
+  color: var(--ui-control-label);
   cursor: pointer;
   line-height: 1;
   display: inline-flex;

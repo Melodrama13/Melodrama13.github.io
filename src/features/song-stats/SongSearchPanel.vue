@@ -172,7 +172,7 @@
             <span class="song-page-text">第 {{ currentSongPage }} / {{ totalSongPages }} 页</span>
             <button class="pjsk-ui-action song-page-btn" :disabled="currentSongPage >= totalSongPages" @click="changeSongPage(1, $event)">+</button>
             <button class="pjsk-ui-action song-home-btn" title="回到第一页" @click="backToSongHome($event)">
-              <img src="/data/icon/reset.png" class="song-home-btn-icon" alt="回到第一页" />
+              <RotateCcw class="song-home-btn-icon" :size="14" :stroke-width="1.85" aria-hidden="true" />
             </button>
             <label class="song-page-size-field">
               <span>每页</span>
@@ -186,6 +186,7 @@
 </template>
 
 <script setup>
+import { RotateCcw } from 'lucide-vue-next';
 import { getSongSectionTitle, GROUP_FILTER_OPTIONS, DIFFICULTY_SORT_OPTIONS, SONG_DIFFICULTY_ORDER, SONG_PAGE_SIZE_OPTIONS } from './songDisplayConstants.js';
 import { isSongDifficultyMissing, getSongDifficultyText } from './songFormatters.js';
 

@@ -380,10 +380,12 @@ function createGlassSurfaceLifecycle(element) {
     try {
       const bounds = readBounds(element);
       if (!bounds) return;
-      if (element.getAttribute?.('data-ui-glass-profile') === 'lens') {
-        // CSS press scaling must not be baked into the map a second time.
-        bounds.width = element.offsetWidth || bounds.width;
-        bounds.height = element.offsetHeight || bounds.height;
+      // The displacement map uses the unscaled border box, even when
+      // the browser applies an opening or press transform to the surface.
+      const { offsetWidth, offsetHeight } = element;
+      if (offsetWidth > 1 && offsetHeight > 1) {
+        bounds.width = Math.round(offsetWidth);
+        bounds.height = Math.round(offsetHeight);
       }
 
       setStyleProperty(element, '--ui-glass-surface-width', `${bounds.width}px`);

@@ -109,7 +109,7 @@
   outline-offset: -3px;
 }
 
-.nav-tabs .desktop-tab-switcher > .primary-tab-button.active .btn-icon, :global([data-feature-page="app"] :is(.nav-tabs .desktop-tab-switcher > .primary-tab-button.active .btn-icon)), :global(:is(.nav-tabs .desktop-tab-switcher > .primary-tab-button.active .btn-icon)[data-feature-page="app"]) {
+.nav-tabs .desktop-tab-switcher > .primary-tab-button.active img.btn-icon, :global([data-feature-page="app"] :is(.nav-tabs .desktop-tab-switcher > .primary-tab-button.active img.btn-icon)), :global(:is(.nav-tabs .desktop-tab-switcher > .primary-tab-button.active img.btn-icon)[data-feature-page="app"]) {
   --app-icon-filter: none;
 }
 
@@ -124,11 +124,11 @@
   pointer-events: none;
   translate: calc(var(--desktop-tab-left) + var(--desktop-tab-drag-x)) 0;
   scale: 1;
-  transition: translate var(--ui-motion-navigation), scale var(--ui-motion-release);
+  transition: translate var(--ui-motion-navigation), scale var(--ui-motion-release-spring);
 }
 
 .desktop-tab-switcher.is-tab-dragging .desktop-tab-glider, :global([data-feature-page="app"] :is(.desktop-tab-switcher.is-tab-dragging .desktop-tab-glider)), :global(:is(.desktop-tab-switcher.is-tab-dragging .desktop-tab-glider)[data-feature-page="app"]) {
-  transition: scale var(--ui-motion-release);
+  transition: scale var(--ui-motion-release-spring);
 }
 
 .desktop-tab-glider[data-ui-glass-pressed='true'], :global([data-feature-page="app"] :is(.desktop-tab-glider[data-ui-glass-pressed='true'])), :global(:is(.desktop-tab-glider[data-ui-glass-pressed='true'])[data-feature-page="app"]) {
@@ -543,14 +543,14 @@
   transition: transform var(--ui-motion-state), background-color var(--ui-motion-state), border-color var(--ui-motion-state), color var(--ui-motion-state);
 }
 
-.nav-tabs button:not(:disabled):active,
+.nav-tabs button:not(.primary-tab-button):not(:disabled):active,
 .io-btn:not(:disabled):active,
 .source-item:not(:disabled):active,
 .source-mini-btn:not(:disabled):active,
 .source-order-btn:not(:disabled):active,
 .floating-top-btn:not(:disabled):active,
-:global([data-feature-page="app"] :is(.nav-tabs button:not(:disabled):active)),
-:global(:is(.nav-tabs button:not(:disabled):active)[data-feature-page="app"]),
+:global([data-feature-page="app"] :is(.nav-tabs button:not(.primary-tab-button):not(:disabled):active)),
+:global(:is(.nav-tabs button:not(.primary-tab-button):not(:disabled):active)[data-feature-page="app"]),
 :global([data-feature-page="app"] :is(.io-btn:not(:disabled):active)),
 :global(:is(.io-btn:not(:disabled):active)[data-feature-page="app"]),
 :global([data-feature-page="app"] :is(.source-item:not(:disabled):active)),
@@ -862,8 +862,8 @@ button.active, :global([data-feature-page="app"] :is(button.active)), :global(:i
   display: block;
 }
 
-/* Optional PNG tinting: keep default dark, use white icon on active tab. */
-.btn-icon, :global([data-feature-page="app"] :is(.btn-icon)), :global(:is(.btn-icon)[data-feature-page="app"]) {
+/* Legacy URL tab icons can still opt into PNG tinting. */
+img.btn-icon, :global([data-feature-page="app"] :is(img.btn-icon)), :global(:is(img.btn-icon)[data-feature-page="app"]) {
   filter: var(--app-icon-filter, none);
 }
 
@@ -922,6 +922,10 @@ button.active, :global([data-feature-page="app"] :is(button.active)), :global(:i
 
 .source-menu-floating, :global([data-feature-page="app"] :is(.source-menu-floating)), :global(:is(.source-menu-floating)[data-feature-page="app"]) {
   box-sizing: border-box;
+}
+
+.app-settings-panel {
+  transform-origin: top right;
 }
 
 .source-menu-title, :global([data-feature-page="app"] :is(.source-menu-title)), :global(:is(.source-menu-title)[data-feature-page="app"]) {
@@ -1662,6 +1666,20 @@ button.active, :global([data-feature-page="app"] :is(button.active)), :global(:i
     isolation: isolate;
   }
 
+  .mobile-bottom-controls::before, :global(.mobile-bottom-controls[data-feature-page="app"]::before) {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset-block: -14px calc(-12px - env(safe-area-inset-bottom, 0px));
+    inset-inline: calc((100% - 100vw) / 2);
+    background: var(--ui-glass-mobile-dock-veil);
+    pointer-events: none;
+  }
+
+  .app-settings-panel {
+    transform-origin: bottom right;
+  }
+
   /* Sibling glass surfaces let the glider sample the already painted track.
      A backdrop filter on the nav ancestor would create a new backdrop root. */
   .mobile-tab-track, :global([data-feature-page="app"] :is(.mobile-tab-track)), :global(:is(.mobile-tab-track)[data-feature-page="app"]) {
@@ -1697,12 +1715,16 @@ button.active, :global([data-feature-page="app"] :is(button.active)), :global(:i
     -webkit-tap-highlight-color: transparent;
   }
 
+  :global(.mobile-bottom-controls[data-feature-page="app"] > .mobile-source-trigger > svg) {
+    filter: var(--ui-glass-mobile-dock-icon-filter);
+  }
+
   .mobile-source-trigger:active, :global([data-feature-page="app"] :is(.mobile-source-trigger:active)), :global(:is(.mobile-source-trigger:active)[data-feature-page="app"]) {
     filter: brightness(0.82);
   }
 
   .mobile-source-trigger.is-open, :global([data-feature-page="app"] :is(.mobile-source-trigger.is-open)), :global(:is(.mobile-source-trigger.is-open)[data-feature-page="app"]) {
-    color: #0891b2;
+    color: #0f6572;
   }
 
   .mobile-source-trigger:focus-visible, :global([data-feature-page="app"] :is(.mobile-source-trigger:focus-visible)), :global(:is(.mobile-source-trigger:focus-visible)[data-feature-page="app"]) {
@@ -1729,11 +1751,11 @@ button.active, :global([data-feature-page="app"] :is(button.active)), :global(:i
     pointer-events: none;
     translate: calc(var(--mobile-tab-offset) + var(--mobile-tab-drag-x)) 0;
     scale: 1;
-    transition: translate var(--ui-motion-navigation), scale var(--ui-motion-release);
+    transition: translate var(--ui-motion-navigation), scale var(--ui-motion-release-spring);
   }
 
   .mobile-tab-switcher.is-mobile-tab-dragging .mobile-tab-glider, :global([data-feature-page="app"] :is(.mobile-tab-switcher.is-mobile-tab-dragging .mobile-tab-glider)), :global(:is(.mobile-tab-switcher.is-mobile-tab-dragging .mobile-tab-glider)[data-feature-page="app"]) {
-    transition: scale var(--ui-motion-release);
+    transition: scale var(--ui-motion-release-spring);
   }
 
   .mobile-tab-glider[data-ui-glass-pressed='true'], :global([data-feature-page="app"] :is(.mobile-tab-glider[data-ui-glass-pressed='true'])), :global(:is(.mobile-tab-glider[data-ui-glass-pressed='true'])[data-feature-page="app"]) {
@@ -1751,7 +1773,8 @@ button.active, :global([data-feature-page="app"] :is(button.active)), :global(:i
     border: 0;
     background: transparent;
     box-shadow: none;
-    color: #475569;
+    color: #334155;
+    text-shadow: var(--ui-glass-mobile-dock-label-shadow);
     touch-action: pan-y;
     -webkit-tap-highlight-color: transparent;
   }
@@ -1760,7 +1783,7 @@ button.active, :global([data-feature-page="app"] :is(button.active)), :global(:i
     border: 0;
     background: transparent;
     box-shadow: none;
-    color: #0891b2;
+    color: #0f6572;
   }
 
   .mobile-tab-switcher > .primary-tab-button:focus-visible, :global([data-feature-page="app"] :is(.mobile-tab-switcher > .primary-tab-button:focus-visible)), :global(:is(.mobile-tab-switcher > .primary-tab-button:focus-visible)[data-feature-page="app"]) {
@@ -1779,16 +1802,9 @@ button.active, :global([data-feature-page="app"] :is(button.active)), :global(:i
     width: 20px;
     height: 20px;
     flex-basis: 20px;
+    filter: var(--ui-glass-mobile-dock-icon-filter);
     user-select: none;
     -webkit-user-drag: none;
-  }
-
-  .mobile-tab-switcher > .primary-tab-button.active .btn-icon, :global([data-feature-page="app"] :is(.mobile-tab-switcher > .primary-tab-button.active .btn-icon)), :global(:is(.mobile-tab-switcher > .primary-tab-button.active .btn-icon)[data-feature-page="app"]) {
-    filter: saturate(1.16) drop-shadow(0 1px 5px rgba(8, 145, 178, 0.26));
-  }
-
-  .mobile-tab-switcher > .primary-tab-button:active, :global([data-feature-page="app"] :is(.mobile-tab-switcher > .primary-tab-button:active)), :global(:is(.mobile-tab-switcher > .primary-tab-button:active)[data-feature-page="app"]) {
-    filter: brightness(0.82);
   }
 
   :root[data-ui-glass-mode='opaque'] .mobile-tab-switcher, :global([data-feature-page="app"] :is(:root[data-ui-glass-mode='opaque'] .mobile-tab-switcher)), :global(:is(:root[data-ui-glass-mode='opaque'] .mobile-tab-switcher)[data-feature-page="app"]) {

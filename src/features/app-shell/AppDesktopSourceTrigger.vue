@@ -7,6 +7,7 @@
           data-ui-glass-profile="lens"
           :class="{ active: sourceMenuOpen }"
           type="button"
+          data-ui-motion-swell="true"
           aria-label="设置"
           aria-haspopup="dialog"
           aria-controls="app-settings-panel"
@@ -15,7 +16,7 @@
           @click.stop="toggleSourceMenu"
           title="设置"
         >
-          <Settings :size="18" aria-hidden="true" />
+          <Settings :size="18" :stroke-width="1.85" aria-hidden="true" />
         </button>
       </div>
 </template>

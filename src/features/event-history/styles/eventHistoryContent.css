@@ -808,31 +808,47 @@
 .card-detail-tooltip, :global([data-feature-page="history"] :is(.card-detail-tooltip)), :global(:is(.card-detail-tooltip)[data-feature-page="history"]) {
   --card-tooltip-thumb-size: 64px;
   --card-tooltip-thumb-gap: 2px;
-  --card-tooltip-surface-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.48), rgba(248, 250, 252, 0.38));
   visibility: hidden;
   position: absolute;
   left: 50%;
   bottom: calc(100% + 12px);
   width: fit-content;
   max-width: min(92vw, 360px);
-  transform: translate(calc(-50% + var(--card-tooltip-shift-x, 0px)), calc(8px + var(--card-tooltip-shift-y, 0px)));
+  transform-origin: bottom center;
+  transform: translate(calc(-50% + var(--card-tooltip-shift-x, 0px)), var(--card-tooltip-shift-y, 0px));
+  translate: 0 6px;
+  scale: 0.94;
   border-radius: 14px;
-  border: 1px solid rgba(148, 163, 184, 0.45);
-  background: var(--card-tooltip-surface-bg);
+  border: 1px solid var(--ui-tooltip-surface-border);
+  background: var(--ui-tooltip-surface-bg);
+  -webkit-backdrop-filter: var(--ui-tooltip-surface-filter);
+  backdrop-filter: var(--ui-tooltip-surface-filter);
   color: #0f172a;
   padding: 6px 10px;
   z-index: 20000;
-  pointer-events: auto;
+  pointer-events: none;
   opacity: 0;
-  transition: opacity var(--ui-motion-popover);
+  transition: opacity var(--ui-motion-dismiss), translate var(--ui-motion-dismiss),
+    scale var(--ui-motion-dismiss), visibility 0s linear var(--ui-motion-duration-dismiss);
   text-align: left;
-  box-shadow: 0 16px 34px rgba(15, 23, 42, 0.28);
+  box-shadow: var(--ui-tooltip-surface-shadow);
 }
 
 .avatar-container.is-open .card-detail-tooltip, :global([data-feature-page="history"] :is(.avatar-container.is-open .card-detail-tooltip)), :global(:is(.avatar-container.is-open .card-detail-tooltip)[data-feature-page="history"]) {
   visibility: visible;
   opacity: 1;
-  transform: translate(calc(-50% + var(--card-tooltip-shift-x, 0px)), var(--card-tooltip-shift-y, 0px));
+  translate: 0 0;
+  scale: 1;
+  pointer-events: auto;
+  transition: opacity var(--ui-motion-duration-feedback) var(--ui-motion-ease-release),
+    translate var(--ui-motion-feedback), scale var(--ui-motion-feedback), visibility 0s;
+}
+
+/* The WebKit corner skin is inserted into the child view without a Vue scope ID. */
+:global(:is(.card-detail-tooltip, .tooltip-content, .birthday-info-popover)[data-ui-static-fallback] > .ui-static-corner-skin) {
+  background: var(--ui-tooltip-surface-bg);
+  -webkit-backdrop-filter: var(--ui-tooltip-surface-filter);
+  backdrop-filter: var(--ui-tooltip-surface-filter);
 }
 
 .card-tooltip-hero, :global([data-feature-page="history"] :is(.card-tooltip-hero)), :global(:is(.card-tooltip-hero)[data-feature-page="history"]) {
@@ -972,7 +988,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
+  color: var(--ui-control-label-muted);
   line-height: 1;
 }
 .song-mv-grid, :global([data-feature-page="history"] :is(.song-mv-grid)), :global(:is(.song-mv-grid)[data-feature-page="history"]) {
@@ -1024,24 +1040,34 @@
   width: min(320px, 78vw);
   max-width: 320px;
   border-radius: 14px;
-  border: 1px solid rgba(148, 163, 184, 0.45);
-  background: linear-gradient(165deg, rgba(255, 255, 255, 0.98), rgba(241, 245, 249, 0.95));
+  border: 1px solid var(--ui-tooltip-surface-border);
+  background: var(--ui-tooltip-surface-bg);
+  -webkit-backdrop-filter: var(--ui-tooltip-surface-filter);
+  backdrop-filter: var(--ui-tooltip-surface-filter);
   color: #0f172a;
   padding: 8px;
   z-index: 20000;
   font-size: 0.8rem;
   opacity: 0;
-  transform: translate(var(--song-tooltip-shift-x, 0px), calc(6px + var(--song-tooltip-shift-y, 0px)));
-  transition: opacity var(--ui-motion-popover);
-  pointer-events: auto;
+  transform-origin: bottom right;
+  transform: translate(var(--song-tooltip-shift-x, 0px), var(--song-tooltip-shift-y, 0px));
+  translate: 0 6px;
+  scale: 0.94;
+  transition: opacity var(--ui-motion-dismiss), translate var(--ui-motion-dismiss),
+    scale var(--ui-motion-dismiss), visibility 0s linear var(--ui-motion-duration-dismiss);
+  pointer-events: none;
   white-space: normal;
-  box-shadow: 0 16px 34px rgba(15, 23, 42, 0.26);
+  box-shadow: var(--ui-tooltip-surface-shadow);
 }
 
 .song-tooltip.is-open .tooltip-content, :global([data-feature-page="history"] :is(.song-tooltip.is-open .tooltip-content)), :global(:is(.song-tooltip.is-open .tooltip-content)[data-feature-page="history"]) {
   visibility: visible;
   opacity: 1;
-  transform: translate(var(--song-tooltip-shift-x, 0px), var(--song-tooltip-shift-y, 0px));
+  translate: 0 0;
+  scale: 1;
+  pointer-events: auto;
+  transition: opacity var(--ui-motion-duration-feedback) var(--ui-motion-ease-release),
+    translate var(--ui-motion-feedback), scale var(--ui-motion-feedback), visibility 0s;
 }
 
 .song-tooltip-hero, :global([data-feature-page="history"] :is(.song-tooltip-hero)), :global(:is(.song-tooltip-hero)[data-feature-page="history"]) {

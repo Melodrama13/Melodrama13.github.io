@@ -49,7 +49,7 @@
                 <span class="source-item-count">{{ Array.isArray(source.predictiveEvents) ? source.predictiveEvents.length : 0 }}</span>
               </button>
               <button class="pjsk-ui-action source-mini-btn" title="重命名此数据源" @click="startRenamePredictSource(source.id)">
-                <img src="/data/icon/edit.png" class="mini-btn-icon" alt="重命名" />
+                <Pencil class="mini-btn-icon" :stroke-width="1.85" aria-hidden="true" />
               </button>
               <button class="pjsk-ui-action source-order-btn" title="上移" @click.stop="movePredictSource(source.id, -1)">↑</button>
               <button class="pjsk-ui-action source-order-btn" title="下移" @click.stop="movePredictSource(source.id, 1)">↓</button>
@@ -81,13 +81,13 @@
           <div data-feature-view="app-source-menu-contents" data-feature-page="app" class="source-actions">
             <button @click="triggerImportPredicts" class="pjsk-ui-action io-btn" title="导入 JSON 并创建新数据源">
               <span class="btn-with-icon">
-                <img src="/data/icon/import.png" class="btn-icon" alt="导入" />
+                <Download class="btn-icon" :stroke-width="1.85" aria-hidden="true" />
                 <span>导入</span>
               </span>
             </button>
             <button @click="exportPredicts" class="pjsk-ui-action io-btn" title="导出当前数据源预测">
               <span class="btn-with-icon">
-                <img src="/data/icon/export.png" class="btn-icon" alt="导出" />
+                <Upload class="btn-icon" :stroke-width="1.85" aria-hidden="true" />
                 <span>导出</span>
               </span>
             </button>
@@ -98,19 +98,19 @@
               :title="isScreenshotExporting ? '正在截图，请等待' : '导出预测活动区间PNG（生放送不导出）'"
             >
               <span class="btn-with-icon">
-                <img src="/data/icon/camera.png" class="btn-icon" alt="截图" />
+                <Camera class="btn-icon" :stroke-width="1.85" aria-hidden="true" />
                 <span>{{ isScreenshotExporting ? '截图中…' : '预测截图' }}</span>
               </span>
             </button>
             <button @click="openCreateSourceConfirm" class="pjsk-ui-action io-btn" title="新建数据源（可选复制当前预测）">
               <span class="btn-with-icon">
-                <img src="/data/icon/circle_add.png" class="btn-icon" alt="新建" />
+                <PlusCircle class="btn-icon" :stroke-width="1.85" aria-hidden="true" />
                 <span>新建</span>
               </span>
             </button>
             <button @click="deleteActivePredictSource" class="pjsk-ui-action io-btn" :disabled="predictSources.length <= 1" title="删除当前数据源">
               <span class="btn-with-icon">
-                <img src="/data/icon/delete.png" class="btn-icon" alt="删除" />
+                <Trash2 class="btn-icon" :stroke-width="1.85" aria-hidden="true" />
                 <span>删除</span>
               </span>
             </button>
@@ -187,6 +187,7 @@
 </template>
 
 <script setup>
+import { Camera, Download, Pencil, PlusCircle, Trash2, Upload } from 'lucide-vue-next';
 const props = defineProps({
   predictionSources: { type: Object, required: true },
   sourceMenu: { type: Object, required: true },

@@ -1,6 +1,6 @@
 import { copyCaptureCssVariables, copyCaptureCssVariablesFromAncestors, copyCaptureFeatureBoundary } from '../../services/capture/captureStyleContext.js';
 import { syncCloneImagesWithSource, syncCloneBackgroundStylesWithSource, sanitizeSongCloneForExport } from './songCaptureClone.js';
-import { syncCaptureCloneFormControls } from '../../services/capture/captureElementState.js';
+import { paintCaptureCheckboxes, syncCaptureCloneFormControls } from '../../services/capture/captureElementState.js';
 import { waitNextPaint } from './songFormatters.js';
 import { getStaticCornerPaintElement } from '../../ui/staticCorners.js';
 
@@ -215,6 +215,7 @@ const prepareSongExportClone = async (targetEl, failedImages) => {
   host.style.overflow = 'visible';
   host.style.pointerEvents = 'none';
   host.style.zIndex = '-1';
+  paintCaptureCheckboxes(clone);
   host.appendChild(clone);
   document.body.appendChild(host);
   await waitNextPaint();

@@ -12,7 +12,7 @@ const props = defineProps({
   responsiveNavigation: { type: Object, required: true },
 });
 const items = computed(() => props.tabGestures.PRIMARY_TABS.map((value, index) => ({
-  value, icon: props.tabGestures.MOBILE_TAB_ICONS[index],
+  value, icon: props.tabGestures.PRIMARY_TAB_ICONS[index],
   label: (props.responsiveNavigation.isStatsTopNavCompact.value ? props.tabGestures.MOBILE_TAB_LABELS : props.tabGestures.DESKTOP_TAB_LABELS)[index],
 })));
 </script>

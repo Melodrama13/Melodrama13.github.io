@@ -114,12 +114,16 @@ const selectSettingsPage = (page) => {
   settingsPage.value = page;
 };
 
+const getSettingsAnchor = () => {
+  if (settingsOpener?.isConnected && settingsOpener.getClientRects().length) return settingsOpener;
+  return ports.responsiveNavigation.isSmallTabletViewport.value ? mobileSourceTriggerRef.value : sourceTriggerRef.value;
+};
+
 const closeSourceMenu = (options = {}) => {
   sourceMenuOpen.value = false;
   clearSourceDrafts();
   if (options?.restoreFocus) {
-    const trigger = settingsOpener?.isConnected ? settingsOpener : ports.responsiveNavigation.isSmallTabletViewport.value ? mobileSourceTriggerRef.value : sourceTriggerRef.value;
-    trigger?.focus({ preventScroll: true });
+    getSettingsAnchor()?.focus({ preventScroll: true });
   }
 };
 
@@ -244,7 +248,7 @@ const updateSourceMenuPosition = () => {
   if (typeof window === 'undefined') return;
   if (!sourceMenuOpen.value) return;
   const mobile = ports.responsiveNavigation.isSmallTabletViewport.value;
-  const trigger = settingsOpener?.isConnected ? settingsOpener : mobile ? mobileSourceTriggerRef.value : sourceTriggerRef.value;
+  const trigger = getSettingsAnchor();
   if (!trigger) return;
   const rect = trigger.getBoundingClientRect();
   const vw = window.innerWidth;
@@ -317,9 +321,9 @@ watch(sourceMenuOpen, async (open) => {
     closeSourceMenu();
     return;
   }
+  updateSourceMenuPosition();
   await nextTick();
   if (!sourceMenuOpen.value) return;
-  updateSourceMenuPosition();
   sourceMenuPanelRef.value?.querySelector('.settings-tabs button')?.focus({ preventScroll: true });
   ports.statsControls.scheduleStatsTopControlStateSync();
 }, { flush: 'sync' });
@@ -335,6 +339,7 @@ return {
 sourceMenuOpen,
 settingsPage,
 selectSettingsPage,
+getSettingsAnchor,
 sourceDropdownRef,
 sourceTriggerRef,
 mobileSourceTriggerRef,

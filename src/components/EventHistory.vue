@@ -53,8 +53,8 @@
             @toggle-filter-panel="toggleHistoryFilters"
             @toggle-precedents="precedents.toggle"
           />
-        <UiSurfaceTransition kind="popover">
-          <HistoryFilterPanel v-if="showFilter"
+        <UiSurfaceTransition v-slot="{ present }" kind="popover" edge="top" :anchor="getFilterAnchor" :shown="showFilter">
+          <HistoryFilterPanel v-if="present" v-show="showFilter"
   :filtering="filtering"
   :rows="rows"
   :preview-selections="previewSelections"
@@ -62,8 +62,8 @@
   :presentation="presentation"
 />
         </UiSurfaceTransition>
-        <UiSurfaceTransition kind="popover">
-          <HistoryPrecedentPanel v-if="precedents.isOpen.value" :precedents="precedents" :presentation="presentation" :card-media="cardMedia" :song-media="songMedia" />
+        <UiSurfaceTransition v-slot="{ present }" kind="popover" edge="top" :anchor="getPrecedentAnchor" :shown="precedents.isOpen.value">
+          <HistoryPrecedentPanel v-if="present" v-show="precedents.isOpen.value" :precedents="precedents" :presentation="presentation" :card-media="cardMedia" :song-media="songMedia" />
         </UiSurfaceTransition>
       </div>
       <div class="history-list" ref="listRef">
@@ -265,7 +265,7 @@ const tooltips = useHistoryTooltips({
   get navigation() { return navigation; },
   isOverlayOpen: () => precedents.isOpen.value || showFilter.value,
 });
-const { tooltipRaisedEventKey, getCardTooltipStyle, handleCardTooltipEnter, getSongTooltipStyle, handleSongTooltipEnter, toggleBirthdayInfo, isBirthdayInfoOpen, clearTooltipRaisedEvent, toggleCardTooltip, isCardTooltipOpen, toggleSongTooltip, isSongTooltipOpen } = tooltips;
+const { tooltipRaisedEventKey, handleCardTooltipEnter, handleSongTooltipEnter, toggleBirthdayInfo, isBirthdayInfoOpen, clearTooltipRaisedEvent, toggleCardTooltip, isCardTooltipOpen, toggleSongTooltip, isSongTooltipOpen } = tooltips;
 
 const songMedia = useHistorySongMedia({
   props,
@@ -312,6 +312,9 @@ const navigation = useHistoryNavigation({
   get predictionEligibility() { return predictionEligibility; },
 });
 const { historyWrapperRef, filterStickyRef, registerFilterBarElement, listRef, currentActiveId, historyContainer, handleHistoryManualScrollIntent, handleHistoryPointerIntent, jumpToEventById, scrollTo } = navigation;
+const getFilterAnchor = () => navigation.filterBarRef.value?.querySelector('[data-tip="筛选面板"]');
+const getPrecedentAnchor = () => precedents.getTrigger()
+  ?? navigation.filterBarRef.value?.querySelector('[aria-controls="history-precedent-panel"]');
 
 const previewLayout = useHistoryPreviewLayout({
   get navigation() { return navigation; },

@@ -5,6 +5,7 @@
       v-liquid-glass
       class="pjsk-ui-action floating-top-btn ui-liquid-glass ui-liquid-glass--refractive"
       :class="{ 'is-dock-aligned': currentTab === 'stats' || currentTab === 'songs' }"
+      data-ui-motion-swell="true"
       title="回到顶部"
       aria-label="回到顶部"
       @click="scrollContentToTop"

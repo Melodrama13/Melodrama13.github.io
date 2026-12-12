@@ -99,7 +99,7 @@ export function useHistoryEditorTransition({ getHost, onRestore }) {
       return;
     }
     onRestore();
-    const { duration, easing } = getUiMotionTiming('drawer', host);
+    const { duration, easing } = getUiMotionTiming(reserveSpace ? 'drawer' : 'drawer-dismiss', host);
     if (!duration) {
       finish(false);
       return;
