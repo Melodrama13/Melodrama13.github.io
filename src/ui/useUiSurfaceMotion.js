@@ -27,12 +27,18 @@ export function useUiSurfaceMotion(getKind, getEdge = () => 'right', getAnchor =
   let preference;
   let watching = false;
 
-  const stop = (element, operation) => {
-    operations.delete(element);
+  const releaseMotion = operation => {
     cancelAnimationFrame(operation.frame);
     for (const animation of operation.animations) animation.cancel();
     operation.restoreOrigin?.();
     operation.releaseBackdrop();
+  };
+
+  const stop = (element, operation) => {
+    operations.delete(element);
+    if (operation.settleFrame) cancelAnimationFrame(operation.settleFrame);
+    else releaseMotion(operation);
+    if (isAnchored(operation.kind)) element.removeAttribute('data-ui-anchored-motion');
     if (operation.kind === 'drawer') element.removeAttribute('data-ui-surface-motion');
   };
 
@@ -97,6 +103,7 @@ export function useUiSurfaceMotion(getKind, getEdge = () => 'right', getAnchor =
       restoreOrigin = () => element.style.setProperty('transform-origin', origin, priority);
       element.style.setProperty('transform-origin', `${anchor.x}px ${anchor.y}px`);
     }
+    if (anchored) element.setAttribute('data-ui-anchored-motion', opening ? 'enter' : 'leave');
     if (kind === 'drawer') element.setAttribute('data-ui-surface-motion', opening ? 'enter' : 'leave');
     const releaseBackdrop = kind === 'drawer' || anchored ? deferLiquidGlassRefraction(element) : () => {};
     const animations = actors.map(actor => {
@@ -132,7 +139,8 @@ export function useUiSurfaceMotion(getKind, getEdge = () => 'right', getAnchor =
       animation.currentTime = 0;
       return animation;
     });
-    const operation = { kind, actors, animations, anchor, restoreOrigin, done, releaseBackdrop, display: element.style.display, frame: 0 };
+    const operation = { kind, actors, animations, anchor, restoreOrigin, done, releaseBackdrop,
+      display: element.style.display, frame: 0, settleFrame: 0 };
     operations.set(element, operation);
     const play = () => {
       operation.frame = 0;
@@ -148,7 +156,15 @@ export function useUiSurfaceMotion(getKind, getEdge = () => 'right', getAnchor =
       stop(element, operation);
       done();
     };
-    Promise.all(animations.map(animation => animation.finished)).then(finish, finish);
+    Promise.all(animations.map(animation => animation.finished)).then(() => {
+      if (operations.get(element) !== operation) return;
+      if (opening && anchored && element.ownerDocument.documentElement.dataset.uiGlassMode === 'frosted') {
+        // Drop the scaled pose before WebKit recreates the backdrop. Keep this
+        // operation cancellable until the next frame, including rapid reversals.
+        releaseMotion(operation);
+        operation.settleFrame = requestAnimationFrame(finish);
+      } else finish();
+    }, finish);
   };
 
   const onPreferenceChange = event => { if (event.matches) settleAll(); };

@@ -127,7 +127,7 @@ export function generateStaticCorners() {
   // Emit overlay-only clips once, outside the reusable global preset blocks.
   // Sharing outer/inner coordinate lists also avoids copying each ring twice.
   const clipRule=(name,selector)=>`${selector}{${Object.entries(paintClips.get(name)).map(([key,value])=>`${key}:${value}`).join(';')}}`;
-  const panelSelector=":root[data-ui-glass-mode='frosted'] .precedent-panel[data-ui-static-corner='panel']";
+  const panelSelector=":root[data-ui-glass-mode='frosted'] :is(.precedent-panel, .filter-panel, .app-settings-panel, .stats-nav)[data-ui-static-corner='panel']";
   css.push(clipRule('panel',panelSelector));
   for(const name of['group','compact'])css.push(clipRule(name,`:root[data-ui-glass-mode='frosted'] .precedent-panel [data-ui-static-corner='${name}']`));
   for(const mode of STATIC_SURFACE_MODES)css.push(`@media ${mode.media}{${clipRule(`panel-${mode.name}`,panelSelector)}}`);

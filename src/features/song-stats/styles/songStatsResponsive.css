@@ -94,6 +94,25 @@
   color: #1f2937;
 }
 
+:global([data-feature-page="songs"] .song-credit-btn) {
+  display: block;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+:global([data-feature-page="songs"] .song-credit-btn:is(:hover, :focus-visible)) {
+  color: var(--ui-history-toggle-on-label);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .song-diff-cell, :global([data-feature-page="songs"] :is(.song-diff-cell)), :global(:is(.song-diff-cell)[data-feature-page="songs"]) {
   min-width: 0;
   width: 1%;

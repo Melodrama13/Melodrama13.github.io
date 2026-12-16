@@ -1677,7 +1677,7 @@ img.btn-icon, :global([data-feature-page="app"] :is(img.btn-icon)), :global(:is(
   }
 
   .app-settings-panel {
-    transform-origin: bottom right;
+    transform-origin: bottom left;
   }
 
   /* Sibling glass surfaces let the glider sample the already painted track.
@@ -1696,7 +1696,7 @@ img.btn-icon, :global([data-feature-page="app"] :is(img.btn-icon)), :global(:is(
     display: inline-flex;
     position: absolute;
     top: 50%;
-    left: calc(100% + 8px);
+    right: calc(100% + 8px);
     width: 44px;
     height: 44px;
     min-height: 44px;

@@ -7,13 +7,37 @@
           </div>
 
           <section class="song-toolbar">
-            <input
-              v-model.trim="keyword"
-              class="pjsk-ui-field song-search"
-              type="text"
-              placeholder="按 ID（#241）/ 歌名（假名/罗马音）/ 作者 / 难度（25+、mas 31+、apd+）搜索"
-              aria-label="搜索乐曲"
-            />
+            <div class="song-search-field">
+              <input
+                ref="searchInput"
+                v-model.trim="keyword"
+                class="pjsk-ui-field song-search"
+                type="text"
+                placeholder="按 ID（#241）/ 歌名（假名/罗马音）/ 作者 / 难度（25+、mas 31+、apd+）搜索"
+                aria-label="搜索乐曲"
+              />
+              <button
+                v-if="keyword"
+                type="button"
+                class="pjsk-ui-action song-search-clear"
+                aria-label="清空搜索"
+                title="清空搜索"
+                @click="handleClearSearch"
+              >
+                <X :size="14" :stroke-width="1.85" aria-hidden="true" />
+              </button>
+            </div>
+            <div class="song-search-meta">
+              <span role="status">
+                {{ hasActiveSongFilters ? `命中 ${filteredSongs.length} / ${totalSongCount} 首` : `共 ${totalSongCount} 首` }}
+              </span>
+              <button
+                v-if="hasActiveSongFilters"
+                type="button"
+                class="pjsk-ui-action pjsk-ui-btn-pill song-search-reset-btn"
+                @click="resetSongFilters"
+              >重置</button>
+            </div>
           </section>
 
           <section
@@ -38,7 +62,7 @@
                   <th>曲绘</th>
                   <th>曲名</th>
                   <th class="song-th-filter">
-                    <select v-model="groupFilter" class="pjsk-ui-field song-filter-select song-th-select" aria-label="团体筛选">
+                    <select v-model="groupFilter" class="pjsk-ui-field song-filter-select song-th-select" :class="{ 'is-active': groupFilter !== 'all' }" aria-label="团体筛选">
                       <option
                         v-for="option in GROUP_FILTER_OPTIONS"
                         :key="`group-filter-head-${option.value}`"
@@ -49,7 +73,7 @@
                     </select>
                   </th>
                   <th class="song-th-filter">
-                    <select v-model="mvFilter" class="pjsk-ui-field song-filter-select song-th-select" aria-label="MV 筛选">
+                    <select v-model="mvFilter" class="pjsk-ui-field song-filter-select song-th-select" :class="{ 'is-active': mvFilter !== 'all' }" aria-label="MV 筛选">
                       <option value="all">MV</option>
                       <option value="3d">3DMV</option>
                       <option value="2d">2DMV</option>
@@ -59,7 +83,7 @@
                   </th>
                   <th class="song-th-filter">
                     <div class="song-th-filter-stack">
-                      <select v-model="difficultySortKey" class="pjsk-ui-field song-filter-select song-th-select">
+                      <select v-model="difficultySortKey" class="pjsk-ui-field song-filter-select song-th-select" :class="{ 'is-active': difficultySortKey !== '' }" aria-label="难度排序">
                         <option value="">难度</option>
                         <option
                           v-for="option in DIFFICULTY_SORT_OPTIONS"
@@ -149,9 +173,16 @@
                       </span>
                     </div>
                   </td>
-                  <td class="song-credit-cell">{{ song.composer || '-' }}</td>
-                  <td class="song-credit-cell">{{ song.lyricist || '-' }}</td>
-                  <td class="song-credit-cell">{{ song.arranger || '-' }}</td>
+                  <td v-for="role in creditRoles" :key="role" class="song-credit-cell">
+                    <button
+                      v-if="song[role] && song[role] !== '-'"
+                      type="button"
+                      class="pjsk-ui-action song-credit-btn"
+                      :title="`搜索「${song[role]}」的全部歌曲`"
+                      @click="searchByCredit(song[role])"
+                    >{{ song[role] }}</button>
+                    <template v-else>-</template>
+                  </td>
                 </tr>
                 <tr v-if="filteredSongs.length === 0">
                   <td colspan="9" class="song-empty">暂无匹配歌曲</td>
@@ -187,12 +218,26 @@
 </template>
 
 <script setup>
-import { RotateCcw } from 'lucide-vue-next';
+import { ref } from 'vue';
+import { RotateCcw, X } from 'lucide-vue-next';
 import { getSongSectionTitle, GROUP_FILTER_OPTIONS, DIFFICULTY_SORT_OPTIONS, SONG_PAGE_SIZE_OPTIONS } from './songDisplayConstants.js';
 import { buildSongDifficultyItems } from './songFormatters.js';
 
 /** Feature view: native markup and callbacks are preserved; state remains in its controller. */
-defineProps(["registerSongListWrap","isSongTableOverflowing","difficultySortMode","difficultySortModeTitle","cycleDifficultySortMode","difficultySortModeIconSrc","pagedSongs","showSongImageTitle","clearSongImageTitleToast","onSongJacketLoad","onSongJacketError","filteredSongs","emptyPagedRowCount","currentSongPage","changeSongPage","totalSongPages","backToSongHome","songPageSize","onSongPageSizeChange"]);
+const props = defineProps([
+  'registerSongListWrap', 'isSongTableOverflowing', 'difficultySortMode', 'difficultySortModeTitle',
+  'cycleDifficultySortMode', 'difficultySortModeIconSrc', 'pagedSongs', 'showSongImageTitle',
+  'clearSongImageTitleToast', 'onSongJacketLoad', 'onSongJacketError', 'filteredSongs',
+  'emptyPagedRowCount', 'currentSongPage', 'changeSongPage', 'totalSongPages', 'backToSongHome',
+  'songPageSize', 'onSongPageSizeChange', 'totalSongCount', 'hasActiveSongFilters',
+  'clearSongSearch', 'resetSongFilters', 'searchByCredit'
+]);
+const creditRoles = ['composer', 'lyricist', 'arranger'];
+const searchInput = ref(null);
+const handleClearSearch = () => {
+  props.clearSongSearch();
+  searchInput.value?.focus({ preventScroll: true });
+};
 const keyword = defineModel('keyword', { required: true });
 const groupFilter = defineModel('groupFilter', { required: true });
 const mvFilter = defineModel('mvFilter', { required: true });

@@ -39,24 +39,6 @@
           <h1>乐曲统计</h1>
         </div>
 
-        <section class="song-disclaimer" aria-label="素材声明">
-          <p>
-            本网站为非官方、非商业的个人研究与交流项目，不拥有所展示素材的版权。
-            相关版权归其合法权利人所有，包括但不限于 Sega、Colorful Palette、Crypton 等。
-          </p>
-          <p>
-            如有版权或使用问题，请通过
-            <a
-              :href="PROJECT_GITHUB_ISSUES_URL"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              GitHub Issues
-            </a>
-            联系维护者处理。
-          </p>
-        </section>
-
             <SongUniqueStatsPanel v-if="isPanelMounted('panel-oc-stats')"
   :isExportingPng="isExportingPng"
   :exportSongPanelPng="exportSongPanelPng"
@@ -232,7 +214,14 @@
   :onSongJacketError="onSongJacketError"
 
 />
+        <SongTitleToast :songImageTitleToast="songImageTitleToast" />
+
         <SongSearchPanel v-if="isPanelMounted('panel-song-search')"
+  :totalSongCount="totalSongCount"
+  :hasActiveSongFilters="hasActiveSongFilters"
+  :clearSongSearch="clearSongSearch"
+  :resetSongFilters="resetSongFilters"
+  :searchByCredit="searchByCredit"
   :registerSongListWrap="el => songListWrapRef = el"
   :isSongTableOverflowing="isSongTableOverflowing"
   :difficultySortMode="difficultySortMode"
@@ -258,10 +247,7 @@
   :songPageSize="songPageSize"
 />
 
-        <SongTitleToast
-  :songImageTitleToast="songImageTitleToast"
-
-/>
+        <UiSiteDisclaimer />
       </div>
     </div>
 
@@ -281,6 +267,7 @@
 </template>
 
 <script setup>
+import UiSiteDisclaimer from './ui/UiSiteDisclaimer.vue';
 import UiSurfaceTransition from './ui/UiSurfaceTransition.vue';
 import { PanelLeftOpen } from 'lucide-vue-next';
 import { useProgressivePanelMount } from '../composables/useProgressivePanelMount.js';
@@ -319,7 +306,7 @@ import { useSongAprilFoolStats } from '../features/song-stats/useSongAprilFoolSt
 import { useSongCanvasCapture, createSongCanvasCaptureState } from '../features/song-stats/useSongCanvasCapture.js';
 import { useSongCaptureClone } from '../features/song-stats/useSongCaptureClone.js';
 import { useSongPanelCapture } from '../features/song-stats/useSongPanelCapture.js';
-import { UNIT_TAG_ICON_MAP, PROJECT_GITHUB_ISSUES_URL, UNIT_TITLE_LOGO_MAP, VS_UNIT_ORDER, getSongSectionTitle } from "../features/song-stats/songDisplayConstants.js";
+import { UNIT_TAG_ICON_MAP, UNIT_TITLE_LOGO_MAP, VS_UNIT_ORDER, getSongSectionTitle } from "../features/song-stats/songDisplayConstants.js";
 import { hexToRgba } from "../features/song-stats/songFormatters.js";
 
 
@@ -409,7 +396,12 @@ const { prepareSongExportClone } = useSongCaptureClone({
   songStatsRootRef
 });
 
-const { difficultySortModeIconSrc, difficultySortModeTitle, cycleDifficultySortMode, backToSongHome, recalcSongTableOverflow, filteredSongs, totalSongPages, pagedSongs, emptyPagedRowCount, changeSongPage, onSongPageSizeChange, connectSongSearchEffects } = useSongSearch({
+const {
+  totalSongCount, hasActiveSongFilters, clearSongSearch, resetSongFilters, searchByCredit,
+  difficultySortModeIconSrc, difficultySortModeTitle, cycleDifficultySortMode, backToSongHome,
+  recalcSongTableOverflow, filteredSongs, totalSongPages, pagedSongs, emptyPagedRowCount,
+  changeSongPage, onSongPageSizeChange, connectSongSearchEffects
+} = useSongSearch({
   keyword,
   mvFilter,
   groupFilter,

@@ -2205,7 +2205,7 @@
 
 .attr-summary-grid, :global([data-feature-page="cards"] :is(.attr-summary-grid)), :global(:is(.attr-summary-grid)[data-feature-page="cards"]) {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 10px;
 }
 
@@ -2273,9 +2273,8 @@
 :global([data-feature-page="cards"] :is(.attr-summary-table td)),
 :global(:is(.attr-summary-table td)[data-feature-page="cards"]) {
   border: 1px solid #e2e8f0;
-  padding: 4px 3px;
+  padding: 4px 1px;
   text-align: center;
-
 }
 
 .attr-summary-table thead th,
@@ -2286,7 +2285,8 @@
 :global(:is(.attr-summary-total-row)[data-feature-page="cards"]) {
   background: rgba(255, 255, 255, 0.68);
   font-weight: 700;
-  font-size: 0.74rem;
+  font-size: 0.68rem;
+  white-space: nowrap;
   color: #0f172a;
 }
 
@@ -2298,8 +2298,12 @@
   background: rgba(255, 255, 255, 0.68);
 }
 
+.attr-summary-table thead th:first-child, :global([data-feature-page="cards"] .attr-summary-table thead th:first-child) {
+  width: 14%;
+}
+
 .attr-summary-attr-cell, :global([data-feature-page="cards"] :is(.attr-summary-attr-cell)), :global(:is(.attr-summary-attr-cell)[data-feature-page="cards"]) {
-  width: 16%;
+  width: 14%;
   text-align: center;
   vertical-align: middle;
   line-height: 1.1;

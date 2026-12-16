@@ -257,7 +257,8 @@ const updateSourceMenuPosition = () => {
   const minWidth = compact ? 250 : 320;
   const maxWidth = compact ? 360 : 420;
   const width = Math.max(Math.min(maxWidth, vw - 12), Math.min(minWidth, vw - 12));
-  const left = Math.max(6, Math.min(vw - width - 6, rect.right - width));
+  const alignLeft = mobile && rect.left + rect.width / 2 < vw / 2;
+  const left = Math.max(6, Math.min(vw - width - 6, alignLeft ? rect.left : rect.right - width));
   const openAbove = mobile && rect.top > vh - rect.bottom;
   const maxHeight = openAbove
     ? Math.max(0, rect.top - 16)

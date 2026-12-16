@@ -323,7 +323,6 @@
 :root[data-theme='dark'] .event-detail-gacha-type,
 :root[data-theme='dark'] .anvo-mode-btn:hover,
 :root[data-theme='dark'] .song-insight-table thead th,
-:root[data-theme='dark'] .song-disclaimer,
 :root[data-theme='dark'] .song-table thead th,
 :root[data-theme='dark'] .song-group-pill {
   background: var(--ui-appearance-surface-soft);
@@ -464,7 +463,6 @@
 :root[data-theme='dark'] .song-image-date-caption,
 :root[data-theme='dark'] .song-oc-event-unit-count,
 :root[data-theme='dark'] .song-3dmv-section-title,
-:root[data-theme='dark'] .song-disclaimer,
 :root[data-theme='dark'] .song-filter-field,
 :root[data-theme='dark'] .song-filter-select,
 :root[data-theme='dark'] .song-group-pill,
@@ -665,7 +663,6 @@
 :root[data-theme='dark'] .song-3dmv-unit-card,
 :root[data-theme='dark'] .song-3dmv-vs-chip-icon,
 :root[data-theme='dark'] .song-april-year-card,
-:root[data-theme='dark'] .song-disclaimer,
 :root[data-theme='dark'] .song-search,
 :root[data-theme='dark'] .song-filter-select,
 :root[data-theme='dark'] .song-list-wrap,
@@ -718,6 +715,12 @@
 :root[data-theme='dark'] .song-page-size-select,
 :root[data-theme='dark'] .song-placeholder-row td {
   background: var(--ui-appearance-surface);
+}
+
+:root[data-theme='dark'] .ui-site-disclaimer {
+  background: rgba(28, 36, 50, 0.65);
+  border-color: rgba(170, 189, 220, 0.18);
+  color: var(--ui-appearance-secondary);
 }
 
 :root[data-theme='dark'] .app-data-loader,
@@ -1042,7 +1045,7 @@
 :root[data-theme='dark'] :is(.count-cell.two-star, .count-cell.limited-ban, .festival-tier-two) { color: #6ee7b7; }
 :root[data-theme='dark'] :is(.count-cell.accuracy, .matrix-table td.matrix-num.matrix-min,
   .vs-unit-last-four-mini-table .vs-mini-days-cell.vs-four-count-min,
-  .song-role-song-id, .song-toast-id, .song-toast-compact-id, .song-disclaimer a) {
+  .song-role-song-id, .song-toast-id, .song-toast-compact-id, .ui-site-disclaimer a) {
   color: var(--ui-appearance-blue);
 }
 

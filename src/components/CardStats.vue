@@ -408,6 +408,7 @@
             @media-error="onMediaImageError"
           />
 
+        <UiSiteDisclaimer />
       </div>
     </div>
 
@@ -428,6 +429,7 @@
 </template>
 
 <script setup>
+import UiSiteDisclaimer from './ui/UiSiteDisclaimer.vue';
 import UiSurfaceTransition from './ui/UiSurfaceTransition.vue';
 import { PanelLeftOpen } from 'lucide-vue-next';
 import { ref } from 'vue';

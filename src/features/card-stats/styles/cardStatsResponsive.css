@@ -599,15 +599,6 @@
     padding: var(--ui-surface-group-padding);
   }
 
-  .attr-summary-table th,
-  .attr-summary-table td,
-  :global([data-feature-page="cards"] :is(.attr-summary-table th)),
-  :global(:is(.attr-summary-table th)[data-feature-page="cards"]),
-  :global([data-feature-page="cards"] :is(.attr-summary-table td)),
-  :global(:is(.attr-summary-table td)[data-feature-page="cards"]) {
-    padding: 4px 2px;
-  }
-
   .attr-summary-num, :global([data-feature-page="cards"] :is(.attr-summary-num)), :global(:is(.attr-summary-num)[data-feature-page="cards"]) {
     font-size: 0.98rem;
   }

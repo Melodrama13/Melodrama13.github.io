@@ -379,17 +379,17 @@ body {
   -webkit-mask-box-image-repeat: stretch;
 }
 
-/* Result cards and the outer panel must survive WebKit's asynchronous scroll
-   tiles together. Image masks can lose both their fill and nested stroke;
-   native clips use the same baked contours without an image-mask surface. */
-:root[data-ui-glass-mode='frosted'] :is(.precedent-panel[data-ui-static-fallback], .precedent-panel [data-ui-static-fallback]) > .ui-static-corner-skin,
-:root[data-ui-glass-mode='frosted'] :is(.precedent-panel[data-ui-static-fallback], .precedent-panel [data-ui-static-fallback]).ui-liquid-glass::before,
+/* Use the baked clips on anchored panels and precedent results so WebKit
+   does not composite image masks with the scrolling backdrop. Keep host
+   shadows and interactive content outside the clipped paint layers. */
+:root[data-ui-glass-mode='frosted'] :is(.precedent-panel, .filter-panel, .app-settings-panel, .stats-nav, .precedent-panel *)[data-ui-static-fallback] > .ui-static-corner-skin,
+:root[data-ui-glass-mode='frosted'] :is(.precedent-panel, .filter-panel, .app-settings-panel, .stats-nav, .precedent-panel *)[data-ui-static-fallback].ui-liquid-glass::before,
 :root[data-ui-glass-mode='frosted'] .precedent-panel[data-ui-static-fallback] > .precedent-backdrop {
   -webkit-mask-box-image-source: none;
   clip-path: var(--ui-static-clip-fill);
 }
-:root[data-ui-glass-mode='frosted'] :is(.precedent-panel[data-ui-static-fallback], .precedent-panel [data-ui-static-fallback]) > .ui-static-corner-skin::after,
-:root[data-ui-glass-mode='frosted'] :is(.precedent-panel[data-ui-static-fallback], .precedent-panel [data-ui-static-fallback]).ui-liquid-glass::after {
+:root[data-ui-glass-mode='frosted'] :is(.precedent-panel, .filter-panel, .app-settings-panel, .stats-nav, .precedent-panel *)[data-ui-static-fallback] > .ui-static-corner-skin::after,
+:root[data-ui-glass-mode='frosted'] :is(.precedent-panel, .filter-panel, .app-settings-panel, .stats-nav, .precedent-panel *)[data-ui-static-fallback].ui-liquid-glass::after {
   -webkit-mask-box-image-source: none;
   clip-path: var(--ui-static-clip-stroke-1);
 }
@@ -408,6 +408,15 @@ body {
 :root[data-ui-glass-mode='frosted'] .ui-liquid-glass {
   -webkit-backdrop-filter: var(--ui-glass-surface-filter) !important;
   backdrop-filter: var(--ui-glass-surface-filter) !important;
+}
+
+/* Do not let WebKit cache the backdrop bounds of a scaled WAAPI pose.
+   Tint, rim and shadow stay visible until the untransformed frame. */
+:root[data-ui-glass-mode='frosted'] .ui-liquid-glass[data-ui-anchored-motion],
+:root[data-ui-glass-mode='frosted'] .ui-liquid-glass[data-ui-anchored-motion] > .ui-static-corner-skin,
+:root[data-ui-glass-mode='frosted'] .ui-liquid-glass[data-ui-anchored-motion] > .precedent-backdrop {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
 }
 
 :root[data-ui-glass-mode='opaque'] {

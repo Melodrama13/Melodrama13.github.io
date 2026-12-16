@@ -43,7 +43,7 @@ export const UNIT_TAG_ICON_MAP = Object.freeze({
 
 export const LOCAL_SONG_JACKET_BASE_PATH = '/songs';
 
-export const PROJECT_GITHUB_ISSUES_URL = 'https://github.com/Melodrama13/Melodrama13.github.io/issues';
+export { PROJECT_GITHUB_ISSUES_URL } from '../../ui/siteLinks.js';
 
 export const UNIT_TITLE_LOGO_MAP = Object.freeze({
   ln: '/elements/unit_logo_ln.png',

@@ -198,6 +198,43 @@
   outline-offset: var(--ui-control-focus-offset);
 }
 
+.ui-site-disclaimer {
+  margin: 14px 0 4px;
+  padding: 10px 14px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 14px;
+  background: rgba(248, 250, 252, 0.65);
+  color: #64748b;
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+
+.ui-site-disclaimer p {
+  margin: 0;
+}
+
+.ui-site-disclaimer p + p {
+  margin-top: 4px;
+}
+
+.ui-site-disclaimer a {
+  color: #2563eb;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.ui-site-disclaimer a:hover {
+  color: #1d4ed8;
+}
+
+@media (max-width: 900px) {
+  .ui-site-disclaimer {
+    font-size: 0.7rem;
+    line-height: 1.45;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pjsk-ui-field,
   .pjsk-ui-textarea,

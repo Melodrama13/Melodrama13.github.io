@@ -210,7 +210,11 @@
   }
 
   .song-toolbar, :global([data-feature-page="songs"] :is(.song-toolbar)), :global(:is(.song-toolbar)[data-feature-page="songs"]) {
-    gap: 8px;
+    gap: 6px 8px;
+  }
+
+  :global([data-feature-page="songs"] .song-search-meta) {
+    font-size: 0.76rem;
   }
 
   .song-duo-image-toggle, :global([data-feature-page="songs"] :is(.song-duo-image-toggle)), :global(:is(.song-duo-image-toggle)[data-feature-page="songs"]) {
@@ -225,12 +229,6 @@
   .song-duo-image-toggle.is-image-toggle > span::after, :global([data-feature-page="songs"] :is(.song-duo-image-toggle.is-image-toggle > span)::after), :global(:is(.song-duo-image-toggle.is-image-toggle > span)[data-feature-page="songs"]::after) {
     content: '曲绘';
     font-size: 0.7rem;
-  }
-
-  .song-disclaimer, :global([data-feature-page="songs"] :is(.song-disclaimer)), :global(:is(.song-disclaimer)[data-feature-page="songs"]) {
-    font-size: 0.7rem;
-    line-height: 1.45;
-    padding: 8px;
   }
 
   .song-filter-field, :global([data-feature-page="songs"] :is(.song-filter-field)), :global(:is(.song-filter-field)[data-feature-page="songs"]) {
@@ -623,6 +621,10 @@
 }
 
 @media (max-width: 768px) {
+  .stats-main-head {
+    padding-inline-start: 40px;
+  }
+
   .song-diff-wrap, :global([data-feature-page="songs"] :is(.song-diff-wrap)), :global(:is(.song-diff-wrap)[data-feature-page="songs"]) {
     gap: 5px;
   }

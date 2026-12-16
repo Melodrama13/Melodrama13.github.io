@@ -1,5 +1,23 @@
 <template>
 <div data-feature-view="app-mobile-navigation-dock" data-feature-page="app" class="mobile-bottom-controls">
+      <button
+        v-if="showSourceDropdownInNav"
+        ref="mobileSourceTriggerRef"
+        v-liquid-glass
+        type="button"
+        class="pjsk-ui-action mobile-source-trigger ui-liquid-glass ui-liquid-glass--refractive"
+        :class="{ 'is-open': sourceMenuOpen }"
+        data-ui-motion-swell="true"
+        aria-haspopup="dialog"
+        aria-controls="app-settings-panel"
+        :aria-expanded="sourceMenuOpen"
+        aria-label="设置"
+        title="设置"
+        @pointerdown.stop
+        @click.stop="toggleSourceMenu"
+      >
+        <Settings :size="20" :stroke-width="1.85" aria-hidden="true" />
+      </button>
       <nav
         ref="primaryTabSwitcherRef"
         class="mobile-tab-switcher"
@@ -44,24 +62,6 @@
           aria-hidden="true"
         ></span>
       </nav>
-      <button
-        v-if="showSourceDropdownInNav"
-        ref="mobileSourceTriggerRef"
-        v-liquid-glass
-        type="button"
-        class="pjsk-ui-action mobile-source-trigger ui-liquid-glass ui-liquid-glass--refractive"
-        :class="{ 'is-open': sourceMenuOpen }"
-        data-ui-motion-swell="true"
-        aria-haspopup="dialog"
-        aria-controls="app-settings-panel"
-        :aria-expanded="sourceMenuOpen"
-        aria-label="设置"
-        title="设置"
-        @pointerdown.stop
-        @click.stop="toggleSourceMenu"
-      >
-        <Settings :size="20" :stroke-width="1.85" aria-hidden="true" />
-      </button>
     </div>
 </template>
 

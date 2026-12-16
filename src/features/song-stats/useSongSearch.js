@@ -43,6 +43,36 @@ export function useSongSearch({
   isSearchMounted,
   songs
 }) {
+const totalSongCount = computed(() => songs.value.length);
+const hasActiveSongFilters = computed(() =>
+  Boolean(String(keyword.value || '').trim()) || mvFilter.value !== 'all' ||
+  groupFilter.value !== 'all' || Boolean(difficultySortKey.value) || difficultySortMode.value !== 'none'
+);
+
+const clearSongSearch = () => {
+  keyword.value = '';
+  currentSongPage.value = 1;
+};
+
+const resetSongFilters = () => {
+  void withInteractionPinnedPosition(() => {
+    clearSongSearch();
+    mvFilter.value = 'all';
+    groupFilter.value = 'all';
+    difficultySortKey.value = '';
+    difficultySortMode.value = 'none';
+  }, songListWrapRef.value);
+};
+
+const searchByCredit = (creditText) => {
+  const credit = String(creditText || '').trim();
+  if (!credit || credit === '-') return;
+  void withInteractionPinnedPosition(() => {
+    keyword.value = credit;
+    currentSongPage.value = 1;
+  }, songListWrapRef.value);
+};
+
 const difficultySortModeIconSrc = computed(() => {
   if (difficultySortMode.value === 'desc') return '/data/icon/circle_arrow_down.png';
   if (difficultySortMode.value === 'asc') return '/data/icon/circle_arrow_up.png';
@@ -224,5 +254,10 @@ watch(() => isSearchMounted() ? totalSongPages.value : null, (nextTotal) => {
 });
 };
 
-return { difficultySortModeIconSrc, difficultySortModeTitle, cycleDifficultySortMode, backToSongHome, recalcSongTableOverflow, filteredSongs, totalSongPages, pagedSongs, emptyPagedRowCount, changeSongPage, onSongPageSizeChange, connectSongSearchEffects };
+return {
+  totalSongCount, hasActiveSongFilters, clearSongSearch, resetSongFilters, searchByCredit,
+  difficultySortModeIconSrc, difficultySortModeTitle, cycleDifficultySortMode, backToSongHome,
+  recalcSongTableOverflow, filteredSongs, totalSongPages, pagedSongs, emptyPagedRowCount,
+  changeSongPage, onSongPageSizeChange, connectSongSearchEffects
+};
 }
