@@ -1,6 +1,8 @@
 import { splitCssWords, staticBorderPaint, staticShadowPresence } from './staticCornerPaint.js';
 
 const states = new WeakMap();
+const FROSTED_NATIVE_GLASS_SELECTOR =
+  '.filter-panel, .precedent-panel, .app-settings-panel, .stats-nav, .card-detail-tooltip, .tooltip-content, .birthday-info-popover';
 const isPaint = name => /^(background(?:-|$)|(?:-webkit-)?backdrop-filter$)/.test(name);
 const isBorder = name => name.startsWith('border') && !name.includes('radius');
 
@@ -65,7 +67,13 @@ function updatePaint(element) {
 
 export const staticCornersDirective = {
   mounted(element) {
-    const fallback = element.hasAttribute('data-ui-static-paint') || !element.ownerDocument.defaultView.CSS?.supports?.('corner-shape', 'superellipse(1.5)');
+    // A masked child can shift or lose its backdrop on iOS. Explicit paint
+    // presets still need their compiled contours, even on a glass surface.
+    const forcePaint = element.hasAttribute('data-ui-static-paint');
+    const isFrostedNativeGlass = element.ownerDocument.documentElement.dataset.uiGlassMode === 'frosted' &&
+      !forcePaint && element.matches(FROSTED_NATIVE_GLASS_SELECTOR);
+    const fallback = !isFrostedNativeGlass &&
+      (forcePaint || !element.ownerDocument.defaultView.CSS?.supports?.('corner-shape', 'superellipse(1.5)'));
     states.set(element, { fallback, properties: new Set(), paint: new Set() });
     if (fallback) element.setAttribute('data-ui-static-fallback', '');
     updatePaint(element);

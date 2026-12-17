@@ -132,6 +132,11 @@
   -webkit-mask-box-image-width: var(--ui-static-mask-width);
   -webkit-mask-box-image-repeat: stretch;
 }
+:root[data-ui-glass-mode='frosted'] [data-ui-static-corner]:not([data-ui-static-fallback]) > .ui-static-corner-scroll {
+  margin: 0;
+  -webkit-mask-box-image-source: none;
+  border-radius: inherit;
+}
 [data-ui-static-capture] > .ui-static-corner-scroll { -webkit-mask-box-image-source: none !important; }
 :is(.export-clone-root, .song-export-clone-root) .ui-static-corner-scroll { max-height: none !important; overflow: visible !important; }
 

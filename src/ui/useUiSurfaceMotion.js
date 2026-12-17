@@ -159,10 +159,14 @@ export function useUiSurfaceMotion(getKind, getEdge = () => 'right', getAnchor =
     Promise.all(animations.map(animation => animation.finished)).then(() => {
       if (operations.get(element) !== operation) return;
       if (opening && anchored && element.ownerDocument.documentElement.dataset.uiGlassMode === 'frosted') {
-        // Drop the scaled pose before WebKit recreates the backdrop. Keep this
-        // operation cancellable until the next frame, including rapid reversals.
+        // Flush the untransformed layout and leave one full frame without
+        // blur. Keep the current frame handle cancellable during both waits.
         releaseMotion(operation);
-        operation.settleFrame = requestAnimationFrame(finish);
+        void element.offsetWidth;
+        operation.settleFrame = requestAnimationFrame(() => {
+          if (operations.get(element) !== operation) return;
+          operation.settleFrame = requestAnimationFrame(finish);
+        });
       } else finish();
     }, finish);
   };
