@@ -189,7 +189,7 @@ SFC 只保留既有几何、定位、响应式断点和语义状态色；central
 
 Refractive 和 Regular 使用较薄的中性填充。基础 Prominent 的浅色渐变不透明度为 56%–42%，深色为 60%–48%，用于操作栏、桌面统计目录和设置面板。基础 SVG 折射模糊为 13，普通 CSS 滤镜为 18px，WebKit 磨砂为 6px。历史筛选、先例和浮动统计目录共用 `--ui-glass-dense-panel-bg`，用更稳定的中性底色和 15 的 SVG 模糊柔化后方头像、标题和统计内容。WebKit 的浮动统计目录、历史筛选、先例、悬浮统计和设置面板共用 72% 的中性蒙层。历史筛选标签和深色浮动目录用正文色，以便与下方内容区分。
 
-WebKit 在 `frosted` 模式下让历史筛选、活动与先例、设置、卡片／乐曲统计目录以及卡面、书下曲、生日提示框直接在宿主上绘制玻璃。`staticCorners.js` 为这七类浮层保留预设标识，跳过 `data-ui-static-fallback` 和 `.ui-static-corner-skin`，避免 iOS CoreAnimation 在多边形裁切或九宫格遮罩下偏移或丢失 `CABackdropLayer`。显式 `data-ui-static-paint` 仍按预设绘制。普通卡片、预测编辑器抽屉及 Chromium 的 `corner-shape` 和 SVG 折射路径保持原样。
+WebKit 在 `frosted` 模式下让历史筛选、活动与先例、设置、卡片／乐曲统计目录以及卡面、书下曲、生日提示框跳过 `data-ui-static-fallback` 与 `.ui-static-corner-skin`。其中四类大面板将纯外投影（`--ui-glass-shadow-prominent-outer`，不含 `inset`）留在无模糊、无 `isolation: isolate` 的宿主上（复用严格内切于 `superellipse(1.5)` 的原生 `--ui-static-radius` 36／32／28px 以避免阴影外沿探出），而将 `backdrop-filter`、72% 填色与离线连续圆角多边形 `clip-path: var(--ui-static-clip-fill)`／`var(--ui-static-clip-stroke-1)` 放在无外阴影的 `::before`／`::after`（`inset: -1px`），从而在真实 iOS WebKit 上同时保留完整外阴影、连续圆角与边到边零偏移模糊（规避 `box-shadow` 合成层外扩导致的 `CABackdropLayer` 偏移）。三类活动悬浮提示框（`.card-detail-tooltip`、`.tooltip-content`、`.birthday-info-popover`，原生 14px 圆角）与乐曲页曲名提示框（`.song-image-title-toast`，10px 圆角）在 WebKit `frosted` 模式下采用同一阴影／模糊分离结构：宿主保留 `border` 与外阴影（`backdrop-filter: none`、`isolation: auto`、`background: transparent`），无阴影的 `::before`（`inset: 0; z-index: -1; border-radius: inherit`）承接 `--ui-tooltip-surface-bg` 与 `blur(14px)`，防止提示框外阴影同样引发 `CABackdropLayer` 偏移。显式 `data-ui-static-paint` 仍按预设绘制。普通卡片、预测编辑器抽屉及 Chromium 的 `corner-shape` 和 SVG 折射路径保持原样。
 
 四类面板与 `.filter-bar` 一样使用宿主 `border-radius`、背景、边框、投影和 `backdrop-filter`，光泽与 1px 亮边继承宿主圆角。默认半径 24px，宽度 ≤900px 时为 22px，≤520px 时为 20px。面板保留 72% 底色，静止时使用 6px 模糊。三类活动提示框统一使用 14px 圆角和 14px 模糊，沿用各主题的渐变、边框和阴影。
 
@@ -286,7 +286,7 @@ Vue 编译插件识别真实 HTML 元素的静态 class 和绑定 class 中可�
 
 “活动与先例”在 ≤900px 使用单行标题栏：左侧保留图标，标题文字仅作屏幕阅读器标签，右侧保留关闭按钮；两端预留等宽位置，三页切换位于面板几何中心，最大宽度为 252px，并随可用空间缩小。手机不再将切换条另排到标题下方；宽屏标题栏保留原有文字布局。
 
-“活动与先例”面板在 WebKit `frosted` 模式下由原生圆角宿主承载磨砂、填色、亮边和投影，`.precedent-backdrop` 与 `.precedent-native-shadow` 保持隐藏。仅在强制回退绘制时使用独立背板和阴影层。内部活动详情卡和纪录／查询结果卡继续使用构建时生成的 CSS polygon 轮廓，保留 1px 普通边框和 2px 评级边框。面板及内容区只允许纵向滚动与双指缩放，分类选项换行，禁止横向滚动；顶部切换条继续保留原有手势交互。验收必须包含空查询、活动详情、本期纪录和点击查找后的结果，覆盖内容区及顶部切换条两处左右操作、窄屏／宽屏、明暗主题；阴影需另做操作前后的像素对比，桌面 WebKit 检查不能代替真实 iPad 异步滚动复测。
+“活动与先例”面板在 WebKit `frosted` 模式下跳过 `data-ui-static-fallback`，由宿主承载纯外投影、无阴影的 `::before`／`::after` 承载连续圆角多边形 `clip-path`、磨砂、72% 填色与 1px 亮边，`.precedent-backdrop` 与 `.precedent-native-shadow` 保持隐藏。仅在强制回退绘制时使用独立背板和阴影层。内部活动详情卡和纪录／查询结果卡继续使用构建时生成的 CSS polygon 轮廓，保留 1px 普通边框和 2px 评级边框。面板及内容区只允许纵向滚动与双指缩放，分类选项换行，禁止横向滚动；顶部切换条继续保留原有手势交互。验收必须包含空查询、活动详情、本期纪录和点击查找后的结果，覆盖内容区及顶部切换条两处左右操作、窄屏／宽屏、明暗主题；阴影需另做操作前后的像素对比，桌面 WebKit 检查不能代替真实 iPad 异步滚动复测。
 
 ## 5. Scoped 共享片段
 

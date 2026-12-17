@@ -89,7 +89,8 @@
   --ui-glass-shadow-refractive: 0 14px 42px rgba(0, 0, 0, 0.20), inset 0 1px 0 var(--ui-glass-rim-light);
   --ui-glass-shadow-regular: var(--ui-glass-shadow-refractive);
   --ui-glass-shadow-modal: 0 26px 72px rgba(0, 0, 0, 0.36), inset 0 1px 0 var(--ui-glass-rim-light);
-  --ui-glass-shadow-prominent: 0 18px 52px rgba(0, 0, 0, 0.26), 0 4px 16px rgba(0, 0, 0, 0.08), inset 0 1px 0 var(--ui-glass-rim-light);
+  --ui-glass-shadow-prominent-outer: 0 18px 52px rgba(0, 0, 0, 0.26), 0 4px 16px rgba(0, 0, 0, 0.08);
+  --ui-glass-shadow-prominent: var(--ui-glass-shadow-prominent-outer), inset 0 1px 0 var(--ui-glass-rim-light);
   --ui-glass-optical-rim-prominent: linear-gradient(
     160deg,
     rgba(241, 245, 249, 0.44),
