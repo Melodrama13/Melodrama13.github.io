@@ -312,6 +312,78 @@ body {
   --ui-glass-surface-filter: var(--ui-glass-filter-frosted-prominent);
 }
 
+/* Keep the shadow on the host. Both optical layers follow the border box,
+   including the sheet's single top border. The drawer keeps its own tint. */
+:root[data-ui-glass-mode='frosted'] :is(
+  .predict-drawer.is-mobile-sheet.ui-liquid-glass--prominent,
+  .predict-drawer:not(.is-mobile-sheet).ui-liquid-glass--refractive,
+  :is(.app-update-modal, .app-screenshot-modal, .predict-switch-dialog-card).ui-liquid-glass--modal
+)[data-ui-static-corner]:not([data-ui-static-fallback]) {
+  --ui-overlay-inset: -1px;
+  --ui-overlay-fill: var(--ui-glass-specular-highlight), var(--ui-glass-surface-bg);
+  isolation: auto;
+  overflow: visible !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+:root[data-ui-glass-mode='frosted'] :is(
+  .predict-drawer.is-mobile-sheet.ui-liquid-glass--prominent,
+  .predict-drawer:not(.is-mobile-sheet).ui-liquid-glass--refractive,
+  :is(.app-update-modal, .app-screenshot-modal, .predict-switch-dialog-card).ui-liquid-glass--modal
+)[data-ui-static-corner]:not([data-ui-static-fallback])::before {
+  /* This is the full material even with reduced motion enabled. */
+  display: block;
+  inset: var(--ui-overlay-inset);
+  box-sizing: border-box;
+  border-radius: 0;
+  background: var(--ui-overlay-fill);
+  -webkit-backdrop-filter: var(--ui-glass-surface-filter);
+  backdrop-filter: var(--ui-glass-surface-filter);
+  clip-path: var(--ui-static-clip-fill);
+}
+:root[data-ui-glass-mode='frosted'] :is(
+  .predict-drawer.is-mobile-sheet.ui-liquid-glass--prominent,
+  .predict-drawer:not(.is-mobile-sheet).ui-liquid-glass--refractive,
+  :is(.app-update-modal, .app-screenshot-modal, .predict-switch-dialog-card).ui-liquid-glass--modal
+)[data-ui-static-corner]:not([data-ui-static-fallback])::after {
+  inset: var(--ui-overlay-inset);
+  padding: 0;
+  border-radius: 0;
+  -webkit-mask: none;
+  mask: none;
+  clip-path: var(--ui-static-clip-stroke-1);
+}
+:root[data-ui-glass-mode='frosted'] .predict-drawer.is-mobile-sheet.ui-liquid-glass--prominent[data-ui-static-corner]:not([data-ui-static-fallback]) {
+  --ui-overlay-inset: -1px 0 0 0;
+  box-shadow: var(--ui-glass-shadow-prominent-outer);
+}
+:root[data-ui-glass-mode='frosted'] .predict-drawer:not(.is-mobile-sheet).ui-liquid-glass--refractive[data-ui-static-corner]:not([data-ui-static-fallback]) {
+  --ui-overlay-fill: var(--ui-glass-surface-bg);
+  box-shadow: var(--ui-glass-shadow-refractive-outer);
+}
+:root[data-ui-glass-mode='frosted'] :is(.app-update-modal, .app-screenshot-modal, .predict-switch-dialog-card).ui-liquid-glass--modal[data-ui-static-corner]:not([data-ui-static-fallback]) {
+  z-index: 1;
+  box-shadow: var(--ui-glass-shadow-modal-outer);
+}
+:root[data-ui-glass-mode='frosted'] :is(.app-update-modal, .app-screenshot-modal, .predict-switch-dialog-card).ui-liquid-glass--modal[data-ui-static-corner]:not([data-ui-static-fallback])::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  background: var(--ui-modal-rim-color, var(--ui-glass-rim-light));
+}
+:root[data-ui-glass-mode='frosted'] .app-screenshot-modal.is-failed {
+  --ui-modal-rim-color: rgba(248, 113, 113, 0.62);
+}
+:root[data-ui-glass-mode='frosted'] .app-screenshot-modal.is-success {
+  --ui-modal-rim-color: rgba(74, 222, 128, 0.58);
+}
+:root[data-ui-glass-mode='frosted'] .app-screenshot-modal.is-warning {
+  --ui-modal-rim-color: var(--ui-capture-warning-border, rgba(166, 100, 20, 0.27));
+}
+
 /* Dense panels retain one readable tint in WebKit frosted mode. Put outer
    box-shadow on the unblurred host (using its inscribed static radius so no
    shadow cutout can peek past superellipse(1.5)), and place backdrop-filter +

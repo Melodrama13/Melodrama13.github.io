@@ -90,9 +90,8 @@ export function generateStaticCorners() {
     if (name === 'float' || name.startsWith('float-')) {
       declarations.push(`--ui-static-lower-mask-width:0px ${cuts.slice(1).map(v => v + 'px').join(' ')}`);
     }
-    // Only these existing presets occur in the activity/precedent overlay.
-    // Keep its native fill/ring clips offline, with no element measurements.
-    if (['panel','panel-compact','panel-phone','group','compact'].includes(name)) {
+    // Bake only the contours used by frosted overlays and precedent rows.
+    if (['panel','panel-compact','panel-phone','sheet','group','compact'].includes(name)) {
       paintClips.set(name,createStaticCornerCssClipDeclarations(geometry,{shadowPadding:name.startsWith('panel')?24:0}));
     }
     declarations.push(`--ui-static-shadow-light:${shadowUrls.light}`,`--ui-static-shadow-dark:${shadowUrls.dark}`,`--ui-static-shadow-slice:${cuts.map(v=>v+24).join(' ')}`,`--ui-static-shadow-width:${cuts.map(v=>`calc(var(--ui-static-shadow-enabled,0) * ${v+24}px)`).join(' ')}`);
@@ -127,8 +126,9 @@ export function generateStaticCorners() {
   // Emit overlay-only clips once, outside the reusable global preset blocks.
   // Sharing outer/inner coordinate lists also avoids copying each ring twice.
   const clipRule=(name,selector)=>`${selector}{${Object.entries(paintClips.get(name)).map(([key,value])=>`${key}:${value}`).join(';')}}`;
-  const panelSelector=":root[data-ui-glass-mode='frosted'] :is(.precedent-panel, .filter-panel, .app-settings-panel, .stats-nav)[data-ui-static-corner='panel']";
+  const panelSelector=":root[data-ui-glass-mode='frosted'] :is(.precedent-panel, .filter-panel, .app-settings-panel, .stats-nav, .predict-drawer:not(.is-mobile-sheet), .app-update-modal, .app-screenshot-modal, .predict-switch-dialog-card)[data-ui-static-corner='panel']";
   css.push(clipRule('panel',panelSelector));
+  css.push(clipRule('sheet',":root[data-ui-glass-mode='frosted'] .predict-drawer.is-mobile-sheet[data-ui-static-corner]"));
   for(const name of['group','compact'])css.push(clipRule(name,`:root[data-ui-glass-mode='frosted'] .precedent-panel [data-ui-static-corner='${name}']`));
   for(const mode of STATIC_SURFACE_MODES)css.push(`@media ${mode.media}{${clipRule(`panel-${mode.name}`,panelSelector)}}`);
   write(path.join(root, 'src/styles/static-corner-presets.generated.css'), css.join('\n') + '\n');

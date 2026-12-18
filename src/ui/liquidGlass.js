@@ -1,4 +1,5 @@
 import { sampleStaticCornerOptics } from './staticCornerOptics.js';
+import { syncStaticCornersGlassMode } from './staticCorners.js';
 
 /*!
  * Liquid Glass refraction field derived from liquid-glass-js
@@ -80,6 +81,7 @@ export function installLiquidGlassEnvironment({
   const reducedMotionQuery = getMediaQuery(windowLike, '(prefers-reduced-motion: reduce)');
 
   const update = () => {
+    const previousMode = root.dataset.uiGlassMode;
     try {
       root.dataset.uiGlassMode = resolveLiquidGlassMode({
         isChromium: isChromiumEngine(windowLike?.navigator),
@@ -95,6 +97,7 @@ export function installLiquidGlassEnvironment({
         root.dataset.uiGlassMotion = 'full';
       });
     } finally {
+      if (root.dataset.uiGlassMode !== previousMode) syncStaticCornersGlassMode();
       refreshMountedSurfaces();
     }
   };
@@ -115,6 +118,7 @@ export function installLiquidGlassEnvironment({
     for (const removeListener of removeListeners) runSafely(removeListener);
     runSafely(() => delete root.dataset.uiGlassMode);
     runSafely(() => delete root.dataset.uiGlassMotion);
+    syncStaticCornersGlassMode();
     refreshMountedSurfaces();
   };
 }

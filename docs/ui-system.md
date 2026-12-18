@@ -189,9 +189,17 @@ SFC 只保留既有几何、定位、响应式断点和语义状态色；central
 
 Refractive 和 Regular 使用较薄的中性填充。基础 Prominent 的浅色渐变不透明度为 56%–42%，深色为 60%–48%，用于操作栏、桌面统计目录和设置面板。基础 SVG 折射模糊为 13，普通 CSS 滤镜为 18px，WebKit 磨砂为 6px。历史筛选、先例和浮动统计目录共用 `--ui-glass-dense-panel-bg`，用更稳定的中性底色和 15 的 SVG 模糊柔化后方头像、标题和统计内容。WebKit 的浮动统计目录、历史筛选、先例、悬浮统计和设置面板共用 72% 的中性蒙层。历史筛选标签和深色浮动目录用正文色，以便与下方内容区分。
 
-WebKit 在 `frosted` 模式下让历史筛选、活动与先例、设置、卡片／乐曲统计目录以及卡面、书下曲、生日提示框跳过 `data-ui-static-fallback` 与 `.ui-static-corner-skin`。其中四类大面板将纯外投影（`--ui-glass-shadow-prominent-outer`，不含 `inset`）留在无模糊、无 `isolation: isolate` 的宿主上（复用严格内切于 `superellipse(1.5)` 的原生 `--ui-static-radius` 36／32／28px 以避免阴影外沿探出），而将 `backdrop-filter`、72% 填色与离线连续圆角多边形 `clip-path: var(--ui-static-clip-fill)`／`var(--ui-static-clip-stroke-1)` 放在无外阴影的 `::before`／`::after`（`inset: -1px`），从而在真实 iOS WebKit 上同时保留完整外阴影、连续圆角与边到边零偏移模糊（规避 `box-shadow` 合成层外扩导致的 `CABackdropLayer` 偏移）。三类活动悬浮提示框（`.card-detail-tooltip`、`.tooltip-content`、`.birthday-info-popover`，原生 14px 圆角）与乐曲页曲名提示框（`.song-image-title-toast`，10px 圆角）在 WebKit `frosted` 模式下采用同一阴影／模糊分离结构：宿主保留 `border` 与外阴影（`backdrop-filter: none`、`isolation: auto`、`background: transparent`），无阴影的 `::before`（`inset: 0; z-index: -1; border-radius: inherit`）承接 `--ui-tooltip-surface-bg` 与 `blur(14px)`，防止提示框外阴影同样引发 `CABackdropLayer` 偏移。显式 `data-ui-static-paint` 仍按预设绘制。普通卡片、预测编辑器抽屉及 Chromium 的 `corner-shape` 和 SVG 折射路径保持原样。
+WebKit 在 `frosted` 模式下让历史筛选、活动与先例、设置、卡片／乐曲统计目录以及卡面、书下曲、生日提示框跳过 `data-ui-static-fallback` 与 `.ui-static-corner-skin`。其中四类大面板将纯外投影（`--ui-glass-shadow-prominent-outer`，不含 `inset`）留在无模糊、无 `isolation: isolate` 的宿主上（复用严格内切于 `superellipse(1.5)` 的原生 `--ui-static-radius` 36／32／28px 以避免阴影外沿探出），而将 `backdrop-filter`、72% 填色与离线连续圆角多边形 `clip-path: var(--ui-static-clip-fill)`／`var(--ui-static-clip-stroke-1)` 放在无外阴影的 `::before`／`::after`（`inset: -1px`），从而在真实 iOS WebKit 上同时保留完整外阴影、连续圆角与边到边零偏移模糊（规避 `box-shadow` 合成层外扩导致的 `CABackdropLayer` 偏移）。三类活动悬浮提示框（`.card-detail-tooltip`、`.tooltip-content`、`.birthday-info-popover`，原生 14px 圆角）与乐曲页曲名提示框（`.song-image-title-toast`，10px 圆角）在 WebKit `frosted` 模式下采用同一阴影／模糊分离结构：宿主保留 `border` 与外阴影（`backdrop-filter: none`、`isolation: auto`、`background: transparent`），无阴影的 `::before`（`inset: 0; z-index: -1; border-radius: inherit`）承接 `--ui-tooltip-surface-bg` 与 `blur(14px)`，防止提示框外阴影同样引发 `CABackdropLayer` 偏移。显式 `data-ui-static-paint` 仍按预设绘制。普通卡片及 Chromium 的 `corner-shape` 和 SVG 折射路径保持原样。
 
-四类面板与 `.filter-bar` 一样使用宿主 `border-radius`、背景、边框、投影和 `backdrop-filter`，光泽与 1px 亮边继承宿主圆角。默认半径 24px，宽度 ≤900px 时为 22px，≤520px 时为 20px。面板保留 72% 底色，静止时使用 6px 模糊。三类活动提示框统一使用 14px 圆角和 14px 模糊，沿用各主题的渐变、边框和阴影。
+预测编辑器和玻璃模态框在 `frosted` 模式也将外阴影留在透明宿主上。生成器离线计算连续圆角，`::before` 承担底色、磨砂和填充轮廓，`::after` 用奇偶多边形绘制 1px 亮边。减少动态效果时仍显示材质层。
+
+| 表面 | 外投影与轮廓 | 磨砂与边缘 |
+|---|---|---|
+| 手机底部抽屉 `.predict-drawer.is-mobile-sheet` | `--ui-glass-shadow-prominent-outer`，`sheet` 上角 36px，底部直角 | 保留抽屉原透光度及 6px 模糊，仅顶部外延 1px。平移和拖拽时保留磨砂 |
+| 宽屏侧栏 `.predict-drawer:not(.is-mobile-sheet)` | `--ui-glass-shadow-refractive-outer`，`panel` 36px | 四边外延 1px，2px 模糊与 `editor-lens-bevel.svg` 共用底层，反光图不外扩 |
+| 更新日志、导出状态及预测切换确认框 | `--ui-glass-shadow-modal-outer`，`panel` 按断点取 36／32／28px | 四边外延 1px，30px 模糊。导出失败、成功、警告分别用红、绿、琥珀色描边。更新日志内层保留 15px 内边距和独立滚动 |
+
+切换对比度或透明度偏好时，静态圆角指令只同步已挂载且允许切换绘制方式的玻璃浮层。进入 `frosted` 时移除指令自建的回退皮肤和标记，退出时按浏览器的连续圆角能力恢复。隐藏或缓存的实例也参与同步，卸载时注销。显式 `data-ui-static-paint` 沿用指定绘制方式。
 
 Chromium 生成玻璃 SVG 位移图时，先用视口边界判定表面是否有可见尺寸，再优先读取未缩放的布局宽高。弹层入场、目录展开和按压缩放期间，位移图与静止边框盒保持对齐。
 

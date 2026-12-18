@@ -110,9 +110,11 @@
 
   /* Both engines paint the baked rim once. Chromium keeps a single live
      displacement pass, without full-panel RGB/scatter/reflection compositing. */
+  :global(:root[data-ui-glass-mode='refractive'] .predict-drawer[data-ui-glass-rendering='single-pass']::before) {
+    background: none;
+  }
   :global(:root:is([data-ui-glass-mode='refractive'], [data-ui-glass-mode='frosted']) .predict-drawer[data-ui-glass-rendering='single-pass']::before) {
     display: block;
-    background: none;
     border: 72px solid transparent;
     border-image: url('/ui/corners/editor-lens-bevel.svg') 72 fill / 72px / 0 stretch;
     -webkit-mask: none;

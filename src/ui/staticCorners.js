@@ -1,8 +1,10 @@
 import { splitCssWords, staticBorderPaint, staticShadowPresence } from './staticCornerPaint.js';
 
 const states = new WeakMap();
+const glassOverlays = new Set();
 const FROSTED_NATIVE_GLASS_SELECTOR =
-  '.filter-panel, .precedent-panel, .app-settings-panel, .stats-nav, .card-detail-tooltip, .tooltip-content, .birthday-info-popover';
+  '.filter-panel, .precedent-panel, .app-settings-panel, .stats-nav, .card-detail-tooltip, .tooltip-content, .birthday-info-popover, ' +
+  '.predict-drawer, .app-update-modal, .app-screenshot-modal, .predict-switch-dialog-card';
 const isPaint = name => /^(background(?:-|$)|(?:-webkit-)?backdrop-filter$)/.test(name);
 const isBorder = name => name.startsWith('border') && !name.includes('radius');
 
@@ -15,7 +17,7 @@ export function getStaticCornerPaintElement(element) {
 
 // Presets and paint rules are compiled into CSS. Only declared inline paint is
 // forwarded here: no computed styles, layout reads, DOM observers or frame loops.
-export function ensureStaticCornerSkin(element) {
+export function ensureStaticCornerSkin(element, owner) {
   let skin = [...element.children].find(child => child.classList.contains('ui-static-corner-skin'));
   if (!skin) {
     skin = element.ownerDocument.createElement(element.tagName === 'TABLE' ? 'caption' : 'span');
@@ -23,6 +25,7 @@ export function ensureStaticCornerSkin(element) {
     skin.setAttribute('aria-hidden', 'true');
     for (const attribute of element.attributes) if (attribute.name.startsWith('data-v-')) skin.setAttribute(attribute.name, '');
     element.appendChild(skin);
+    if (owner) owner.skin = skin;
   }
   return skin;
 }
@@ -30,7 +33,8 @@ export function ensureStaticCornerSkin(element) {
 function updatePaint(element) {
   const state = states.get(element);
   if (!state) return;
-  const skin = state.fallback ? ensureStaticCornerSkin(element) : null;
+  if (state.nativeGlass) return;
+  const skin = state.fallback ? ensureStaticCornerSkin(element, state) : null;
   const properties = {};
   const paint = {};
   const uniform = new Set();
@@ -65,21 +69,52 @@ function updatePaint(element) {
   }
 }
 
+function syncFallbackMode(element) {
+  const state = states.get(element);
+  const forcePaint = element.hasAttribute('data-ui-static-paint');
+  const nativeGlass = !forcePaint && glassOverlays.has(element) &&
+    element.ownerDocument.documentElement.dataset.uiGlassMode === 'frosted';
+  const fallback = !nativeGlass &&
+    (forcePaint || !element.ownerDocument.defaultView.CSS?.supports?.('corner-shape', 'superellipse(1.5)'));
+  if (state.fallback === fallback && state.nativeGlass === nativeGlass) return;
+  state.nativeGlass = nativeGlass;
+  state.fallback = fallback;
+  if (fallback) {
+    if (!element.hasAttribute('data-ui-static-fallback')) {
+      element.setAttribute('data-ui-static-fallback', '');
+      state.ownsFallback = true;
+    }
+  } else if (nativeGlass) {
+    if (state.ownsFallback) element.removeAttribute('data-ui-static-fallback');
+    state.ownsFallback = false;
+    if (state.skin?.parentElement === element) state.skin.remove();
+    state.skin = null;
+    for (const name of state.properties) element.style.removeProperty(name);
+    state.properties.clear();
+    state.paint.clear();
+  }
+  updatePaint(element);
+}
+
+// A media preference can change without a Vue update, even while a cached
+// overlay is detached. Only register overlays that can switch paint paths.
+export function syncStaticCornersGlassMode() {
+  for (const element of glassOverlays) syncFallbackMode(element);
+}
+
 export const staticCornersDirective = {
   mounted(element) {
-    // A masked child can shift or lose its backdrop on iOS. Explicit paint
-    // presets still need their compiled contours, even on a glass surface.
-    const forcePaint = element.hasAttribute('data-ui-static-paint');
-    const isFrostedNativeGlass = element.ownerDocument.documentElement.dataset.uiGlassMode === 'frosted' &&
-      !forcePaint && element.matches(FROSTED_NATIVE_GLASS_SELECTOR);
-    const fallback = !isFrostedNativeGlass &&
-      (forcePaint || !element.ownerDocument.defaultView.CSS?.supports?.('corner-shape', 'superellipse(1.5)'));
-    states.set(element, { fallback, properties: new Set(), paint: new Set() });
-    if (fallback) element.setAttribute('data-ui-static-fallback', '');
-    updatePaint(element);
+    if (!element.hasAttribute('data-ui-static-paint') && element.matches(FROSTED_NATIVE_GLASS_SELECTOR)) {
+      glassOverlays.add(element);
+    }
+    states.set(element, { properties: new Set(), paint: new Set() });
+    syncFallbackMode(element);
   },
   updated: updatePaint,
-  beforeUnmount(element) { states.delete(element); }
+  beforeUnmount(element) {
+    glassOverlays.delete(element);
+    states.delete(element);
+  }
 };
 
 export const staticCornersPlugin = {

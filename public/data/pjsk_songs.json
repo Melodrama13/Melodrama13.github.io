@@ -27463,6 +27463,14 @@
         ]
       },
       {
+        "vocal_id": 2054,
+        "type": "another_vocal",
+        "released_at": "2026/12/18",
+        "characters": [
+          "日野森志步"
+        ]
+      },
+      {
         "vocal_id": 2111,
         "type": "streaming_live",
         "released_at": "",
@@ -34313,6 +34321,38 @@
           "宵崎奏",
           "朝比奈真冬",
           "东云绘名",
+          "晓山瑞希"
+        ]
+      },
+      {
+        "vocal_id": 2148,
+        "type": "another_vocal",
+        "released_at": "2026/12/18",
+        "characters": [
+          "宵崎奏"
+        ]
+      },
+      {
+        "vocal_id": 2149,
+        "type": "another_vocal",
+        "released_at": "2026/12/18",
+        "characters": [
+          "朝比奈真冬"
+        ]
+      },
+      {
+        "vocal_id": 2150,
+        "type": "another_vocal",
+        "released_at": "2026/12/18",
+        "characters": [
+          "东云绘名"
+        ]
+      },
+      {
+        "vocal_id": 2151,
+        "type": "another_vocal",
+        "released_at": "2026/12/18",
+        "characters": [
           "晓山瑞希"
         ]
       },
