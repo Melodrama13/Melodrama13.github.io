@@ -1,4 +1,3 @@
-import { sampleStaticCornerOptics } from './staticCornerOptics.js';
 import { syncStaticCornersGlassMode } from './staticCorners.js';
 
 /*!
@@ -40,6 +39,25 @@ const mountedSurfaceRefreshers = new Set();
 const registeredGlassSurfaces = new Set();
 let nextFilterId = 0;
 let nextSurfaceId = 0;
+let loadedCornerOpticsSampler = null;
+let cornerOpticsPromise = null;
+let frostedClipsPromise = null;
+
+export function ensureStaticCornerOptics() {
+  return cornerOpticsPromise ??= import('./staticCornerOptics.js').then(module => {
+    loadedCornerOpticsSampler = module.sampleStaticCornerOptics;
+    refreshMountedSurfaces();
+  }).catch(() => {
+    // Keep CSS frost until a later rebuild can retry the optional chunk.
+    cornerOpticsPromise = null;
+  });
+}
+
+function ensureFrostedCornerClips() {
+  return frostedClipsPromise ??= import('../styles/static-corner-frosted-clips.generated.css').catch(() => {
+    frostedClipsPromise = null;
+  });
+}
 
 export function isChromiumEngine(navigatorLike = {}) {
   const brands = navigatorLike?.userAgentData?.brands;
@@ -97,7 +115,10 @@ export function installLiquidGlassEnvironment({
         root.dataset.uiGlassMotion = 'full';
       });
     } finally {
-      if (root.dataset.uiGlassMode !== previousMode) syncStaticCornersGlassMode();
+      const mode = root.dataset.uiGlassMode;
+      if (mode === LIQUID_GLASS_MODES.refractive) void ensureStaticCornerOptics();
+      if (mode === LIQUID_GLASS_MODES.frosted) void ensureFrostedCornerClips();
+      if (mode !== previousMode) syncStaticCornersGlassMode();
       refreshMountedSurfaces();
     }
   };
@@ -106,7 +127,8 @@ export function installLiquidGlassEnvironment({
     addMediaListener(reducedTransparencyQuery, update),
     addMediaListener(forcedColorsQuery, update),
     addMediaListener(increasedContrastQuery, update),
-    addMediaListener(reducedMotionQuery, update)
+    addMediaListener(reducedMotionQuery, update),
+    addMediaListener(getMediaQuery(windowLike, '(hover: none)'), update)
   ];
   let cleanedUp = false;
 
@@ -129,7 +151,8 @@ export function buildLiquidGlassDisplacement({
   radius,
   viewportWidth,
   viewportHeight,
-  config = GLASS_PRESET
+  config = GLASS_PRESET,
+  cornerSampler = loadedCornerOpticsSampler
 }) {
   const surfaceWidth = Math.max(1, Number(width) || 0);
   const surfaceHeight = Math.max(1, Number(height) || 0);
@@ -170,7 +193,7 @@ export function buildLiquidGlassDisplacement({
       const outside = Math.hypot(Math.max(tx, 0), Math.max(ty, 0));
       const inside = Math.min(Math.max(tx, ty), 0);
       const cornerSample = staticCornerSpec
-        ? sampleStaticCornerOptics(staticCornerSpec, (px + 0.5) / supersample, (py + 0.5) / supersample)
+        ? cornerSampler(staticCornerSpec, (px + 0.5) / supersample, (py + 0.5) / supersample)
         : null;
       const distPx = cornerSample ? Math.max(0, cornerSample.distance)
         : Math.max(-(outside + inside - sampledRadius), 0) / supersample;
@@ -340,10 +363,12 @@ function createGlassSurfaceLifecycle(element) {
   let pressure = 0;
   let pressureTarget = 0;
   let pressureTime = 0;
+  let refractionEnabled = false;
+  let pointerEnabled = false;
 
   const animatePressure = (time = 0) => {
     pressureFrame = null;
-    if (!active) return;
+    if (!refractionEnabled) return;
     const reduced = documentLike?.documentElement?.dataset?.uiGlassMotion === 'reduced';
     const elapsed = pressureTime ? Math.min(64, Math.max(0, time - pressureTime)) : 16;
     pressureTime = time;
@@ -358,6 +383,7 @@ function createGlassSurfaceLifecycle(element) {
   };
 
   const updatePressure = () => {
+    if (!refractionEnabled) return;
     pressureTarget = element.getAttribute?.('data-ui-glass-pressed') === 'true' ? 1 : 0;
     if (pressureFrame === null) {
       pressureTime = 0;
@@ -379,7 +405,7 @@ function createGlassSurfaceLifecycle(element) {
 
   const rebuild = () => {
     rebuildFrame = null;
-    if (!active) return;
+    if (!refractionEnabled) return;
     if (element.getAttribute?.('data-ui-glass-defer-rebuild') === 'true') return;
     try {
       const bounds = readBounds(element);
@@ -392,16 +418,12 @@ function createGlassSurfaceLifecycle(element) {
         bounds.height = Math.round(offsetHeight);
       }
 
-      setStyleProperty(element, '--ui-glass-surface-width', `${bounds.width}px`);
-      setStyleProperty(element, '--ui-glass-surface-height', `${bounds.height}px`);
-
-      if (!canUseRefraction(windowLike, documentLike)) {
-        clearRefraction();
-        return;
-      }
-
       const radius = resolveBorderRadius(element, windowLike, bounds.width, bounds.height);
       const config = resolveLiquidGlassConfig(element, windowLike);
+      if (Number.isFinite(config.cornerCurve) && !loadedCornerOpticsSampler) {
+        void ensureStaticCornerOptics();
+        return;
+      }
       const geometryKey = JSON.stringify([bounds.width, bounds.height, radius, windowLike?.innerWidth, windowLike?.innerHeight, config]);
       // A retained editor can hide and reappear at the same size. Check
       // before calculating the pixel field, rather than after that work.
@@ -432,13 +454,15 @@ function createGlassSurfaceLifecycle(element) {
   };
 
   const scheduleRebuild = () => {
-    if (!active) return;
+    if (!refractionEnabled) return;
     if (rebuildFrame !== null) runSafely(() => cancelFrame(rebuildFrame));
     rebuildFrame = requestFrame(rebuild);
   };
 
   const refreshSurface = () => {
     if (!active) return;
+    syncSurfaceCapabilities();
+    if (!refractionEnabled) return;
     if (rebuildFrame !== null) runSafely(() => cancelFrame(rebuildFrame));
     rebuildFrame = null;
     rebuild();
@@ -474,7 +498,7 @@ function createGlassSurfaceLifecycle(element) {
   };
 
   const onWindowResize = () => {
-    if (!active) return;
+    if (!refractionEnabled) return;
     if (resizeTimer !== null) globalThis.clearTimeout?.(resizeTimer);
     resizeTimer = globalThis.setTimeout?.(() => {
       resizeTimer = null;
@@ -482,46 +506,29 @@ function createGlassSurfaceLifecycle(element) {
     }, 180) ?? null;
   };
 
-  const suspend = () => {
-    if (!active) return;
-    active = false;
-    mountedSurfaceRefreshers.delete(refreshSurface);
+  const setPointerEnabled = (enabled) => {
+    if (enabled === pointerEnabled) return;
+    pointerEnabled = enabled;
+    if (enabled) {
+      element.addEventListener?.('pointermove', onPointerMove);
+      element.addEventListener?.('pointerleave', onPointerLeave);
+      return;
+    }
     for (const step of [
       () => element.removeEventListener?.('pointermove', onPointerMove),
       () => element.removeEventListener?.('pointerleave', onPointerLeave),
-      () => resizeObserver?.disconnect(),
-      () => pressureObserver?.disconnect(),
-      () => pressureFrame !== null && cancelFrame(pressureFrame),
-      () => windowLike?.removeEventListener?.('resize', onWindowResize),
-      () => resizeTimer !== null && globalThis.clearTimeout?.(resizeTimer),
       () => pointerFrame !== null && cancelFrame(pointerFrame),
-      () => rebuildFrame !== null && cancelFrame(rebuildFrame),
-      releaseCurrentFilter,
-      () => element.removeAttribute?.('data-liquid-glass-interactive'),
-      () => setBackdropFilter(element, ''),
       () => element.style?.removeProperty?.('--ui-glass-pointer-x'),
-      () => element.style?.removeProperty?.('--ui-glass-pointer-y'),
-      () => element.style?.removeProperty?.('--ui-glass-surface-width'),
-      () => element.style?.removeProperty?.('--ui-glass-surface-height')
+      () => element.style?.removeProperty?.('--ui-glass-pointer-y')
     ]) runSafely(step);
     pointer = null;
     pointerFrame = null;
-    rebuildFrame = null;
-    resizeTimer = null;
-    resizeObserver = null;
-    pressureObserver = null;
-    pressureFrame = null;
   };
 
-  const resume = () => {
-    if (destroyed) return false;
-    if (element?.isConnected === false) return true;
-    if (active) return true;
-    active = true;
-    try {
-      element.setAttribute?.('data-liquid-glass-interactive', '');
-      element.addEventListener?.('pointermove', onPointerMove);
-      element.addEventListener?.('pointerleave', onPointerLeave);
+  const setRefractionEnabled = (enabled) => {
+    if (enabled === refractionEnabled) return;
+    refractionEnabled = enabled;
+    if (enabled) {
       if (typeof globalThis.ResizeObserver === 'function') {
         resizeObserver = new globalThis.ResizeObserver(scheduleRebuild);
         resizeObserver.observe(element);
@@ -533,6 +540,47 @@ function createGlassSurfaceLifecycle(element) {
         pressureObserver.observe(element, { attributes: true, attributeFilter: ['data-ui-glass-pressed'] });
       }
       windowLike?.addEventListener?.('resize', onWindowResize, { passive: true });
+      return;
+    }
+    for (const step of [
+      () => resizeObserver?.disconnect(),
+      () => pressureObserver?.disconnect(),
+      () => pressureFrame !== null && cancelFrame(pressureFrame),
+      () => windowLike?.removeEventListener?.('resize', onWindowResize),
+      () => resizeTimer !== null && globalThis.clearTimeout?.(resizeTimer),
+      () => rebuildFrame !== null && cancelFrame(rebuildFrame)
+    ]) runSafely(step);
+    clearRefraction();
+    rebuildFrame = null;
+    resizeTimer = null;
+    resizeObserver = null;
+    pressureObserver = null;
+    pressureFrame = null;
+    pressure = pressureTarget = pressureTime = 0;
+  };
+
+  const syncSurfaceCapabilities = () => {
+    const mode = documentLike?.documentElement?.dataset?.uiGlassMode;
+    setRefractionEnabled(active && canUseRefraction(windowLike, documentLike));
+    setPointerEnabled(active && mode !== LIQUID_GLASS_MODES.opaque && !isHoverNone(windowLike));
+  };
+
+  const suspend = () => {
+    if (!active) return;
+    active = false;
+    mountedSurfaceRefreshers.delete(refreshSurface);
+    syncSurfaceCapabilities();
+    runSafely(() => element.removeAttribute?.('data-liquid-glass-interactive'));
+  };
+
+  const resume = () => {
+    if (destroyed) return false;
+    if (element?.isConnected === false) return true;
+    if (active) return true;
+    active = true;
+    try {
+      element.setAttribute?.('data-liquid-glass-interactive', '');
+      syncSurfaceCapabilities();
       mountedSurfaceRefreshers.add(refreshSurface);
       scheduleRebuild();
       return true;
@@ -609,6 +657,10 @@ function runSafely(action) {
   } catch {
     return undefined;
   }
+}
+
+function isHoverNone(windowLike) {
+  return Boolean(getMediaQuery(windowLike, '(hover: none)')?.matches);
 }
 
 function canUseRefraction(windowLike, documentLike) {

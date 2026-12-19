@@ -84,6 +84,14 @@ const loadPublicData = async () => {
     // Resource snapshots include the order and must validate before storage cleanup.
     cleanupLegacyPublicDataLocalStorageCache();
 
+    const cacheMeta = readPublicDataCacheMeta();
+    const expectCurrentCacheHit = !ports.versionUpdates.isLocalDev
+      && Boolean(ports.versionUpdates.currentPublicDataVersion)
+      && cacheMeta?.dataVersion === ports.versionUpdates.currentPublicDataVersion;
+    const networkFetchPromise = expectCurrentCacheHit ? null : fetchPublicDataTexts();
+    // Cache lookup can outlast the request or supersede it. Observe early
+    // failures now, but keep the original promise for the normal error path.
+    networkFetchPromise?.catch(() => {});
     const cachedPublicData = await readCachedPublicDataTexts();
     let cachedPublicDataTexts = null;
     if (cachedPublicData?.texts) {
@@ -105,7 +113,7 @@ const loadPublicData = async () => {
       return;
     }
 
-    const publicDataTexts = await fetchPublicDataTexts();
+    const publicDataTexts = await (networkFetchPromise ?? fetchPublicDataTexts());
     if (!arePublicDataTextsEqual(cachedPublicDataTexts, publicDataTexts)) {
       const loadedPublicData = parsePublicDataTexts(publicDataTexts);
       applyLoadedAppData(loadedPublicData);
