@@ -1,6 +1,13 @@
 import { ref, computed, watch, nextTick } from "vue";
 import { createScrollNavigator, notifyScrollPositionChange } from "../../composables/scrollNavigation.js";
 
+const tabTitles = {
+  history: '历史活动一览',
+  stats: '统计面板',
+  songs: '乐曲统计',
+  specialPredict: '特殊预测生成器'
+};
+
 /** Owns application tab navigation with per-instance state and explicit peer interfaces. */
 export function useAppTabNavigation(ports = {}) {
 const historyJumpEventId = ref(null);
@@ -93,6 +100,12 @@ const handleStatsJumpToEvent = (eventId) => {
   setCurrentTab('history');
 };
 const connectAppTabNavigation = () => {
+watch(ports.tabCatalog.currentTab, tab => {
+  if (typeof document !== 'undefined' && tabTitles[tab]) {
+    document.title = `${tabTitles[tab]} · pjsk-planner`;
+  }
+}, { immediate: true });
+
 watch(ports.tabCatalog.currentTab, async (nextTab, prevTab) => {
   contentNavigator.cancel();
   if (nextTab === 'specialPredict') {

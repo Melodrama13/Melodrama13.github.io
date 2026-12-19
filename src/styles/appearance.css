@@ -726,6 +726,14 @@
   color: var(--ui-appearance-secondary);
 }
 
+:root[data-theme='dark'] .app-data-loading-error {
+  color: #fda4af;
+}
+:root[data-theme='dark'] .app-data-retry {
+  background-color: #5eead4;
+  color: #102033;
+}
+
 :root[data-theme='dark'] .app-data-loader,
 :root[data-theme='dark'] .btn-group button:disabled:not(.active),
 :root[data-theme='dark'] .btn-group-sm button:disabled:not(.active),

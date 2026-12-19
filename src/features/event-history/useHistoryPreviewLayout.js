@@ -126,7 +126,39 @@ const clampPreviewConfigPanelPos = (x, y) => {
   };
 };
 
+// A new gesture takes over the previous one, including a change of input type.
+let activeInteraction = null;
+const stopAllPreviewInteractions = () => activeInteraction?.stop();
+
+const bindPreviewInteraction = (move, stop, touch = false) => {
+  stopAllPreviewInteractions();
+  activeInteraction = { move, stop, touch };
+  if (touch) {
+    window.addEventListener('touchmove', move, { passive: false });
+    window.addEventListener('touchend', stop);
+    window.addEventListener('touchcancel', stop);
+  } else {
+    window.addEventListener('mousemove', move);
+    window.addEventListener('mouseup', stop);
+  }
+};
+
+const releasePreviewInteraction = (stop) => {
+  if (activeInteraction?.stop !== stop) return;
+  const { move, touch } = activeInteraction;
+  activeInteraction = null;
+  if (touch) {
+    window.removeEventListener('touchmove', move);
+    window.removeEventListener('touchend', stop);
+    window.removeEventListener('touchcancel', stop);
+  } else {
+    window.removeEventListener('mousemove', move);
+    window.removeEventListener('mouseup', stop);
+  }
+};
+
 const stopDragPreviewConfig = () => {
+  releasePreviewInteraction(stopDragPreviewConfig);
   previewConfigDragState.value = { dragging: false, offsetX: 0, offsetY: 0 };
 };
 
@@ -139,6 +171,7 @@ const startDragPreviewConfig = (event) => {
   const curX = Number.isFinite(previewConfigPanelPos.value.x) ? previewConfigPanelPos.value.x : rect.left;
   const curY = Number.isFinite(previewConfigPanelPos.value.y) ? previewConfigPanelPos.value.y : rect.top;
   previewConfigPanelPos.value = { x: curX, y: curY };
+  bindPreviewInteraction(handleDragPreviewConfig, stopDragPreviewConfig);
   previewConfigDragState.value = {
     dragging: true,
     offsetX: event.clientX - curX,
@@ -157,6 +190,7 @@ const startDragPreviewConfigTouch = (event) => {
   const curX = Number.isFinite(previewConfigPanelPos.value.x) ? previewConfigPanelPos.value.x : rect.left;
   const curY = Number.isFinite(previewConfigPanelPos.value.y) ? previewConfigPanelPos.value.y : rect.top;
   previewConfigPanelPos.value = { x: curX, y: curY };
+  bindPreviewInteraction(handleDragPreviewConfigTouch, stopDragPreviewConfig, true);
   previewConfigDragState.value = {
     dragging: true,
     offsetX: t.clientX - curX,
@@ -324,6 +358,7 @@ const clampPreviewPanelPosition = (panelId) => {
 const startDragPreview = (panelId, event) => {
   bringPreviewPanelToFront(panelId);
   const current = previewPanelState.value[panelId] || getPreviewDefaultState(0);
+  bindPreviewInteraction(handleDragPreview, stopDragPreview);
   previewDragState.value = {
     dragging: true,
     panelId,
@@ -337,6 +372,7 @@ const startDragPreviewTouch = (panelId, event) => {
   if (!t) return;
   bringPreviewPanelToFront(panelId);
   const current = previewPanelState.value[panelId] || getPreviewDefaultState(0);
+  bindPreviewInteraction(handleDragPreviewTouch, stopDragPreview, true);
   previewDragState.value = {
     dragging: true,
     panelId,
@@ -346,16 +382,19 @@ const startDragPreviewTouch = (panelId, event) => {
 };
 
 const stopDragPreview = () => {
+  releasePreviewInteraction(stopDragPreview);
   previewDragState.value = { dragging: false, panelId: '', offsetX: 0, offsetY: 0 };
 };
 
 const stopResizePreview = () => {
+  releasePreviewInteraction(stopResizePreview);
   previewResizeState.value = { resizing: false, panelId: '', startX: 0, startY: 0, startScale: 1 };
 };
 
 const startResizePreview = (panelId, event) => {
   bringPreviewPanelToFront(panelId);
   const current = previewPanelState.value[panelId] || { scale: 1 };
+  bindPreviewInteraction(handleResizePreview, stopResizePreview);
   previewResizeState.value = {
     resizing: true,
     panelId,
@@ -370,6 +409,7 @@ const startResizePreviewTouch = (panelId, event) => {
   if (!t) return;
   bringPreviewPanelToFront(panelId);
   const current = previewPanelState.value[panelId] || { scale: 1 };
+  bindPreviewInteraction(handleResizePreviewTouch, stopResizePreview, true);
   previewResizeState.value = {
     resizing: true,
     panelId,
@@ -526,6 +566,7 @@ return {
   clampPreviewPanelPosition,
   handleDragPreviewConfig,
   stopDragPreviewConfig,
+  stopAllPreviewInteractions,
   handleDragPreviewConfigTouch,
   handleDragPreview,
   handleResizePreview,

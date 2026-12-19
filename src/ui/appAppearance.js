@@ -11,6 +11,7 @@ export function connectAppAppearance(settings, environment = {}) {
     const theme = appearance === 'dark' || (appearance === 'system' && systemAppearance?.matches) ? 'dark' : 'light';
     root.dataset.theme = theme;
     root.style.colorScheme = theme;
+    documentLike.querySelector?.('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#101624' : '#f8fbff');
   };
   const stop = watch(settings.appearance, apply, { immediate: true, flush: 'sync' });
   systemAppearance?.addEventListener?.('change', apply);

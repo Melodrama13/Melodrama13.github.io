@@ -186,14 +186,32 @@ export function createPublicDataRepository({ dataVersion, isDevelopment, updateK
     }
   };
 
-  const fetchPublicDataTexts = async () => {
+  const fetchPublicDataTexts = async (options = {}) => {
+    const {
+      fetchImpl = fetch,
+      maxRetries = 2,
+      retryDelays = [350, 900],
+      sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
+    } = options;
     const pairs = await Promise.all(DATA_RESOURCE_DEFS.map(async (resource) => {
       const requestUrl = isLocalDev
         ? `${resource.url}?dev=${Date.now()}`
         : buildVersionedPublicDataUrl(resource.url);
-      const response = await fetch(requestUrl, isLocalDev ? { cache: 'no-store' } : undefined);
-      if (!response.ok) throw new Error(`Failed to load ${resource.url}`);
-      return [resource.key, await response.text()];
+      for (let attempt = 0; ; attempt++) {
+        let response;
+        try {
+          response = await fetchImpl(requestUrl, isLocalDev ? { cache: 'no-store' } : undefined);
+          if (response.ok) return [resource.key, await response.text()];
+        } catch (error) {
+          if (attempt >= maxRetries) throw error;
+        }
+        if (response && !response.ok) {
+          const { status } = response;
+          const transient = status === 408 || status === 429 || (status >= 500 && status < 600);
+          if (!transient || attempt >= maxRetries) throw new Error(`Failed to load ${resource.url} (HTTP ${status})`);
+        }
+        await sleep(retryDelays[attempt] ?? retryDelays.at(-1) ?? 0);
+      }
     }));
     return Object.fromEntries(pairs);
   };

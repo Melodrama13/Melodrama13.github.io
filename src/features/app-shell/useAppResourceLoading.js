@@ -76,8 +76,8 @@ const schedulePublicDataCacheWrite = (resourceTexts) => {
   const timer = window.setTimeout(writeWhenIdle, 450);
   cancelScheduledPublicDataCacheWrite = () => window.clearTimeout(timer);
 };
-const connectAppResourceMount = () => {
-onMounted(async () => {
+const loadPublicData = async () => {
+  appDataLoadFailed.value = false;
   try {
     ports.predictionSources.loadPredictionSources();
 
@@ -120,8 +120,17 @@ onMounted(async () => {
     }
     console.error("加载失败:", e);
   }
-});
 };
+
+let pendingLoad = null;
+const retryLoadPublicData = () => {
+  if (!pendingLoad) {
+    pendingLoad = loadPublicData().finally(() => { pendingLoad = null; });
+  }
+  return pendingLoad;
+};
+
+const connectAppResourceMount = () => onMounted(retryLoadPublicData);
 return {
 get cancelScheduledPublicDataCacheWrite() { return cancelScheduledPublicDataCacheWrite; }, set cancelScheduledPublicDataCacheWrite(value) { cancelScheduledPublicDataCacheWrite = value; },
 historyData,
@@ -147,6 +156,7 @@ fetchPublicDataTexts,
 parsePublicDataTexts,
 applyLoadedAppData,
 schedulePublicDataCacheWrite,
+retryLoadPublicData,
 connectAppResourceMount
 };
 }

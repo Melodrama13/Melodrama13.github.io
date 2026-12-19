@@ -17,7 +17,8 @@ const publicDataFiles = [
   'public/data/pjsk_songs.json',
   'public/data/pjsk_characters.json',
   'public/data/pjsk_nuigurumi.json',
-  'public/data/pjsk_wl_chapters.json'
+  'public/data/pjsk_wl_chapters.json',
+  'public/data/pjsk_preview.json'
 ]
 const codeReleaseNotes = [
   '修复了部分bug。',

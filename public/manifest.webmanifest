@@ -1,0 +1,17 @@
+{
+  "name": "pjsk-planner — 世界计划活动预测与卡曲统计",
+  "short_name": "pjsk-planner",
+  "lang": "zh-CN",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#f8fbff",
+  "background_color": "#f8fbff",
+  "icons": [
+    {
+      "src": "/elements/rarity_birthday.png",
+      "sizes": "72x70",
+      "type": "image/png"
+    }
+  ]
+}
