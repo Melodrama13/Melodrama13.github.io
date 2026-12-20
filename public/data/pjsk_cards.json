@@ -21154,32 +21154,32 @@
     "Bundle": "res014_no059"
   },
   {
-    "CardID": "-",
+    "CardID": "1512",
     "Name": "镜音铃",
     "Affiliation": "vs",
-    "CardName": "-",
+    "CardName": "Happy Anniversary！！2026",
     "Rarity": "birthday",
     "Type": "birthday",
-    "Attribute": "-",
+    "Attribute": "Mysterious",
     "Skill": "birthday",
     "EventID": "birth_rin6",
     "GachaID": "birth_rin6",
     "Date": "2026/12/23",
-    "Bundle": ""
+    "Bundle": "res022_no059"
   },
   {
-    "CardID": "-",
+    "CardID": "1513",
     "Name": "镜音连",
     "Affiliation": "vs",
-    "CardName": "-",
+    "CardName": "Happy Anniversary！！2026",
     "Rarity": "birthday",
     "Type": "birthday",
-    "Attribute": "-",
+    "Attribute": "Cute",
     "Skill": "birthday",
     "EventID": "birth_len6",
     "GachaID": "birth_len6",
     "Date": "2026/12/23",
-    "Bundle": ""
+    "Bundle": "res023_no060"
   },
   {
     "CardID": "-",

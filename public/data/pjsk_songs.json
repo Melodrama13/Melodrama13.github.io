@@ -4158,6 +4158,15 @@
           "初音未来",
           "KAITO"
         ]
+      },
+      {
+        "vocal_id": 2161,
+        "type": "streaming_live",
+        "released_at": "",
+        "characters": [
+          "KAITO",
+          "草薙宁宁"
+        ]
       }
     ]
   },
@@ -7939,6 +7948,15 @@
         "type": "another_vocal",
         "released_at": "2022/8/31",
         "characters": [
+          "日野森雫"
+        ]
+      },
+      {
+        "vocal_id": 2159,
+        "type": "streaming_live",
+        "released_at": "",
+        "characters": [
+          "星乃一歌",
           "日野森雫"
         ]
       }
@@ -12939,6 +12957,15 @@
         "characters": [
           "MEIKO"
         ]
+      },
+      {
+        "vocal_id": 2152,
+        "type": "streaming_live",
+        "released_at": "",
+        "characters": [
+          "日野森雫",
+          "宵崎奏"
+        ]
       }
     ]
   },
@@ -14342,6 +14369,18 @@
         "characters": [
           "日野森志步"
         ]
+      },
+      {
+        "vocal_id": 2157,
+        "type": "streaming_live",
+        "released_at": "",
+        "characters": [
+          "巡音流歌",
+          "星乃一歌",
+          "望月穗波",
+          "日野森雫",
+          "草薙宁宁"
+        ]
       }
     ]
   },
@@ -14897,6 +14936,15 @@
           "KAITO",
           "初音未来"
         ]
+      },
+      {
+        "vocal_id": 2154,
+        "type": "streaming_live",
+        "released_at": "",
+        "characters": [
+          "巡音流歌",
+          "KAITO"
+        ]
       }
     ]
   },
@@ -15386,6 +15434,16 @@
         "released_at": "2023/10/31",
         "characters": [
           "神代类"
+        ]
+      },
+      {
+        "vocal_id": 2155,
+        "type": "streaming_live",
+        "released_at": "",
+        "characters": [
+          "星乃一歌",
+          "草薙宁宁",
+          "朝比奈真冬"
         ]
       }
     ]
@@ -17896,6 +17954,16 @@
         "type": "another_vocal",
         "released_at": "2025/4/30",
         "characters": [
+          "朝比奈真冬"
+        ]
+      },
+      {
+        "vocal_id": 2162,
+        "type": "streaming_live",
+        "released_at": "",
+        "characters": [
+          "望月穗波",
+          "宵崎奏",
           "朝比奈真冬"
         ]
       }
@@ -23818,6 +23886,17 @@
         "characters": [
           "初音未来"
         ]
+      },
+      {
+        "vocal_id": 2164,
+        "type": "streaming_live",
+        "released_at": "",
+        "characters": [
+          "星乃一歌",
+          "望月穗波",
+          "日野森雫",
+          "宵崎奏"
+        ]
       }
     ]
   },
@@ -24121,6 +24200,15 @@
         "type": "another_vocal",
         "released_at": "2026/5/8",
         "characters": [
+          "青柳冬弥"
+        ]
+      },
+      {
+        "vocal_id": 2153,
+        "type": "streaming_live",
+        "released_at": "",
+        "characters": [
+          "望月穗波",
           "青柳冬弥"
         ]
       }
@@ -27329,6 +27417,17 @@
           "东云绘名",
           "晓山瑞希"
         ]
+      },
+      {
+        "vocal_id": 2156,
+        "type": "streaming_live",
+        "released_at": "",
+        "characters": [
+          "KAITO",
+          "青柳冬弥",
+          "宵崎奏",
+          "朝比奈真冬"
+        ]
       }
     ]
   },
@@ -28314,6 +28413,22 @@
         "released_at": "2025/1/29",
         "characters": [
           "ALLユニット"
+        ]
+      },
+      {
+        "vocal_id": 2158,
+        "type": "streaming_live",
+        "released_at": "",
+        "characters": [
+          "巡音流歌",
+          "KAITO",
+          "星乃一歌",
+          "望月穗波",
+          "日野森雫",
+          "青柳冬弥",
+          "草薙宁宁",
+          "宵崎奏",
+          "朝比奈真冬"
         ]
       }
     ]
@@ -31115,6 +31230,15 @@
           "小豆泽心羽",
           "白石杏",
           "东云彰人",
+          "青柳冬弥"
+        ]
+      },
+      {
+        "vocal_id": 2160,
+        "type": "streaming_live",
+        "released_at": "",
+        "characters": [
+          "巡音流歌",
           "青柳冬弥"
         ]
       }
@@ -35576,6 +35700,18 @@
           "草薙宁宁",
           "神代类"
         ]
+      },
+      {
+        "vocal_id": 2163,
+        "type": "streaming_live",
+        "released_at": "",
+        "characters": [
+          "巡音流歌",
+          "KAITO",
+          "青柳冬弥",
+          "草薙宁宁",
+          "朝比奈真冬"
+        ]
       }
     ]
   },
@@ -36375,6 +36511,42 @@
         "released_at": "2026/11/20",
         "characters": [
           "镜音铃"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 778,
+    "title": "キラー（REMIX）",
+    "pronunciation": "きらー りみっくす",
+    "composer": "夏代孝明",
+    "lyricist": "夏代孝明",
+    "arranger": "cosMo@暴走P",
+    "isNewlyWrittenMusic": true,
+    "releaseDate": "2026-12-21 15:00:00",
+    "categories": [
+      "image"
+    ],
+    "units": [
+      "all",
+      "vs",
+      "vocaloid"
+    ],
+    "difficulties": {
+      "easy": 9,
+      "normal": 15,
+      "hard": 24,
+      "expert": 28,
+      "master": "33+",
+      "append": 35
+    },
+    "vocals": [
+      {
+        "vocal_id": 1335,
+        "type": "original_song",
+        "released_at": "2026/12/21",
+        "characters": [
+          "初音未来"
         ]
       }
     ]
