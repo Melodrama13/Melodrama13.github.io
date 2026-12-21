@@ -197,6 +197,23 @@ const toggleBirthdayInfo = (row) => {
 
 const isBirthdayInfoOpen = (row) => openedBirthdayInfoKey.value === makeBirthdayInfoKey(row);
 
+function positionBirthdayInfo(popup) {
+  const row = popup.closest('.birthday-row');
+  if (!row) return;
+  const anchor = row.getBoundingClientRect();
+  const edges = getTooltipViewportEdges();
+  const above = anchor.top - edges.top - 8;
+  const below = edges.bottom - anchor.bottom - 8;
+  // Keep centered anchors opening downward. Scroll inside the surface on short screens.
+  const flip = below < popup.querySelector('.birthday-scroll').scrollHeight + 2 && above > below;
+  // The fixed mobile dock sits above the history list and can cover its last lines.
+  const dock = document.querySelector('.mobile-bottom-controls')?.getBoundingClientRect();
+  const bottom = dock?.height ? Math.min(edges.bottom, dock.top - 8) : edges.bottom;
+  const room = flip ? above : bottom - anchor.bottom - 8;
+  popup.classList.toggle('is-flipped-up', flip);
+  popup.style.setProperty('--birthday-room', Math.max(0, Math.floor(room) - 2) + 'px');
+}
+
 const handleTooltipGlobalPointerDown = (event) => {
   const target = event?.target;
   if (!(target instanceof Element)) {
@@ -293,6 +310,7 @@ return {
   handleCardTooltipEnter,
   handleSongTooltipEnter,
   toggleBirthdayInfo,
+  positionBirthdayInfo,
   isBirthdayInfoOpen,
   clearTooltipRaisedEvent,
   toggleCardTooltip,

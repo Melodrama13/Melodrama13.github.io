@@ -117,7 +117,7 @@
           :id="row.id"
           data-feature-view="birthday-row" data-feature-page="history" class="birthday-row"
           :class="{ 'is-open': isBirthdayInfoOpen(row) }"
-          :style="{ backgroundColor: getBirthdayRowTint(row.name) }"
+          :style="{ backgroundColor: getBirthdayRowTint(row.name), '--birthday-color': getCharColor(row.name) }"
           role="button"
           tabindex="0"
           :aria-expanded="isBirthdayInfoOpen(row)"
@@ -126,6 +126,8 @@
           @keydown.space.self.prevent="toggleBirthdayInfo(row)"
         >
           <HistoryBirthdayRowContent
+  :clock="clock"
+  :is-vs="isVirtualSinger(row.name)"
   :formatting="formatting"
   :tooltips="tooltips"
   :presentation="presentation"

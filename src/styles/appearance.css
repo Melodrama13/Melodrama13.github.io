@@ -237,7 +237,6 @@
 :root[data-theme='dark'] .fes-total-attr-num,
 :root[data-theme='dark'] .pjsk-stats,
 :root[data-theme='dark'] .jump-link,
-:root[data-theme='dark'] .birthday-info-title,
 :root[data-theme='dark'] .preview-label,
 :root[data-theme='dark'] .event-title,
 :root[data-theme='dark'] .card-detail-tooltip,
@@ -385,7 +384,6 @@
 :root[data-theme='dark'] .year-stats-total,
 :root[data-theme='dark'] .year-stats-date,
 :root[data-theme='dark'] .year-stats-empty,
-:root[data-theme='dark'] .birthday-info-meta,
 :root[data-theme='dark'] .preview-date,
 :root[data-theme='dark'] .row-label,
 :root[data-theme='dark'] .panel-reset-btn,
@@ -620,7 +618,6 @@
 :root[data-theme='dark'] .preview-daily-score-cell.is-cfes,
 :root[data-theme='dark'] .preview-char-attr-card,
 :root[data-theme='dark'] .birthday-row,
-:root[data-theme='dark'] .birthday-info-card,
 :root[data-theme='dark'] .predict-switch-dialog-icon,
 :root[data-theme='dark'] .predict-switch-dialog-btn,
 :root[data-theme='dark'] .close-btn,
@@ -693,7 +690,6 @@
 :root[data-theme='dark'] .compact-tip:active::after,
 :root[data-theme='dark'] .compact-tip:focus-visible::after,
 :root[data-theme='dark'] .preview-festival-perm,
-:root[data-theme='dark'] .birthday-info-card,
 :root[data-theme='dark'] .pool-disable-popover,
 :root[data-theme='dark'] .special-lock-inner,
 :root[data-theme='dark'] .special-action-btn:not(:disabled):hover,
@@ -1159,4 +1155,41 @@
     color: CanvasText;
     background: Canvas;
   }
+}
+
+.birthday-row {
+  --birthday-surface: var(--ui-tooltip-surface-bg);
+  --birthday-ink: #182337;
+  --birthday-muted: #48566c;
+  --birthday-line: rgba(71, 85, 105, 0.12);
+  --birthday-base: #fff;
+  --birthday-glow: 10%;
+}
+
+:root[data-theme='dark'] .birthday-row {
+  --birthday-ink: #f2f6ff;
+  --birthday-muted: #c2cede;
+  --birthday-line: rgba(205, 219, 241, 0.14);
+  --birthday-base: #273344;
+  --birthday-glow: 14%;
+}
+
+.birthday-info-popover {
+  --birthday-accent: var(--birthday-light-bar);
+  --birthday-today-ink: var(--birthday-light-text);
+}
+
+:root[data-theme='dark'] .birthday-info-popover {
+  --birthday-accent: var(--birthday-dark-bar);
+  --birthday-today-ink: var(--birthday-dark-text);
+}
+
+:root[data-theme='dark'] .birthday-track.future .birthday-rail i {
+  opacity: .74;
+}
+
+/* Keep small schedule text legible over saturated artwork on WebKit. */
+:root[data-ui-glass-mode='frosted'] .birthday-info-popover {
+  --birthday-tint: color-mix(in srgb, var(--birthday-base) 56%, transparent);
+  --ui-tooltip-surface-bg: linear-gradient(var(--birthday-tint), var(--birthday-tint)), var(--birthday-surface);
 }
