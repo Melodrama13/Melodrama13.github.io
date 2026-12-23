@@ -1081,7 +1081,10 @@ button:not(:disabled):active, :global([data-feature-page="history"] :is(button:n
   box-sizing: border-box;
 }
 
-.birthday-row:active, :global([data-feature-page="history"] :is(.birthday-row:active)), :global(:is(.birthday-row:active)[data-feature-page="history"]) {
+/* Pressing or dragging inside the popup also activates its parent row. */
+.birthday-row:not(.is-open):active,
+:global([data-feature-page="history"] .birthday-row:not(.is-open):active),
+:global(.birthday-row:not(.is-open):active[data-feature-page="history"]) {
   filter: brightness(0.92);
 }
 
@@ -1090,6 +1093,7 @@ button:not(:disabled):active, :global([data-feature-page="history"] :is(button:n
 }
 
 .birthday-row.is-open, :global([data-feature-page="history"] :is(.birthday-row.is-open)), :global(:is(.birthday-row.is-open)[data-feature-page="history"]) {
+  -webkit-tap-highlight-color: transparent;
   /* Static corners isolate each row; raise the owner, as for event previews. */
   z-index: 4;
   box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12);
@@ -1143,6 +1147,10 @@ button:not(:disabled):active, :global([data-feature-page="history"] :is(button:n
   -webkit-backdrop-filter: var(--ui-tooltip-surface-filter);
   backdrop-filter: var(--ui-tooltip-surface-filter);
   box-shadow: var(--ui-tooltip-surface-shadow);
+}
+
+:global(.birthday-info-popover button:not(:disabled):active) {
+  filter: none;
 }
 
 :global(.birthday-row .birthday-info-popover.is-flipped-up) {
