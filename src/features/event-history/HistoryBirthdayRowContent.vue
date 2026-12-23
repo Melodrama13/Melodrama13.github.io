@@ -15,8 +15,10 @@
   </div>
   <UiSurfaceTransition kind="feedback">
     <div v-if="isBirthdayInfoOpen(row)" ref="popup" class="birthday-info-popover" :style="paletteStyle"
-      @click.stop @wheel.stop.passive @touchmove.stop.passive>
-      <div class="birthday-scroll">
+      @click.stop @wheel.stop.passive>
+      <div class="birthday-scroll"
+        @touchstart.stop.passive="startScroll" @touchmove.stop="moveScroll"
+        @touchend.stop.passive="endScroll" @touchcancel.stop.passive="endScroll">
         <header class="birthday-header">
           <CardArtwork
             class="birthday-info-card"
@@ -119,6 +121,35 @@ const hint = computed(() => {
   return track?.hint ?? (schedule.value.modern ? '百景入选及限时商品等以当期公告为准' : '限时商品等以当期公告为准');
 });
 
+// A nested scroller in the history list can miss the native pan on iOS.
+// Handle only single-finger vertical drags that the browser hasn't taken over.
+let drag = null;
+function startScroll(event) {
+  const panel = event.currentTarget;
+  const touch = event.touches[0];
+  drag = event.touches.length === 1 && panel.scrollHeight > panel.clientHeight
+    ? { x: touch.clientX, y: touch.clientY, top: panel.scrollTop, active: false }
+    : null;
+}
+function endScroll() {
+  drag = null;
+}
+function moveScroll(event) {
+  if (!drag) return;
+  if (!event.cancelable || event.touches.length !== 1) return endScroll();
+  const panel = event.currentTarget;
+  const touch = event.touches[0];
+  const dy = drag.y - touch.clientY;
+  if (!drag.active) {
+    const dx = drag.x - touch.clientX;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 5) return;
+    if (Math.abs(dx) >= Math.abs(dy) || panel.scrollTop !== drag.top) return endScroll();
+    drag.active = true;
+  }
+  event.preventDefault();
+  panel.scrollTop = drag.top + dy;
+}
+
 const popup = ref(null);
 watch(popup, (element, _, onCleanup) => {
   selectedTrack.value = null;
@@ -126,7 +157,12 @@ watch(popup, (element, _, onCleanup) => {
   const place = () => positionBirthdayInfo(element);
   place();
   window.addEventListener('resize', place);
-  onCleanup(() => window.removeEventListener('resize', place));
+  window.visualViewport?.addEventListener('resize', place);
+  onCleanup(() => {
+    endScroll();
+    window.removeEventListener('resize', place);
+    window.visualViewport?.removeEventListener('resize', place);
+  });
 }, { flush: 'post' });
 </script>
 
@@ -145,6 +181,8 @@ watch(popup, (element, _, onCleanup) => {
   --label: 76px;
   max-height: var(--birthday-room, 80vh);
   overflow-y: auto;
+  touch-action: pan-y pinch-zoom;
+  -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
   padding: 11px 14px;
   box-sizing: border-box;

@@ -202,6 +202,12 @@ function positionBirthdayInfo(popup) {
   if (!row) return;
   const anchor = row.getBoundingClientRect();
   const edges = getTooltipViewportEdges();
+  // Safari's toolbars can shrink the visible area without resizing the list.
+  const viewport = window.visualViewport;
+  if (viewport) {
+    edges.top = Math.max(edges.top, viewport.offsetTop + 8);
+    edges.bottom = Math.min(edges.bottom, viewport.offsetTop + viewport.height - 8);
+  }
   const above = anchor.top - edges.top - 8;
   const below = edges.bottom - anchor.bottom - 8;
   // Keep centered anchors opening downward. Scroll inside the surface on short screens.
