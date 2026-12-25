@@ -37596,6 +37596,42 @@
     ]
   },
   {
+    "id": 827,
+    "title": "まるで二重振り子のセカイ！",
+    "pronunciation": "まるでにじゅうふりこのせかい",
+    "composer": "霧四面体",
+    "lyricist": "霧四面体",
+    "arranger": "霧四面体",
+    "isNewlyWrittenMusic": false,
+    "releaseDate": "2026-12-26 15:00:00",
+    "categories": [
+      "image"
+    ],
+    "units": [
+      "all",
+      "vs",
+      "vocaloid"
+    ],
+    "difficulties": {
+      "easy": 9,
+      "normal": 15,
+      "hard": 24,
+      "expert": 31,
+      "master": 34,
+      "append": 37
+    },
+    "vocals": [
+      {
+        "vocal_id": 1871,
+        "type": "original_song",
+        "released_at": "2026/12/26",
+        "characters": [
+          "初音未来"
+        ]
+      }
+    ]
+  },
+  {
     "id": 828,
     "title": "プレデター",
     "pronunciation": "ぷれでたー",
@@ -37762,6 +37798,41 @@
           "天马司",
           "凤笑梦",
           "草薙宁宁"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 856,
+    "title": "BOSS",
+    "pronunciation": "ぼす",
+    "composer": "NIL",
+    "lyricist": "NIL",
+    "arranger": "NIL",
+    "isNewlyWrittenMusic": false,
+    "releaseDate": "2026-12-29 15:00:00",
+    "categories": [
+      "image"
+    ],
+    "units": [
+      "all",
+      "vs",
+      "vocaloid"
+    ],
+    "difficulties": {
+      "easy": 7,
+      "normal": 12,
+      "hard": 18,
+      "expert": 24,
+      "master": 30
+    },
+    "vocals": [
+      {
+        "vocal_id": 1900,
+        "type": "original_song",
+        "released_at": "2026/12/29",
+        "characters": [
+          "KAITO"
         ]
       }
     ]
