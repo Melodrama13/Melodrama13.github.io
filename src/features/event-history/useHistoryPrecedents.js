@@ -51,7 +51,11 @@ export function useHistoryPrecedents(ports) {
   const milestoneRules = reactive(normalizeMilestoneRules());
   let triggerElement = null;
   const catalog = computed(() => buildPrecedentCatalog({
-    events: ports.props.allEvents,
+    // Same-singer evidence builds its jacket URL from song_id directly.
+    events: ports.songMedia ? ports.props.allEvents.map(event =>
+      event.song_id && !ports.songMedia.getSongByEvent(event) ? { ...event, song_id: '', song_alias: '' } : event
+    ) : ports.props.allEvents,
+    includeOfficialRevealed: Boolean(ports.includeOfficialRevealed),
     cards: ports.props.allBaseCards,
     characters: ports.props.allCharacters,
     now: ports.clock.spoilerNow.value,
@@ -213,7 +217,7 @@ export function useHistoryPrecedents(ports) {
   const open = (event, id) => {
     dismissTransientOverlays();
     hasOpened.value = true;
-    triggerElement = event?.currentTarget instanceof HTMLElement ? event.currentTarget : null;
+    triggerElement = typeof HTMLElement !== 'undefined' && event?.currentTarget instanceof HTMLElement ? event.currentTarget : null;
     ports.filtering.showFilter.value = false;
     if (id !== undefined) {
       selectedEventId.value = String(id);

@@ -33,7 +33,9 @@ function quantitySnapshots(catalog, metric, options) {
   const snapshots = [];
   let cursor = 0;
   for (let index = 0; index < events.length; index++) {
-    const source = events[index], boundary = Math.min(+catalog.now + 1, events[index + 1]?.timestamp ?? Infinity);
+    const source = events[index];
+    const horizon = Math.max(+catalog.now, source.timestamp);
+    const boundary = Math.min(horizon + 1, events[index + 1]?.timestamp ?? Infinity);
     const changes = [];
     let timestamp = source.timestamp;
     while (cursor < entries.length && entries[cursor].timestamp < boundary) {

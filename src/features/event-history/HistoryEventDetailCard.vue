@@ -55,6 +55,7 @@ const faces = computed(() => {
 .event-detail-skill-name { display: inline-block; padding: 2px 6px; border-radius: 999px; background: color-mix(in srgb, var(--precedent-accent) 10%, var(--event-detail-surface-fill)); color: var(--precedent-accent); font-size: 0.75rem; line-height: 1.45; font-weight: 700; white-space: nowrap; }
 .event-detail-card-name { margin: 0; text-align: center; font-size: 0.75rem; line-height: 1.5; color: var(--precedent-muted); overflow-wrap: anywhere; }
 .event-detail-card-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px 10px; margin: 0; font-size: 0.625rem; line-height: 1.5; color: var(--precedent-muted); font-variant-numeric: tabular-nums; }
+.event-detail-card-meta > span { white-space: nowrap; }
 @container history-precedent (max-width: 768px) {
   .event-detail-card-faces { max-width: 156px; }
 }

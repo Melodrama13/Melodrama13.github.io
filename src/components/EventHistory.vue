@@ -231,6 +231,8 @@ const clock = useHistoryClock({
 const precedents = useHistoryPrecedents({
   props,
   clock,
+  includeOfficialRevealed: true,
+  get songMedia() { return songMedia; },
   get filtering() { return filtering; },
   get navigation() { return navigation; },
 });

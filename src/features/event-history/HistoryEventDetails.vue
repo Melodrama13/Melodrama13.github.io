@@ -1,15 +1,6 @@
 <template>
   <section v-if="details" class="history-event-details" :data-event-id="event.id" :style="{ '--event-detail-tint': themeColor }" aria-label="活动详情">
-    <header class="event-detail-overview event-detail-surface ui-liquid-glass ui-liquid-glass--chip" :class="{ 'has-banner': event.banner, 'has-unit-logo': unitLogo }">
-        <img v-if="event.banner" class="event-detail-banner" :src="`/${bannerImageFailed ? 'chibi_s' : 'chibi'}/${presentation.getCharAbbr(event.banner)}.webp`" :alt="`Ban 主：${event.banner}`" :title="`Ban 主：${event.banner}`" @error="bannerImageFailed = true" />
-        <div class="event-detail-heading-copy"><div class="event-detail-eyebrow"><span>#{{ event.id }}</span><span v-if="event.event_type" class="event-detail-type event-detail-surface ui-liquid-glass ui-liquid-glass--chip" :data-event-type="event.event_type" :style="presentation.getEditorSeriesStyle(event, { glass: true })" :title="classification"><span class="event-detail-type-full">{{ classification }}</span><span class="event-detail-type-compact">{{ compactClassification }}</span></span><span v-if="event.festival" class="event-detail-festival event-detail-surface ui-liquid-glass ui-liquid-glass--chip">{{ event.festival }}</span></div>
-          <h3>{{ event.event_title || event.event_type || '活动名称未收录' }}</h3>
-        </div>
-        <img v-if="unitLogo" class="event-detail-unit-logo" :src="unitLogo" :alt="event.unit" :title="event.unit" />
-        <img v-if="unitLogo" class="event-detail-unit-mark" :src="`/elements/unit_mini_${event.unit.toLowerCase()}.png`" :alt="event.unit" :title="event.unit" />
-        <img v-if="attributeLabels[event.event_attribute]" class="event-detail-attribute" :src="`/elements/attr_${event.event_attribute.toLowerCase()}_v1.png`" :alt="attributeLabels[event.event_attribute]" :title="attributeLabels[event.event_attribute]" />
-        <div class="event-detail-period" aria-label="活动时间（UTC+8）"><CalendarDays :size="14" aria-hidden="true" /><time :datetime="period.start.dateTime">{{ period.start.date || '未收录' }}<span v-if="period.start.time"> {{ period.start.time }}</span></time><span aria-label="至">–</span><time :datetime="period.end.dateTime">{{ period.end.date || '未收录' }}<span v-if="period.end.time"> {{ period.end.time }}</span></time><small>UTC+8</small></div>
-    </header>
+    <HistoryEventOverviewHeader :event="event" :presentation="presentation" :attribute-labels="attributeLabels" />
 
     <HistoryWorldLinkChapters v-if="isWorldLink" :event-id="event.id" :characters="characters" :presentation="presentation" />
 
@@ -35,29 +26,17 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
-import { CalendarDays, Layers, RotateCcw } from 'lucide-vue-next';
+import { computed } from 'vue';
+import { Layers, RotateCcw } from 'lucide-vue-next';
+import HistoryEventOverviewHeader from './HistoryEventOverviewHeader.vue';
 import HistoryEventDetailCard from './HistoryEventDetailCard.vue';
 import HistoryEventSongDetails from './HistoryEventSongDetails.vue';
 import HistoryWorldLinkChapters from './HistoryWorldLinkChapters.vue';
-import { UNIT_TITLE_LOGO_MAP } from '../song-stats/songDisplayConstants.js';
-import { getHistoryEventPeriod } from './useHistoryFormatting.js';
 const props = defineProps({ details: { type: Object, default: null }, presentation: { type: Object, required: true },
   cardMedia: { type: Object, required: true }, songMedia: { type: Object, required: true }, characters: { type: Array, default: () => [] }, attributeLabels: { type: Object, required: true } });
 const event = computed(() => props.details?.event || {});
 const isWorldLink = computed(() => /world\s*link|^wl(?:终章)?$/i.test(String(event.value.event_type || '')));
-const classification = computed(() => {
-  if (event.value.event_type === '总集篇') return event.value.unit ? `总集篇 · ${String(event.value.unit).toUpperCase()}` : '总集篇';
-  const series = ['箱活', '混活'].includes(event.value.event_type) || isWorldLink.value ? props.presentation.formatSeries(event.value) : '';
-  return series ? `${event.value.event_type} · ${series}` : event.value.event_type;
-});
-const compactClassification = computed(() => event.value.event_type === '总集篇' ? classification.value
-  : ['箱活', '混活'].includes(event.value.event_type) || isWorldLink.value
-    ? props.presentation.formatSeries(event.value) || event.value.event_type : event.value.event_type);
-const unitLogo = computed(() => UNIT_TITLE_LOGO_MAP[String(event.value.unit || '').toLowerCase()] || '');
 const themeColor = computed(() => event.value.banner ? props.presentation.getCharColor(event.value.banner) : event.value.unit ? props.presentation.getUnitColor(event.value.unit) : 'var(--precedent-accent)');
-const period = computed(() => getHistoryEventPeriod(event.value));
-const bannerImageFailed = ref(false);
 const showReruns = computed(() => /限定|联动/.test(String(event.value.gacha_type || '')));
 const reruns = computed(() => ['rerun1', 'rerun2'].map((key, index) => ({ key, label: `第${index === 0 ? '一' : '二'}次复刻`, date: event.value[key] })).filter(item => item.date && item.date !== '-'));
 </script>

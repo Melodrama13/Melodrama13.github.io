@@ -96,7 +96,7 @@
 .precedent-categories button span { opacity: 0.75; font-variant-numeric: tabular-nums; }
 .precedent-results { margin-top: 15px; padding-top: 12px; border-top: 1px solid var(--ui-control-border); }
 .precedent-results-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 20px; font-size: 0.72rem; color: var(--precedent-muted); }
-.precedent-results-heading > span:first-child { display: inline-flex; align-items: center; gap: 7px; color: var(--precedent-ink); font-weight: 700; font-size: 0.78rem; }
+.precedent-results-heading > span:first-child { display: inline-flex; align-items: center; gap: 7px; color: var(--precedent-ink); font-weight: 700; font-size: 0.78rem; white-space: nowrap; }
 .precedent-results-heading small { font-size: 0.7rem; color: var(--precedent-muted); font-weight: 400; }
 .precedent-result-group + .precedent-result-group { margin-top: 14px; }
 .precedent-pending { color: var(--precedent-accent); font-size: 0.7rem; }
@@ -129,7 +129,7 @@
 .precedent-grade-dot, .precedent-grade-legend i { display: inline-block; flex: 0 0 auto; width: 6px; height: 6px; border-radius: 50%; background: var(--precedent-grade-color); }
 .precedent-record-tag .precedent-grade-dot { margin-inline-end: 2px; }
 .precedent-grade-legend { display: inline-flex; align-items: center; gap: 10px; font-size: 0.6875rem; }
-.precedent-grade-legend > span { display: inline-flex; align-items: center; gap: 4px; }
+.precedent-grade-legend > span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .precedent-record-copy p { font-size: 0.75rem; margin: 4px 0 0; line-height: 1.5; color: var(--precedent-muted); }
 .precedent-record-copy .precedent-record-advance { display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 8px; font-size: 0.75rem; }
 .precedent-record-advance strong { color: var(--precedent-accent); font-weight: 600; white-space: nowrap; }

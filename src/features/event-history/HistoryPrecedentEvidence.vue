@@ -113,10 +113,10 @@ const eventShortLabel = event => props.presentation.formatSeriesCompact(event).t
 .precedent-evidence-connector::after { right: -1px; background: var(--precedent-accent); }
 .precedent-endpoint-fallback { display: grid; place-items: center; width: var(--precedent-card-size); max-width: 100%; aspect-ratio: 1; }
 .precedent-endpoint-fallback img { width: 42px; height: 42px; object-fit: contain; }
-.precedent-endpoint-jump { display: inline-flex; align-items: center; justify-content: center; gap: 3px; max-width: 100%; min-height: 24px; padding: 1px 6px; border: 1px solid var(--ui-control-border); border-radius: 999px; color: var(--precedent-accent); background: var(--precedent-surface-fill); font-family: inherit; font-size: 0.75rem; cursor: pointer; }
+.precedent-endpoint-jump { display: inline-flex; align-items: center; justify-content: center; gap: 3px; max-width: 100%; min-height: 24px; padding: 1px 6px; border: 1px solid var(--ui-control-border); border-radius: 999px; color: var(--precedent-accent); background: var(--precedent-surface-fill); font-family: inherit; font-size: 0.75rem; cursor: pointer; white-space: nowrap; }
 .precedent-evidence-endpoint > time { margin-top: 2px; font-size: 0.6875rem; line-height: 1.25; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .precedent-reward-breakdown, .precedent-evidence-scopes { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
-.precedent-reward-breakdown > span, .precedent-evidence-scopes > span { display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 7px; border-radius: 999px; background: var(--precedent-surface-fill); font-size: 0.66rem; }
+.precedent-reward-breakdown > span, .precedent-evidence-scopes > span { display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 7px; border-radius: 999px; background: var(--precedent-surface-fill); font-size: 0.66rem; white-space: nowrap; }
 .precedent-reward-breakdown strong { color: var(--precedent-ink); font-size: 0.78rem; font-variant-numeric: tabular-nums; }
 .precedent-detail-note { margin: 7px 0; font-size: 0.69rem; line-height: 1.5; color: var(--precedent-muted); }
 .precedent-outfit-activities { display: grid; gap: 9px; margin: 7px 0 0; padding: 0; list-style: none; }

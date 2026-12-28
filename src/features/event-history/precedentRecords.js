@@ -9,19 +9,31 @@ export const PRECEDENT_SKILL_LABELS = { p_score: 'P 分', score_up: '普分', ac
 const eventKey = value => String(value ?? '').trim().replace(/^0$/, 'ori');
 const baseName = value => String(value || '').trim().split(' ')[0];
 
-export function isPrecedentEventAvailable(event, now = new Date()) {
+export function hasOfficialEventTitle(event) {
+  if (!event || event.isPredict === true) return false;
+  const title = Object.prototype.hasOwnProperty.call(event, 'source_event_title')
+    ? event.source_event_title
+    : event.event_title;
+  return String(title || '').trim().length > 0;
+}
+
+export function isPrecedentEventAvailable(event, now = new Date(), { includeOfficialRevealed = false } = {}) {
+  if (!event || event.isPredict === true) return false;
   const gate = getEventStartGate(event) || getCardImageReleaseGate(event?.start_date);
-  return !event?.isPredict && Boolean(gate && gate <= now);
+  if (!gate) return false;
+  if (gate <= now) return true;
+  return Boolean(includeOfficialRevealed) && hasOfficialEventTitle(event);
 }
 
 /** Keep four-star query streams stable; the broader ledger supplies staircase milestones. */
-export function buildPrecedentCatalog({ events = [], cards = [], characters = [], now = new Date(), scheduleOrder = null, songs = [] }) {
+export function buildPrecedentCatalog({ events = [], cards = [], characters = [], now = new Date(),
+  scheduleOrder = null, songs = [], includeOfficialRevealed = false }) {
   const characterByName = new Map(characters.map(character => [character.zh_name, character]));
   const eventById = new Map();
   for (const event of events) {
-    if (!isPrecedentEventAvailable(event, now)) continue;
+    if (!isPrecedentEventAvailable(event, now, { includeOfficialRevealed })) continue;
     const gate = getEventStartGate(event) || getCardImageReleaseGate(event.start_date);
-    if (!gate || gate > now) continue;
+    if (!gate) continue;
     eventById.set(eventKey(event.id), { event, timestamp: gate.getTime(), cards: [], allCards: [], pendingUp: [] });
   }
   const seen = new Set();
@@ -39,7 +51,8 @@ export function buildPrecedentCatalog({ events = [], cards = [], characters = []
     if (!id || seen.has(id) || card.isPredict || !['1', '2', '3', '4', 'birthday'].includes(String(card.Rarity))
       || !characterByName.has(name) || !source || !gate) continue;
     const timestamp = Math.max(source.timestamp, gate.getTime());
-    if (timestamp > now.getTime()) {
+    const announced = includeOfficialRevealed && !source.event.isPersonalCardSource && hasOfficialEventTitle(source.event);
+    if (timestamp > now.getTime() && !announced) {
       if (String(card.Rarity) === '4') source.pendingUp.push({ timestamp, fes: isPoolFesCard(card) });
       continue;
     }
