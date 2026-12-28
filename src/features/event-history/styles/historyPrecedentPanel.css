@@ -21,6 +21,13 @@
   text-align: left;
   touch-action: pan-y pinch-zoom;
 }
+/* In frosted mode this layer is the whole surface, even with reduced motion. */
+:root[data-ui-glass-mode='frosted'] .precedent-panel.ui-liquid-glass--prominent[data-ui-static-corner]:not([data-ui-static-fallback])::before {
+  display: block;
+}
+:root[data-ui-glass-mode='frosted'] .precedent-panel.needs-solid-backdrop[data-ui-static-corner]:not([data-ui-static-fallback])::before {
+  background-color: var(--ui-glass-fallback-bg);
+}
 .precedent-panel:focus { outline: none; }
 .precedent-header { display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-bottom: 1px solid var(--ui-control-border); }
 .precedent-header h2 { display: flex; align-items: center; gap: 8px; margin: 0 auto 0 0; font-size: 0.96rem; font-weight: 750; white-space: nowrap; }
@@ -71,6 +78,17 @@
 .precedent-primary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 7px 20px; border: 1px solid var(--ui-shell-active-border); border-radius: 999px; background: var(--ui-shell-active-bg); color: white; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
 .precedent-validation { margin: 10px 0 0; font-size: 0.75rem; color: var(--precedent-ink); }
 .precedent-event-picker { display: grid; gap: 12px; }
+.precedent-event-picker-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; min-width: 0; grid-column: 1 / -1; }
+.precedent-export-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 36px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--precedent-accent) 35%, var(--ui-control-border));
+  background: var(--precedent-surface-fill); color: color-mix(in srgb, var(--precedent-accent) 48%, var(--precedent-ink));
+  font-family: inherit; font-size: 0.75rem; font-weight: 650; line-height: 1; cursor: pointer;
+}
+.precedent-export-btn:disabled { opacity: 0.5; cursor: default; }
+.precedent-export-shell .precedent-results { margin: 0; padding: 0; border: 0; }
+.precedent-export-shell .precedent-record-list { row-gap: 0; }
+.precedent-export-shell .precedent-record-list :deep(.precedent-export-band) { display: grid; grid-column: 1 / -1; grid-template-columns: inherit; column-gap: inherit; align-items: start; padding-top: 12px; }
 .precedent-event-picker.is-details { grid-template-columns: minmax(0, 1fr); margin-bottom: 16px; }
 .precedent-categories { display: flex; flex-wrap: wrap; gap: 6px; }
 .precedent-categories button { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--ui-control-border); color: var(--precedent-muted); background: var(--precedent-surface-fill); font-size: 0.72rem; cursor: pointer; }
@@ -189,6 +207,7 @@
   .precedent-panel { --precedent-field-scale: 0.8125; --precedent-field-height: 30px; inset-block-start: calc(100% + 6px); border-radius: 18px; }
   .precedent-header h2 > svg { width: 16px; height: 16px; }
   .precedent-scroll { padding: 10px; }
+  .precedent-export-btn { height: 30px; padding-inline: 10px; }
   .precedent-rule-types { gap: 5px; margin-bottom: 9px; }
   .precedent-rule-types button { flex: 1; min-height: 32px; padding: 5px 7px; font-size: 0.73rem; }
   .precedent-basic-fields, .precedent-basic-fields.is-lineup { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -239,11 +258,11 @@
 /* Follow the panel's available space, including resized windows and browser zoom. */
 @container history-precedent (min-width: 760px) {
   .precedent-event-picker { grid-template-columns: minmax(220px, 1fr) auto; align-items: center; }
-  .precedent-event-picker > select, .precedent-categories { min-width: 0; }
+  .precedent-categories { min-width: 0; grid-column: 1 / -1; }
   .precedent-event-picker .precedent-record-rules { grid-column: 1 / -1; margin-top: 0; }
   .precedent-record-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .precedent-record-list.is-single { grid-template-columns: minmax(0, 1fr); }
-  .precedent-record-list.is-single > .precedent-record { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); align-items: center; gap: 9px 20px; }
+  .precedent-record-list.is-single .precedent-record { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); align-items: center; gap: 9px 20px; }
   .precedent-record-list.is-single .precedent-checkpoints { margin-top: 0; padding: 0 0 0 14px; border-top: 0; border-left: 1px solid var(--precedent-divider); }
   .precedent-record-list.is-single .precedent-evidence { grid-column: 1 / -1; margin-top: 0; }
   .precedent-record-list.is-single .precedent-period-windows { grid-column: 1 / -1; margin-top: 0; }

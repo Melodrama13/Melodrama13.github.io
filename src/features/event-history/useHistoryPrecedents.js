@@ -44,6 +44,8 @@ export function useHistoryPrecedents(ports) {
   const appliedRules = ref('');
   const resetSearch = () => { hasSearched.value = false; result.value = { records: [], totalRecords: 0 }; };
   const visibleCount = ref(5);
+  const captureExpandAll = ref(false);
+  const setCaptureExpandAll = value => { captureExpandAll.value = Boolean(value); };
   const selectedEventOverride = ref(null);
   const milestoneFilter = ref('all');
   const milestoneRules = reactive(normalizeMilestoneRules());
@@ -135,7 +137,8 @@ export function useHistoryPrecedents(ports) {
   const milestoneRecords = computed(() => milestoneIndex.value.get(String(selectedEventId.value).replace(/^0$/, 'ori')) || []);
   const records = computed(() => mode.value === 'event' ? milestoneRecords.value : result.value.records);
   const filteredRecords = computed(() => mode.value !== 'event' || milestoneFilter.value === 'all' ? records.value : records.value.filter(record => record.category === milestoneFilter.value));
-  const visibleRecords = computed(() => filteredRecords.value.slice(0, visibleCount.value));
+  const visibleRecords = computed(() => captureExpandAll.value && mode.value === 'event'
+    ? filteredRecords.value : filteredRecords.value.slice(0, visibleCount.value));
   const recordSections = computed(() => {
     if (mode.value === 'search' && !hasSearched.value) return [];
     const sections = [{ key: 'matches', label: mode.value === 'event' ? '里程碑' : appliedQuery.value.type === 'sequence' ? '连续先例' : appliedQuery.value.type === 'period' ? '期间先例' : appliedQuery.value.type === 'interval'
@@ -428,7 +431,7 @@ export function useHistoryPrecedents(ports) {
   });
   watch(milestoneFilter, () => { visibleCount.value = 8; });
   return {
-    isOpen, mode, draft, appliedQuery, hasSearched, visibleCount, selectedEventId, selectedEventDetails, catalog, eventOptions, characterOptions,
+    isOpen, mode, draft, appliedQuery, hasSearched, visibleCount, captureExpandAll, setCaptureExpandAll, selectedEventId, selectedEventDetails, catalog, eventOptions, characterOptions,
     isValid, hasPendingChanges, result, draftColorBounds, quantityOptions, records, filteredRecords, visibleRecords, recordSections, question, extraConditionCount, milestoneFilter, milestoneCategories, milestoneRules,
     search, selectType, applyPreset, applyFamily, family, project, sequences, periodOptions, open, close, getTrigger, toggle, jumpToRecord, recordTitle, recordTitleName, recordDescription, advancementLabel, advancementOrigin, recordCheckpoints, evidenceEvent,
     attributeLabels: PRECEDENT_ATTRIBUTE_LABELS,

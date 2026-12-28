@@ -63,7 +63,8 @@
 />
         </UiSurfaceTransition>
         <UiSurfaceTransition v-slot="{ present }" kind="popover" edge="top" :anchor="getPrecedentAnchor" :shown="precedents.isOpen.value">
-          <HistoryPrecedentPanel v-if="present" v-show="precedents.isOpen.value" :precedents="precedents" :presentation="presentation" :card-media="cardMedia" :song-media="songMedia" />
+          <HistoryPrecedentPanel v-if="present" v-show="precedents.isOpen.value" :precedents="precedents" :presentation="presentation" :card-media="cardMedia" :song-media="songMedia"
+            :capture-modal="historyCaptureModal" :capture-policy="capturePolicy" :capture-assets="captureAssets" />
         </UiSurfaceTransition>
       </div>
       <div class="history-list" ref="listRef">
@@ -221,6 +222,7 @@ const props = defineProps({
 });
 const emit = defineEmits(['sync-preview-event-id']);
 const deletePredictEvent = inject('deletePredictEvent');
+const historyCaptureModal = inject('historyCaptureModal');
 
 const clock = useHistoryClock({
 

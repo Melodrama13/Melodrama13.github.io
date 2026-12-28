@@ -1,7 +1,7 @@
 import { ref, computed, nextTick } from "vue";
 import { dismissTransientOverlays } from "../../ui/transientOverlays.js";
 import { createCaptureDiagnostics } from '../../services/capture/captureDiagnostics.js';
-import { createCaptureCancelContext as createScreenshotExportCancelContext } from '../../services/capture/captureTaskControl.js';
+import { createCaptureCancelContext as createScreenshotExportCancelContext, isCaptureCancelledError } from '../../services/capture/captureTaskControl.js';
 
 /** Owns application history capture with per-instance state and explicit peer interfaces. */
 export function useAppHistoryCapture(ports = {}) {
@@ -55,9 +55,9 @@ const clearScreenshotExportModalAutoClose = () => {
   screenshotExportModalAutoCloseTimer = null;
 };
 
-const setScreenshotExportModalState = ({ state = 'capturing', title = '', message = '', details = null, retryTask = null, cancelTask = null, autoCloseMs = 0 } = {}) => {
+const setScreenshotExportModalState = ({ state = 'capturing', title = '', message = '', details = null, retryTask = null, cancelTask = null, autoCloseMs = 0, dismissOverlays = true } = {}) => {
   clearScreenshotExportModalAutoClose();
-  if (!screenshotExportModalVisible.value) dismissTransientOverlays();
+  if (dismissOverlays && !screenshotExportModalVisible.value) dismissTransientOverlays();
   screenshotExportModalVisible.value = true;
   screenshotExportModalState.value = state;
   screenshotExportModalTitle.value = title;
@@ -116,7 +116,8 @@ const applyHistoryCaptureProgress = (status, options = {}) => {
     state: status.state === 'exporting' ? 'exporting' : retrying ? 'retrying' : 'capturing',
     title: status.state === 'retrying' ? '降低清晰度重试中' : retrying ? '重新截图中' : '截图中',
     details: status.details,
-    cancelTask: options.cancelTask
+    cancelTask: options.cancelTask,
+    dismissOverlays: options.dismissOverlays
   });
 };
 
@@ -246,55 +247,37 @@ const buildScreenshotExportRequest = () => {
   };
 };
 
-const runScreenshotExport = async (payload, options = {}) => {
-  const requestPayload = payload && typeof payload === 'object' ? payload : null;
-  if (!requestPayload) return { ok: false, message: '导出参数无效。' };
-
+const runHistoryCaptureTask = async ({ entry, target, run, fromRetry = false, dismissOverlays = false }) => {
+  if (isScreenshotExporting.value || activeScreenshotExportContext) return { ok: false, message: '正在导出截图。' };
   isScreenshotExporting.value = true;
   const cancelContext = createScreenshotExportCancelContext();
   activeScreenshotExportContext = cancelContext;
   const isCurrentCapture = () => activeScreenshotExportContext === cancelContext && !cancelContext.isCancelled();
-  const retryTask = () => runScreenshotExport(requestPayload, { fromRetry: true });
+  const retryTask = () => runHistoryCaptureTask({ entry, target, run, fromRetry: true, dismissOverlays });
+  const onStatus = status => {
+    if (isCurrentCapture()) applyHistoryCaptureProgress(status, { fromRetry, cancelTask: cancelContext.cancel, dismissOverlays });
+  };
   const capture = createCaptureDiagnostics({
-    entry: '历史活动范围',
-    target: '活动 ' + requestPayload.rangeStartId + '–' + requestPayload.rangeEndId
+    entry, target,
+    onUpdate: details => {
+      if (['success', 'warning', 'failed'].includes(details.stage)) return;
+      onStatus({
+        state: details.stage === 'encoding' ? 'exporting' : details.metrics.attempt?.current > 1 ? 'retrying' : 'capturing',
+        details
+      });
+    }
   });
   setScreenshotExportModalState({
-    state: options?.fromRetry ? 'retrying' : 'capturing',
-    title: options?.fromRetry ? '重新截图中' : '截图中',
-    message: '正在准备导出范围...',
+    dismissOverlays,
+    state: fromRetry ? 'retrying' : 'capturing',
+    title: fromRetry ? '重新截图中' : '截图中',
+    message: '正在准备导出...',
     details: capture.details,
     cancelTask: cancelContext.cancel
   });
 
   try {
-    const switchedToHistory = ports.tabCatalog.currentTab.value !== 'history';
-    if (switchedToHistory) {
-      ports.tabNavigation.setCurrentTab('history');
-      await nextTick();
-    }
-
-    await nextTick();
-    await new Promise((resolve) => requestAnimationFrame(resolve));
-    if (switchedToHistory) {
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-    }
-
-    if (!isCurrentCapture()) return { ok: false, message: '已取消截图。' };
-    const instance = ports.tabNavigation.tabComponentRef.value;
-    if (!instance || typeof instance.exportPredictedRangePng !== 'function') {
-      throw new Error('历史页面尚未准备完成。');
-    }
-
-    const result = await instance.exportPredictedRangePng({
-      ...requestPayload,
-      cancelPromise: cancelContext.cancelPromise,
-      isCancelled: cancelContext.isCancelled,
-      startedAt: capture.details.startedAt,
-      onStatus: (status) => {
-        if (isCurrentCapture()) applyHistoryCaptureProgress(status, { fromRetry: !!options?.fromRetry, cancelTask: cancelContext.cancel });
-      }
-    });
+    const result = await run({ capture, onStatus, isCancelled: cancelContext.isCancelled, cancelPromise: cancelContext.cancelPromise });
 
     if (!isCurrentCapture()) {
       return { ok: false, message: '已取消截图。' };
@@ -315,9 +298,6 @@ const runScreenshotExport = async (payload, options = {}) => {
       return { ok: false, message: details.errorInfo.reason };
     }
 
-    showScreenshotConfirmPanel.value = false;
-    screenshotRangeStartId.value = '';
-    screenshotRangeEndId.value = '';
     const warning = result.details?.stage === 'warning';
     setScreenshotExportModalState({
       state: warning ? 'warning' : 'success',
@@ -330,7 +310,11 @@ const runScreenshotExport = async (payload, options = {}) => {
     return { ok: true, message: '' };
   } catch (error) {
     if (!isCurrentCapture()) return { ok: false, message: '已取消截图。' };
-    console.error('导出预测截图失败', error);
+    if (isCaptureCancelledError(error)) {
+      forceCancelScreenshotExport();
+      return { ok: false, cancelled: true, message: '已取消截图。' };
+    }
+    console.error(entry + '截图失败', error);
     const details = capture.fail(error);
     setScreenshotExportModalState({
       state: 'failed',
@@ -348,6 +332,38 @@ const runScreenshotExport = async (payload, options = {}) => {
       isScreenshotExporting.value = false;
     }
   }
+};
+
+const runScreenshotExport = async (payload, options = {}) => {
+  if (!payload || typeof payload !== 'object') return { ok: false, message: '导出参数无效。' };
+  return runHistoryCaptureTask({
+    entry: '历史活动范围',
+    target: '活动 ' + payload.rangeStartId + '–' + payload.rangeEndId,
+    fromRetry: options?.fromRetry,
+    dismissOverlays: true,
+    async run({ capture, onStatus, isCancelled, cancelPromise }) {
+      const switched = ports.tabCatalog.currentTab.value !== 'history';
+      if (switched) {
+        ports.tabNavigation.setCurrentTab('history');
+        await nextTick();
+      }
+      await nextTick();
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      if (switched) await new Promise(resolve => requestAnimationFrame(resolve));
+      if (isCancelled()) return { cancelled: true };
+      const instance = ports.tabNavigation.tabComponentRef.value;
+      if (typeof instance?.exportPredictedRangePng !== 'function') throw new Error('历史页面尚未准备完成。');
+      const result = await instance.exportPredictedRangePng({
+        ...payload, isCancelled, cancelPromise, startedAt: capture.details.startedAt, onStatus
+      });
+      if (result?.ok && !isCancelled()) {
+        showScreenshotConfirmPanel.value = false;
+        screenshotRangeStartId.value = '';
+        screenshotRangeEndId.value = '';
+      }
+      return result;
+    }
+  });
 };
 
 const confirmScreenshotExport = async () => {
@@ -391,6 +407,7 @@ prepareScreenshotExport,
 openScreenshotExportConfirm,
 cancelScreenshotExport,
 buildScreenshotExportRequest,
+runHistoryCaptureTask,
 runScreenshotExport,
 confirmScreenshotExport
 };

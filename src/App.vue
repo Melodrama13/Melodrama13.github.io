@@ -245,6 +245,12 @@ const historyCapture = useAppHistoryCapture({
   get predictionSchedule() { return predictionSchedule; }
 });
 
+provide('historyCaptureModal', {
+  isExporting: historyCapture.isScreenshotExporting,
+  isModalVisible: historyCapture.screenshotExportModalVisible,
+  runTask: historyCapture.runHistoryCaptureTask
+});
+
 const statsControls = useAppStatsControls({
   get tabCatalog() { return tabCatalog; },
   get tabNavigation() { return tabNavigation; }

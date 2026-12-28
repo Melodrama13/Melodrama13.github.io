@@ -2,8 +2,9 @@
   <section id="history-precedent-panel" ref="panelElement" v-liquid-glass
     data-feature-view="history-precedent-panel" data-feature-page="history"
     class="precedent-panel ui-liquid-glass ui-liquid-glass--prominent ui-glass-optical-detail"
+    :class="{ 'needs-solid-backdrop': needsSolidBackdrop }"
     role="region" aria-labelledby="precedent-panel-title" tabindex="-1"
-    data-html2canvas-ignore="true" @keydown.esc.stop.prevent="close()">
+    data-html2canvas-ignore="true" @keydown.esc.stop.prevent="!isExportModalVisible && close()">
     <span class="precedent-native-shadow" aria-hidden="true"><span class="precedent-native-shadow-cast"></span></span>
     <span class="precedent-backdrop" aria-hidden="true"></span>
     <header class="precedent-header">
@@ -30,7 +31,14 @@
       </form>
 
       <div v-else class="precedent-event-picker" :class="{ 'is-details': mode === 'details' }">
-        <HistoryRecordEventPicker v-model="selectedEventId" :options="recordEventOptions" :label="mode === 'details' ? '查看活动详情' : '查看活动纪录'" />
+        <div class="precedent-event-picker-row">
+          <HistoryRecordEventPicker v-model="selectedEventId" :options="recordEventOptions" :label="mode === 'details' ? '查看活动详情' : '查看活动纪录'" />
+          <button type="button" class="pjsk-ui-action pjsk-ui-btn-pill precedent-surface ui-liquid-glass ui-liquid-glass--chip precedent-export-btn"
+            :aria-label="mode === 'details' ? '导出活动详情 PNG' : '导出本期纪录 PNG'"
+            :disabled="isExporting || (mode === 'details' ? !selectedEventDetails : !filteredRecords.length)" @click="exportPng">
+            <ImageDown :size="14" aria-hidden="true" />PNG
+          </button>
+        </div>
         <div v-if="mode === 'event' && milestoneCategories.length" class="precedent-categories" role="group" aria-label="里程碑分类">
           <button type="button" class="pjsk-ui-action precedent-surface ui-liquid-glass ui-liquid-glass--chip" :class="{ 'is-selected': milestoneFilter === 'all' }" :aria-pressed="milestoneFilter === 'all'" @click="milestoneFilter = 'all'">全部<span>{{ records.length }}</span></button>
           <button v-for="category in milestoneCategories" :key="category.value" type="button" class="pjsk-ui-action precedent-surface ui-liquid-glass ui-liquid-glass--chip" :class="{ 'is-selected': milestoneFilter === category.value }" :aria-pressed="milestoneFilter === category.value" @click="milestoneFilter = category.value">{{ category.label }}<span>{{ category.count }}</span></button>
@@ -46,6 +54,9 @@
       <HistoryEventDetails v-if="mode === 'details'" :key="selectedEventId" :details="selectedEventDetails" :presentation="presentation" :card-media="cardMedia" :song-media="songMedia" :characters="[...catalog.characterByName.values()]" :attribute-labels="attributeLabels" />
 
       <section v-if="mode === 'event' || mode === 'search' && hasSearched" class="precedent-results" aria-label="查询结果" aria-live="polite">
+        <HistoryPrecedentExportHeader v-if="mode === 'event' && captureExpandAll && selectedEventDetails"
+          :event="selectedEventDetails.event" :presentation="presentation" :attribute-labels="attributeLabels"
+          :category="categoryLabel" :count="filteredRecords.length" :rules="milestoneRules" />
         <div v-if="mode === 'search' && result.progress" class="precedent-color-progress">
           <div class="precedent-progress-summary"><span>全员进度<small> · {{ result.threshold }} 张</small></span><strong>{{ result.progress.covered }}<small> / {{ result.progress.total }} 人</small></strong></div>
           <progress class="precedent-progress" :value="result.progress.covered" :max="result.progress.total || 1" :aria-label="`已达标 ${result.progress.covered} 人，共 ${result.progress.total} 人`"></progress>
@@ -118,18 +129,23 @@ import HistoryPrecedentPoolBuilder from './HistoryPrecedentPoolBuilder.vue';
 import HistoryEventDetails from './HistoryEventDetails.vue';
 import HistoryPrecedentQueryFields from './HistoryPrecedentQueryFields.vue';
 import { getPrecedentQueryControls } from './precedentQueryControls.js';
-import { Search, History, Trophy, ArrowUpRight, X, ChevronDown } from 'lucide-vue-next';
+import { Search, History, Trophy, ArrowUpRight, X, ChevronDown, ImageDown } from 'lucide-vue-next';
+import HistoryPrecedentExportHeader from './HistoryPrecedentExportHeader.vue';
+import { useHistoryPrecedentCapture } from './useHistoryPrecedentCapture.js';
 import HistoryRecordEventPicker from './HistoryRecordEventPicker.vue';
 import HistoryPrecedentEvidence from './HistoryPrecedentEvidence.vue';
 import { makePrecedentEventOptions } from './precedentEventOptions.js';
 import { MILESTONE_GRADES as milestoneGrades } from './milestoneLabels.js';
 import { QUERY_FAMILIES as queryFamilies } from './precedentQueryDefinitions.js';
 import { getQueryRuleGroups, MILESTONE_RULE_GROUPS as ruleOptionGroups } from './precedentRuleGroups.js';
+// The Windows WebKit port accepts backdrop-filter but paints the backdrop unfiltered.
+const needsSolidBackdrop = /^Win/.test(globalThis.navigator?.platform) && globalThis.CSS?.supports('-webkit-backdrop-filter', 'blur(1px)');
 const detailTabs = Object.freeze([{ value: 'details', label: '活动详情' }, { value: 'search', label: '查先例' }, { value: 'event', label: '本期纪录' }]);
-const props = defineProps({ precedents: { type: Object, required: true }, presentation: { type: Object, required: true }, cardMedia: { type: Object, required: true }, songMedia: { type: Object, required: true } });
+const props = defineProps({ precedents: { type: Object, required: true }, presentation: { type: Object, required: true }, cardMedia: { type: Object, required: true }, songMedia: { type: Object, required: true },
+  captureModal: { type: Object, required: true }, capturePolicy: { type: Object, required: true }, captureAssets: { type: Object, required: true } });
 const { mode, draft, appliedQuery, selectedEventId, selectedEventDetails, eventOptions, catalog, characterOptions, scopeOptions, skillLabels,
   attributeLabels, isValid, hasSearched, hasPendingChanges, result, draftColorBounds, quantityOptions, records, filteredRecords, recordSections, visibleCount,
-  extraConditionCount, milestoneFilter, milestoneCategories, milestoneRules,
+  extraConditionCount, milestoneFilter, milestoneCategories, milestoneRules, captureExpandAll,
   close, search, applyPreset, applyFamily, family, project, sequences, periodOptions, jumpToRecord, recordTitle, recordTitleName, recordDescription, advancementLabel, advancementOrigin, recordCheckpoints, evidenceEvent } = props.precedents;
 const recordEventOptions = computed(() => {
   const cards = new Map(catalog.value.events.map(source => [String(source.event.id), source.cards.map(entry => entry.card)]));
@@ -149,6 +165,8 @@ const queryControls = computed(() => getPrecedentQueryControls(props.precedents)
 const queryRuleGroups = computed(() => getQueryRuleGroups(draft));
 const isOutfitSearch = computed(() => appliedQuery.value.type === 'period' && appliedQuery.value.metric === 'noMaleOutfit');
 const panelElement = ref(null);
+const { isExporting, isModalVisible: isExportModalVisible } = props.captureModal;
+const { categoryLabel, exportPng } = useHistoryPrecedentCapture(panelElement, props);
 onMounted(() => panelElement.value?.focus({ preventScroll: true }));
 </script>
 
