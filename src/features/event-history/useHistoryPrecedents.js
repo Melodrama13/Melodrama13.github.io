@@ -42,10 +42,13 @@ export function useHistoryPrecedents(ports) {
   const hasSearched = ref(false);
   const result = shallowRef({ records: [], totalRecords: 0 });
   const appliedRules = ref('');
+  const appliedMilestoneRules = ref(normalizeMilestoneRules());
   const resetSearch = () => { hasSearched.value = false; result.value = { records: [], totalRecords: 0 }; };
   const visibleCount = ref(5);
-  const captureExpandAll = ref(false);
-  const setCaptureExpandAll = value => { captureExpandAll.value = Boolean(value); };
+  const captureSlice = ref(null);
+  const setCaptureSlice = value => { captureSlice.value = value || null; };
+  const captureExpandAll = computed(() => captureSlice.value?.mode === 'event');
+  const setCaptureExpandAll = value => setCaptureSlice(value ? { mode: 'event' } : null);
   const selectedEventOverride = ref(null);
   const milestoneFilter = ref('all');
   const milestoneRules = reactive(normalizeMilestoneRules());
@@ -141,15 +144,20 @@ export function useHistoryPrecedents(ports) {
   const milestoneRecords = computed(() => milestoneIndex.value.get(String(selectedEventId.value).replace(/^0$/, 'ori')) || []);
   const records = computed(() => mode.value === 'event' ? milestoneRecords.value : result.value.records);
   const filteredRecords = computed(() => mode.value !== 'event' || milestoneFilter.value === 'all' ? records.value : records.value.filter(record => record.category === milestoneFilter.value));
-  const visibleRecords = computed(() => captureExpandAll.value && mode.value === 'event'
-    ? filteredRecords.value : filteredRecords.value.slice(0, visibleCount.value));
+  const visibleRecords = computed(() => {
+    const slice = captureSlice.value;
+    if (slice?.mode === 'event' && mode.value === 'event') return filteredRecords.value;
+    if (slice?.mode === 'search' && mode.value === 'search') return filteredRecords.value.slice(slice.start, slice.end);
+    return filteredRecords.value.slice(0, visibleCount.value);
+  });
   const recordSections = computed(() => {
     if (mode.value === 'search' && !hasSearched.value) return [];
     const sections = [{ key: 'matches', label: mode.value === 'event' ? '里程碑' : appliedQuery.value.type === 'sequence' ? '连续先例' : appliedQuery.value.type === 'period' ? '期间先例' : appliedQuery.value.type === 'interval'
       ? `${appliedQuery.value.direction === 'shortest' ? '最短' : '最长'}间隔纪录`
       : appliedQuery.value.type === 'pool' ? '配置先例' : { first: '首次达成', latest: '最近达成', all: '达成记录' }[appliedQuery.value.order],
     records: visibleRecords.value, total: filteredRecords.value.length }];
-    if (mode.value === 'search' && result.value.completion?.records.length) {
+    if (mode.value === 'search' && result.value.completion?.records.length
+      && (captureSlice.value?.mode !== 'search' || captureSlice.value.includeCompletion)) {
       sections.push({ key: 'completion', label: ['all', 'oc'].includes(appliedQuery.value.scope) ? '全员达成' : '团体达成', records: result.value.completion.records, total: result.value.completion.records.length });
     }
     return sections;
@@ -185,7 +193,8 @@ export function useHistoryPrecedents(ports) {
     normalizeQuantity();
     appliedQuery.value = JSON.parse(JSON.stringify(draft));
     appliedRules.value = JSON.stringify(milestoneRules);
-    result.value = queryHistoryPrecedents(catalog.value, appliedQuery.value, { rules: normalizeMilestoneRules({ ...milestoneRules }), index: milestoneIndex.value });
+    appliedMilestoneRules.value = normalizeMilestoneRules({ ...milestoneRules });
+    result.value = queryHistoryPrecedents(catalog.value, appliedQuery.value, { rules: appliedMilestoneRules.value, index: milestoneIndex.value });
     hasSearched.value = true;
     visibleCount.value = 5;
   };
@@ -261,11 +270,11 @@ export function useHistoryPrecedents(ports) {
       if (record.metric === 'noMaleOutfit') return record.period.kind === 'events' ? `连续 ${period}未出男装` : '未出男装';
       return `${record.name || record.scopeLabel} · ${period} ${record.value} ${periodMetricTitle(record.metric, record.queryFilters)}`;
     }
-    if (record.type === 'attribute' && record.attribute === 'all') return `${prefix}五色各 ${record.threshold} 四星`;
+    if (record.type === 'attribute' && record.attribute === 'all') return `${prefix}五色各至少 ${record.threshold} 四星`;
     if (record.type === 'attribute') return `${prefix}${PRECEDENT_ATTRIBUTE_LABELS[record.attribute]} ${record.threshold} 四星`;
     if (record.type === 'completion') return `${record.scopeLabel || scopeLabel(appliedQuery.value)} · ${record.completionAttribute && record.completionAttribute !== 'all'
-      ? record.completionAttribute === 'any' ? '各有一色' : PRECEDENT_ATTRIBUTE_LABELS[record.completionAttribute] : '五色各'} ${record.threshold} 四星`;
-    if (record.type === 'personalCompletion') return `${record.name} · 五色各 ${record.threshold} 四星`;
+      ? record.completionAttribute === 'any' ? '各有一色' : PRECEDENT_ATTRIBUTE_LABELS[record.completionAttribute] : '五色各至少'} ${record.threshold} 四星`;
+    if (record.type === 'personalCompletion') return `${record.name} · 五色各至少 ${record.threshold} 四星`;
     if (record.type === 'skillFirst') return `${record.name} · ${PRECEDENT_ATTRIBUTE_LABELS[record.attribute]}首张 ${SKILL_LABELS[record.skill]}`;
     if (record.type === 'countCompletion') return `全员各 ${record.threshold} 张${metricLabel(record.metric, record.rules)}`;
     if (record.type === 'count') return `${prefix}${record.threshold} ${metricLabel(record.metric, record.rules)}`;
@@ -306,16 +315,16 @@ export function useHistoryPrecedents(ports) {
   const advancementLabel = record => {
     if (record.isGroupCompletion) return '首次达成 → 全员达成';
     const { fromThreshold, toThreshold } = record.advancement;
-    if (record.type === 'personalCompletion' || record.type === 'completion') return `五色各 ${fromThreshold} → ${toThreshold} 四星`;
-    if (record.type === 'attribute' && record.attribute === 'all') return `首次五色各 ${fromThreshold} 四星 → ${toThreshold} 四星`;
+    if (record.type === 'personalCompletion' || record.type === 'completion') return `五色各至少 ${fromThreshold} → ${toThreshold} 四星`;
+    if (record.type === 'attribute' && record.attribute === 'all') return `首次五色各至少 ${fromThreshold} 四星 → ${toThreshold} 四星`;
     return record.type === 'attribute' ? `首次 ${fromThreshold} 四星 → ${toThreshold} 四星`
       : `首次 ${fromThreshold} → ${toThreshold} ${metricLabel(record.metric, record.rules) || '四星'}`;
   };
   const advancementOrigin = record => {
     const { previous, scope } = record.advancement;
     const subject = catalog.value.characterByName.has(scope) ? scope : !record.category && appliedQuery.value.character ? appliedQuery.value.character : scopeLabel({ scope });
-    const unit = ['personalCompletion', 'completion'].includes(record.type) ? '四星（五色各）' : record.type === 'attribute'
-      ? record.attribute === 'all' ? '四星（五色各）' : '四星' : metricLabel(record.metric, record.rules) || '四星';
+    const unit = ['personalCompletion', 'completion'].includes(record.type) ? '四星（五色各至少）' : record.type === 'attribute'
+      ? record.attribute === 'all' ? '四星（五色各至少）' : '四星' : metricLabel(record.metric, record.rules) || '四星';
     const holders = [...new Set(previous.holders.map(holder => record.type === 'attribute' && record.attribute !== 'all'
       ? `${holder.name} · ${PRECEDENT_ATTRIBUTE_LABELS[holder.attribute]}` : holder.name))].join('、');
     return `${subject}首次 ${previous.threshold} ${unit}：${new Date(previous.timestamp).toLocaleDateString('zh-CN')} · ${holders}`;
@@ -435,7 +444,8 @@ export function useHistoryPrecedents(ports) {
   });
   watch(milestoneFilter, () => { visibleCount.value = 8; });
   return {
-    isOpen, mode, draft, appliedQuery, hasSearched, visibleCount, captureExpandAll, setCaptureExpandAll, selectedEventId, selectedEventDetails, catalog, eventOptions, characterOptions,
+    isOpen, mode, draft, appliedQuery, appliedMilestoneRules, hasSearched, visibleCount, captureSlice, setCaptureSlice,
+    captureExpandAll, setCaptureExpandAll, selectedEventId, selectedEventDetails, catalog, eventOptions, characterOptions,
     isValid, hasPendingChanges, result, draftColorBounds, quantityOptions, records, filteredRecords, visibleRecords, recordSections, question, extraConditionCount, milestoneFilter, milestoneCategories, milestoneRules,
     search, selectType, applyPreset, applyFamily, family, project, sequences, periodOptions, open, close, getTrigger, toggle, jumpToRecord, recordTitle, recordTitleName, recordDescription, advancementLabel, advancementOrigin, recordCheckpoints, evidenceEvent,
     attributeLabels: PRECEDENT_ATTRIBUTE_LABELS,

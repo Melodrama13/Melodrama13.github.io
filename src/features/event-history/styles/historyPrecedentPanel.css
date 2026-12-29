@@ -86,8 +86,31 @@
   font-family: inherit; font-size: 0.75rem; font-weight: 650; line-height: 1; cursor: pointer;
 }
 .precedent-export-btn:disabled { opacity: 0.5; cursor: default; }
+.precedent-search-toolbar, .precedent-search-export-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.precedent-search-toolbar { justify-content: space-between; margin-bottom: 10px; }
+.precedent-search-toolbar-summary { font-size: 0.75rem; font-weight: 600; color: var(--precedent-ink); }
+.precedent-search-export-confirm {
+  display: grid; gap: 8px; margin-bottom: 12px; padding: 10px;
+  border: 1px solid var(--ui-control-border); border-radius: 14px;
+  background: var(--precedent-surface-fill); color: var(--precedent-ink); font-size: 0.75rem;
+}
+.precedent-search-export-action {
+  min-height: 32px; padding: 4px 10px; border: 1px solid var(--ui-control-border); border-radius: 999px;
+  background: var(--precedent-surface-fill); color: var(--precedent-ink); font-size: 0.75rem; cursor: pointer;
+}
+.precedent-search-export-action.is-primary {
+  background: color-mix(in srgb, var(--precedent-accent) 16%, var(--precedent-surface-fill));
+  border-color: var(--precedent-accent); font-weight: 650;
+}
+.precedent-export-btn, .precedent-search-toolbar-summary, .precedent-search-export-action,
+.precedent-progress-summary, .precedent-missing > summary { white-space: nowrap; }
+@container history-precedent (max-width: 520px) {
+  .precedent-search-export-actions { flex-direction: column; align-items: stretch; }
+  .precedent-search-export-action { padding-inline: 4px; }
+}
 .precedent-export-shell .precedent-results { margin: 0; padding: 0; border: 0; }
 .precedent-export-shell .precedent-record-list { row-gap: 0; }
+.precedent-export-shell .precedent-search-export-header ~ .precedent-result-group .precedent-record { padding-top: 17px; }
 .precedent-export-shell .precedent-record-list :deep(.precedent-export-band) { display: grid; grid-column: 1 / -1; grid-template-columns: inherit; column-gap: inherit; align-items: start; padding-top: 12px; }
 .precedent-event-picker.is-details { grid-template-columns: minmax(0, 1fr); margin-bottom: 16px; }
 .precedent-categories { display: flex; flex-wrap: wrap; gap: 6px; }

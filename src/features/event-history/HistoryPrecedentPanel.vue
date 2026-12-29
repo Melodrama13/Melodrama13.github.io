@@ -57,16 +57,35 @@
         <HistoryPrecedentExportHeader v-if="mode === 'event' && captureExpandAll && selectedEventDetails"
           :event="selectedEventDetails.event" :presentation="presentation" :attribute-labels="attributeLabels"
           :category="categoryLabel" :count="filteredRecords.length" :rules="milestoneRules" />
-        <div v-if="mode === 'search' && result.progress" class="precedent-color-progress">
+        <HistoryPrecedentSearchExportHeader v-if="searchCaptureSlice" :summary="searchCaptureSlice.summary"
+          :page="searchCaptureSlice" :total="searchCaptureSlice.total" />
+        <div v-if="mode === 'search' && hasSearched" class="precedent-search-toolbar">
+          <span class="precedent-search-toolbar-summary">{{ searchOverview }}</span>
+          <button type="button" class="pjsk-ui-action pjsk-ui-btn-pill precedent-surface ui-liquid-glass ui-liquid-glass--chip precedent-export-btn"
+            aria-label="导出查先例 PNG" :disabled="isExporting || (!filteredRecords.length && !result.progress)" @click="requestSearchExport">
+            <ImageDown :size="14" aria-hidden="true" />PNG
+          </button>
+        </div>
+        <div v-if="mode === 'search' && hasSearched && showSearchExportConfirm && filteredRecords.length > SEARCH_SINGLE_PAGE_LIMIT"
+          class="precedent-search-export-confirm">
+          <span>共 {{ filteredRecords.length }} 项先例，可选择导出方式：</span>
+          <div class="precedent-search-export-actions">
+            <button type="button" class="pjsk-ui-action precedent-search-export-action is-primary" @click="startSearchExport('all')">分页导出全部（共 {{ filteredRecords.length }} 项 · {{ confirmPageCount }} 张）</button>
+            <button type="button" class="pjsk-ui-action precedent-search-export-action" @click="startSearchExport('visible')">{{ visibleCount < filteredRecords.length
+              ? '仅导已展开（前 ' + visibleCount + ' 项 · 单张）' : '单张导出全部（共 ' + filteredRecords.length + ' 项）' }}</button>
+            <button type="button" class="pjsk-ui-action precedent-search-export-action" @click="showSearchExportConfirm = false">取消</button>
+          </div>
+        </div>
+        <div v-if="mode === 'search' && result.progress && (!searchCaptureSlice || searchCaptureSlice.includeProgress)" class="precedent-color-progress">
           <div class="precedent-progress-summary"><span>全员进度<small> · {{ result.threshold }} 张</small></span><strong>{{ result.progress.covered }}<small> / {{ result.progress.total }} 人</small></strong></div>
           <progress class="precedent-progress" :value="result.progress.covered" :max="result.progress.total || 1" :aria-label="`已达标 ${result.progress.covered} 人，共 ${result.progress.total} 人`"></progress>
           <details v-if="result.progress.missing.length" class="precedent-missing"><summary class="pjsk-ui-action precedent-surface ui-liquid-glass ui-liquid-glass--chip">未达标 {{ result.progress.missing.length }} 人</summary><ul class="precedent-missing-people"><li v-for="person in result.progress.missing" :key="person.name" :title="missingPersonLabel(person)"><img :src="`/chars/${presentation.getCharAbbr(person.name)}.png`" :alt="person.name" loading="lazy" /><strong>{{ person.count }}/{{ result.threshold }}</strong></li></ul></details>
         </div>
         <div v-for="section in recordSections" :key="section.key" class="precedent-result-group" :data-precedent-section="section.key">
-        <div class="precedent-results-heading"><span>{{ section.label }}<small>{{ section.total }}</small></span><span v-if="mode === 'event' || !hasPendingChanges && section.records.some(record => record.grade)" class="precedent-grade-legend" aria-label="按金、银、铜评级优先展示" title="按金、银、铜评级优先展示"><span v-for="grade in ['gold', 'silver', 'bronze']" :key="grade" :data-grade="grade"><i aria-hidden="true"></i>{{ milestoneGrades[grade].label }}</span></span><span v-else-if="section.key === 'matches' && hasPendingChanges" class="precedent-pending">条件已变更 · 待查询</span></div>
+        <div class="precedent-results-heading"><span>{{ section.label }}<small>{{ section.total }}</small></span><span v-if="mode === 'event' || (searchCaptureSlice || !hasPendingChanges) && section.records.some(record => record.grade)" class="precedent-grade-legend" aria-label="按金、银、铜评级优先展示" title="按金、银、铜评级优先展示"><span v-for="grade in ['gold', 'silver', 'bronze']" :key="grade" :data-grade="grade"><i aria-hidden="true"></i>{{ milestoneGrades[grade].label }}</span></span><span v-else-if="section.key === 'matches' && !searchCaptureSlice && hasPendingChanges" class="precedent-pending">条件已变更 · 待查询</span></div>
 
         <div class="precedent-record-list" :class="{ 'is-single': section.total === 1 }">
-        <article v-for="record in section.records" :key="record.key" class="precedent-record precedent-surface ui-liquid-glass ui-liquid-glass--chip" :class="{ 'is-group-completion': record.isGroupCompletion }" :data-grade="record.grade">
+        <article v-for="record in section.records" :key="record.key" :data-record-key="record.key" class="precedent-record precedent-surface ui-liquid-glass ui-liquid-glass--chip" :class="{ 'is-group-completion': record.isGroupCompletion }" :data-grade="record.grade">
           <div class="precedent-record-tags" :class="{ 'is-dense': badgeList(record).length > 3 }"><span v-for="badge in badgeList(record)" :key="badge.text" class="precedent-record-tag precedent-surface ui-liquid-glass ui-liquid-glass--chip" :data-grade="badge.grade" :aria-label="badge.text" :aria-description="gradeDescription(badge)" :title="gradeDescription(badge)"><i v-if="badge.grade && badge.grade !== 'unrated'" class="precedent-grade-dot" aria-hidden="true"></i><template v-if="badge.attribute">{{ badge.prefix }}<img :src="`/elements/attr_${badge.attribute.toLowerCase()}_v1.png`" :alt="attributeLabels[badge.attribute]" />{{ badge.suffix }}</template><template v-else>{{ badge.text }}</template></span></div>
           <div class="precedent-record-main">
             <img v-if="record.name" class="precedent-avatar" :src="`/chars/${presentation.getCharAbbr(record.name)}.png`" :alt="record.name" :title="record.name" />
@@ -123,7 +142,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import UiGlassTabs from '../../components/ui/UiGlassTabs.vue';
 import HistoryPrecedentPoolBuilder from './HistoryPrecedentPoolBuilder.vue';
 import HistoryEventDetails from './HistoryEventDetails.vue';
@@ -131,6 +150,8 @@ import HistoryPrecedentQueryFields from './HistoryPrecedentQueryFields.vue';
 import { getPrecedentQueryControls } from './precedentQueryControls.js';
 import { Search, History, Trophy, ArrowUpRight, X, ChevronDown, ImageDown } from 'lucide-vue-next';
 import HistoryPrecedentExportHeader from './HistoryPrecedentExportHeader.vue';
+import HistoryPrecedentSearchExportHeader from './HistoryPrecedentSearchExportHeader.vue';
+import { SEARCH_SINGLE_PAGE_LIMIT, resolveSearchPageSize } from './precedentSearchExportSummary.js';
 import { useHistoryPrecedentCapture } from './useHistoryPrecedentCapture.js';
 import HistoryRecordEventPicker from './HistoryRecordEventPicker.vue';
 import HistoryPrecedentEvidence from './HistoryPrecedentEvidence.vue';
@@ -145,7 +166,7 @@ const props = defineProps({ precedents: { type: Object, required: true }, presen
   captureModal: { type: Object, required: true }, capturePolicy: { type: Object, required: true }, captureAssets: { type: Object, required: true } });
 const { mode, draft, appliedQuery, selectedEventId, selectedEventDetails, eventOptions, catalog, characterOptions, scopeOptions, skillLabels,
   attributeLabels, isValid, hasSearched, hasPendingChanges, result, draftColorBounds, quantityOptions, records, filteredRecords, recordSections, visibleCount,
-  extraConditionCount, milestoneFilter, milestoneCategories, milestoneRules, captureExpandAll,
+  extraConditionCount, milestoneFilter, milestoneCategories, milestoneRules, captureExpandAll, captureSlice, isOpen,
   close, search, applyPreset, applyFamily, family, project, sequences, periodOptions, jumpToRecord, recordTitle, recordTitleName, recordDescription, advancementLabel, advancementOrigin, recordCheckpoints, evidenceEvent } = props.precedents;
 const recordEventOptions = computed(() => {
   const cards = new Map(catalog.value.events.map(source => [String(source.event.id), source.cards.map(entry => entry.card)]));
@@ -166,7 +187,32 @@ const queryRuleGroups = computed(() => getQueryRuleGroups(draft));
 const isOutfitSearch = computed(() => appliedQuery.value.type === 'period' && appliedQuery.value.metric === 'noMaleOutfit');
 const panelElement = ref(null);
 const { isExporting, isModalVisible: isExportModalVisible } = props.captureModal;
-const { categoryLabel, exportPng } = useHistoryPrecedentCapture(panelElement, props);
+const { categoryLabel, exportPng, exportSearchPng } = useHistoryPrecedentCapture(panelElement, props);
+const searchCaptureSlice = computed(() => mode.value === 'search' && captureSlice.value?.mode === 'search' ? captureSlice.value : null);
+const showSearchExportConfirm = ref(false);
+const searchOverview = computed(() => {
+  const total = filteredRecords.value.length;
+  if (!total) return result.value.progress ? '仅含进度统计' : '暂无匹配先例';
+  return visibleCount.value < total ? `已展开 ${visibleCount.value} / 共 ${total} 项` : `共 ${total} 项先例`;
+});
+const confirmPageCount = ref(0);
+watch([result, mode, isOpen], () => { showSearchExportConfirm.value = false; });
+watch(showSearchExportConfirm, (show, _, onCleanup) => {
+  if (!show) return;
+  const update = () => { confirmPageCount.value = Math.ceil(filteredRecords.value.length / resolveSearchPageSize(panelElement.value.offsetWidth)); };
+  update();
+  const observer = new ResizeObserver(update);
+  observer.observe(panelElement.value);
+  onCleanup(() => observer.disconnect());
+});
+function startSearchExport(scope) {
+  showSearchExportConfirm.value = false;
+  exportSearchPng({ scope });
+}
+function requestSearchExport() {
+  if (filteredRecords.value.length <= SEARCH_SINGLE_PAGE_LIMIT) startSearchExport('all');
+  else showSearchExportConfirm.value = !showSearchExportConfirm.value;
+}
 onMounted(() => panelElement.value?.focus({ preventScroll: true }));
 </script>
 

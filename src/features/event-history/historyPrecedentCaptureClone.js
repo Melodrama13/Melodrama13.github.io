@@ -19,18 +19,26 @@ export function buildExpandedMilestoneRuleGroups(rules) {
   }));
 }
 
-export function collectVisibleCaptureImages(sourceRoot) {
+export function collectVisibleCaptureImages(sourceRoot, { autoExpandSelector = '' } = {}) {
   return [...sourceRoot.querySelectorAll('img')].filter(image => {
-    const closed = image.closest('details:not([open])');
-    return !closed || !sourceRoot.contains(closed);
+    let closed = image.closest('details:not([open])');
+    while (closed && sourceRoot.contains(closed)) {
+      if (!autoExpandSelector || !closed.matches(autoExpandSelector)) return false;
+      closed = closed.parentElement?.closest('details:not([open])');
+    }
+    return true;
   });
 }
 
-const cleanPart = value => String(value ?? '').replace(/[\\/:*?"<>|\x00-\x1f]/g, '').trim().replace(/[.\s]+$/, '');
+export const cleanPart = value => String(value ?? '').replace(/[\\/:*?"<>|\x00-\x1f]/g, '').trim().replace(/[.\s]+$/, '');
+
+export function captureTimestamp(now) {
+  const pad = value => String(value).padStart(2, '0');
+  return `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}`;
+}
 
 export function precedentPngName(event, mode, filter, category, now = new Date()) {
-  const pad = value => String(value).padStart(2, '0');
-  const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}`;
+  const stamp = captureTimestamp(now);
   return ['pjsk_event', cleanPart(event.id), cleanPart(event.event_title), mode === 'details' ? '详情' : '本期纪录',
     mode === 'event' && filter !== 'all' && cleanPart(category), stamp].filter(Boolean).join('_') + '.png';
 }
@@ -95,7 +103,30 @@ function syncPaint(source, clone) {
   clone.removeAttribute('data-ui-static-fallback');
 }
 
+function replaceNativeProgressForCapture(original, clone) {
+  const style = getComputedStyle(original);
+  const max = original.max > 0 ? original.max : 1;
+  const value = Math.max(0, Math.min(max, Number(original.value) || 0));
+  const track = document.createElement('div');
+  track.className = 'precedent-progress precedent-progress-static';
+  track.setAttribute('role', 'progressbar');
+  track.setAttribute('aria-valuemin', '0');
+  track.setAttribute('aria-valuemax', String(max));
+  track.setAttribute('aria-valuenow', String(value));
+  Object.assign(track.style, { height: style.height, margin: style.margin, borderRadius: style.borderRadius,
+    backgroundColor: toLegacySrgbColor(style.backgroundColor) });
+  const fill = document.createElement('span');
+  fill.className = 'precedent-progress-fill';
+  Object.assign(fill.style, { display: 'block', height: '100%', width: value / max * 100 + '%',
+    borderRadius: 'inherit', backgroundColor: toLegacySrgbColor(style.color) });
+  track.append(fill);
+  clone.replaceWith(track);
+}
+
 const staticStyles = `
+.precedent-export-shell .precedent-progress-static {
+  display: block; width: 100%; box-sizing: border-box; border: 0; overflow: hidden;
+}
 .precedent-export-shell, .precedent-export-shell *, .precedent-export-shell *::before, .precedent-export-shell *::after {
   animation: none !important; transition: none !important; box-shadow: none !important; text-shadow: none !important;
   backdrop-filter: none !important; -webkit-backdrop-filter: none !important; scrollbar-width: none !important;
@@ -111,7 +142,7 @@ const staticStyles = `
 }
 `;
 
-export function createPrecedentCaptureClone(panel, sourceRoot, failedImages) {
+export function createPrecedentCaptureClone(panel, sourceRoot, failedImages, { autoExpandSelector = '' } = {}) {
   const width = panel.offsetWidth;
   const host = document.createElement('div');
   host.className = 'precedent-export-host';
@@ -140,17 +171,20 @@ export function createPrecedentCaptureClone(panel, sourceRoot, failedImages) {
   copies.forEach((node, index) => {
     const original = originals[index];
     if (node instanceof HTMLDetailsElement) {
-      node.open = original.open;
+      node.open = original.open || Boolean(autoExpandSelector && node.matches(autoExpandSelector));
       if (!node.open) closedDetails.push(node);
     }
     // Never switch a hidden lazy image to eager while the clone is detached.
     if (node.closest('details:not([open])')) return;
+    if (node instanceof HTMLProgressElement && original instanceof HTMLProgressElement) {
+      return replaceNativeProgressForCapture(original, node);
+    }
     node.removeAttribute('data-html2canvas-ignore');
     if (node instanceof HTMLImageElement) syncImage(original, node, failed.has(original));
     syncPaint(original, node);
   });
   closedDetails.forEach(node => node.remove());
-  content.querySelectorAll('.precedent-show-more, .ui-static-corner-skin, .media-image-retry-overlay').forEach(node => node.remove());
+  content.querySelectorAll('.precedent-show-more, .precedent-search-toolbar, .precedent-search-export-confirm, .precedent-pending, .ui-static-corner-skin, .media-image-retry-overlay').forEach(node => node.remove());
   const style = document.createElement('style');
   style.textContent = staticStyles;
   // Keep padding inside the query container so its breakpoints match the live panel.
@@ -163,7 +197,8 @@ export function createPrecedentCaptureClone(panel, sourceRoot, failedImages) {
   try {
     content.querySelectorAll('.precedent-record-list').forEach(wrapRecordBands);
     const sections = content.matches('.history-event-details') ? [...content.children]
-      : [...content.querySelectorAll('.precedent-export-band')];
+      // The base render excludes the bands. Paint the completion heading at its measured position too.
+      : [...content.querySelectorAll('.precedent-export-band, [data-precedent-section="completion"] .precedent-results-heading')];
     return { host, shell, sections, width, backgroundColor };
   } catch (error) {
     host.remove();
