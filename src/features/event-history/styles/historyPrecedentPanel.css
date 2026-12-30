@@ -21,6 +21,12 @@
   text-align: left;
   touch-action: pan-y pinch-zoom;
 }
+.precedent-panel.is-standalone {
+  position: relative;
+  inset: auto;
+  margin: 0 auto;
+  max-height: none;
+}
 /* In frosted mode this layer is the whole surface, even with reduced motion. */
 :root[data-ui-glass-mode='frosted'] .precedent-panel.ui-liquid-glass--prominent[data-ui-static-corner]:not([data-ui-static-fallback])::before {
   display: block;

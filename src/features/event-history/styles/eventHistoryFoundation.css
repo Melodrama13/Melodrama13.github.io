@@ -1,4 +1,11 @@
 
+.event-history-standalone-precedent {
+  width: 100%;
+  min-height: 100%;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
 /* 外层包裹器，使用 flex 布局 */
 /* 1. 最外层容器：强制充满屏幕且不溢出 */
 .event-history-wrapper, :global([data-feature-page="history"] :is(.event-history-wrapper)), :global(:is(.event-history-wrapper)[data-feature-page="history"]) {

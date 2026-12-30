@@ -99,14 +99,16 @@ export function useCardEffects(inputs) {
     inputs.media.stopMediaRecovery();
   });
 
-  watch(inputs.mountedCount, inputs.navigation.bindSectionObserver, { flush: 'post' });
+  watch(inputs.mountedCount, () => {
+    if (!inputs.isSinglePanelMode?.value) inputs.navigation.bindSectionObserver();
+  }, { flush: 'post' });
   for (const id of ['panel-related', 'panel-duo', 'panel-special']) {
-    watch(() => inputs.isPanelMounted(id), inputs.responsiveLayout.bindRelatedJumpChipObservers, { flush: 'post' });
+    watch(() => inputs.isPanelMounted(id), inputs.responsiveLayout.bindRelatedJumpChipObservers, { flush: 'post', immediate: true });
   }
   watch(() => inputs.isPanelMounted('panel-lineup'), () => {
     inputs.responsiveLayout.bindLineupCardModeLayoutObserver();
     inputs.responsiveLayout.triggerLineupCardModeRowLayoutSyncBurst();
-  }, { flush: 'post' });
+  }, { flush: 'post', immediate: true });
 
   watch(inputs.cutoff.displayEventId, () => {
     inputs.cutoff.updateDisplayEventIdDraft();

@@ -47,6 +47,9 @@ const tabs = Object.fromEntries(Object.entries(tabLoaders).map(([tab, load]) => 
 const APP_CURRENT_TAB_KEY = 'pjsk_planner_current_tab_v1';
 
 const getInitialTab = () => {
+  if (ports.singlePanelTarget?.value?.active && Object.prototype.hasOwnProperty.call(tabs, ports.singlePanelTarget.value.tab)) {
+    return ports.singlePanelTarget.value.tab;
+  }
   try {
     const saved = String(localStorage.getItem(APP_CURRENT_TAB_KEY) || '').trim();
     if (Object.prototype.hasOwnProperty.call(tabs, saved)) return saved;
@@ -57,6 +60,7 @@ const getInitialTab = () => {
 };
 
 const persistCurrentTab = (tab) => {
+  if (ports.singlePanelTarget?.value?.active) return;
   try {
     localStorage.setItem(APP_CURRENT_TAB_KEY, tab);
   } catch {

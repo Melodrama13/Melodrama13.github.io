@@ -5,10 +5,10 @@
     :class="{ 'is-exporting': isExportingPng, 'is-anvo-fill-mode': isAnvoFillModeActive }"
     :style="songStatsRootStyle"
   >
-    <div class="stats-layout" :class="{ 'nav-collapsed': navCollapsed, 'mobile-nav-overlay': isNavTopLayout, 'mobile-nav-open': !navCollapsed }">
+    <div class="stats-layout" :class="{ 'nav-collapsed': navCollapsed || isSinglePanelMode, 'is-single-panel': isSinglePanelMode, 'mobile-nav-overlay': isNavTopLayout, 'mobile-nav-open': !navCollapsed }">
       <UiSurfaceTransition kind="fade">
         <button
-          v-if="navCollapsed"
+          v-if="!isSinglePanelMode && navCollapsed"
           v-liquid-glass
           class="pjsk-ui-action floating-menu-btn ui-liquid-glass ui-liquid-glass--prominent ui-glass-optical-detail"
           data-ui-motion-swell="true"
@@ -20,6 +20,7 @@
       </UiSurfaceTransition>
 
       <SongNavigationPanel
+  v-if="!isSinglePanelMode"
   :isNavTopLayout="isNavTopLayout"
   :navCollapsed="navCollapsed"
   :setNavCollapsed="setNavCollapsed"
@@ -35,7 +36,7 @@
 />
 
       <div class="stats-main">
-        <div class="stats-main-head">
+        <div v-if="!isSinglePanelMode" class="stats-main-head">
           <h1>乐曲统计</h1>
         </div>
 
@@ -247,7 +248,7 @@
   :songPageSize="songPageSize"
 />
 
-        <UiSiteDisclaimer />
+        <UiSiteDisclaimer v-if="!isSinglePanelMode" />
       </div>
     </div>
 
@@ -318,9 +319,11 @@ import VsCommissionedSongStatsPanel from '../features/song-stats/VsCommissionedS
 const props = defineProps({
   allEvents: { type: Array, default: () => [] },
   allSongs: { type: Array, default: () => [] },
-  allCharacters: { type: Array, default: () => [] }
+  allCharacters: { type: Array, default: () => [] },
+  singlePanelId: { type: String, default: '' }
 });
 
+const isSinglePanelMode = computed(() => Boolean(props.singlePanelId));
 const songStatsRootRef = ref(null);
 
 const { spoilerNow, spoilerClockTimer, includeDeletedSongsInStats } = createSongCatalogState();
@@ -380,7 +383,7 @@ const panelMount = useProgressivePanelMount([
   'panel-oc-stats', 'panel-book-round-stats', 'panel-vs-song-stats', 'panel-oc-book-stats',
   'panel-another-vocal', 'panel-duo-stats', 'panel-3dmv-stats', 'panel-2dmv-stats',
   'panel-cover-album-stats', 'panel-april-fool-stats', 'panel-song-search',
-]);
+], { isolatedPanelId: () => props.singlePanelId });
 const { isPanelMounted, mountedCount, preparePanel } = panelMount;
 
 const { exportElementPng } = useSongElementCapture({
@@ -603,6 +606,7 @@ const { pickActiveNavTargetIdByViewport, syncActiveNavByViewport, scheduleNavSyn
   navTargetIds,
   mountedCount,
   panelMount,
+  isSinglePanelMode,
   songStatsRootRef,
   updateAnvoFillContentWidth: (...args) => updateAnvoFillContentWidth(...args),
   anvoFillDisplay,

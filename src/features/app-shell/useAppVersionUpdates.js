@@ -228,7 +228,7 @@ const fetchRemoteVersionMeta = async () => {
 };
 
 const checkForAppUpdate = async () => {
-  if (!currentAppBuildId) return;
+  if (ports.isSinglePanelMode?.value || !currentAppBuildId) return;
   const remoteMeta = await fetchRemoteVersionMeta();
   const debugRemoteBuildId = getDebugRemoteBuildId();
   const remoteBuildId = String(debugRemoteBuildId || remoteMeta?.buildId || '').trim();
@@ -261,7 +261,7 @@ const isMobileLikeViewport = () => {
 };
 
 const scheduleInitialAppVersionCheck = () => {
-  if (typeof window === 'undefined') return;
+  if (ports.isSinglePanelMode?.value || typeof window === 'undefined') return;
 
   const run = () => {
     cancelInitialAppVersionCheck = null;

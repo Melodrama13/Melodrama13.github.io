@@ -1,9 +1,9 @@
 <template>
   <div ref="cardStatsRootRef" class="pjsk-stats" :class="{ 'matrix-sort-anchor-suppressed': suppressMatrixViewportAnchor }">
-    <div class="stats-layout" :class="{ 'nav-collapsed': navCollapsed, 'mobile-nav-overlay': isNavTopLayout, 'mobile-nav-open': !navCollapsed }">
+    <div class="stats-layout" :class="{ 'nav-collapsed': navCollapsed || isSinglePanelMode, 'is-single-panel': isSinglePanelMode, 'mobile-nav-overlay': isNavTopLayout, 'mobile-nav-open': !navCollapsed }">
       <UiSurfaceTransition kind="fade">
         <button
-          v-if="navCollapsed"
+          v-if="!isSinglePanelMode && navCollapsed"
           v-liquid-glass
           class="pjsk-ui-action floating-menu-btn export-hide ui-liquid-glass ui-liquid-glass--prominent ui-glass-optical-detail"
           data-ui-motion-swell="true"
@@ -14,6 +14,7 @@
         </button>
       </UiSurfaceTransition>
       <CardStatsNavigation
+          v-if="!isSinglePanelMode"
           :isNavTopLayout="isNavTopLayout"
           :navCollapsed="navCollapsed"
           :setNavCollapsed="setNavCollapsed"
@@ -34,7 +35,7 @@
         />
 
       <div class="stats-main">
-        <div class="stats-main-head">
+        <div v-if="!isSinglePanelMode" class="stats-main-head">
           <h1>角色卡片统计</h1>
         </div>
 
@@ -408,7 +409,7 @@
             @media-error="onMediaImageError"
           />
 
-        <UiSiteDisclaimer />
+        <UiSiteDisclaimer v-if="!isSinglePanelMode" />
       </div>
     </div>
 
@@ -432,7 +433,7 @@
 import UiSiteDisclaimer from './ui/UiSiteDisclaimer.vue';
 import UiSurfaceTransition from './ui/UiSurfaceTransition.vue';
 import { PanelLeftOpen } from 'lucide-vue-next';
-import { ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useProgressivePanelMount } from '../composables/useProgressivePanelMount.js';
 import NuigurumiStatsPanel from '../features/card-stats/NuigurumiStatsPanel.vue';
 import CardDistributionPanel from '../features/card-stats/CardDistributionPanel.vue';
@@ -486,15 +487,18 @@ const props = defineProps({
   allSongs: { type: Array, default: () => [] },
   allCharacters: { type: Array, default: () => [] },
   nuigurumiData: { type: Array, default: () => [] },
-  jumpEventId: { type: [Number, String], default: null }
+  jumpEventId: { type: [Number, String], default: null },
+  singlePanelId: { type: String, default: '' },
+  singlePanelCutoff: { type: Number, default: null }
 });
 const emit = defineEmits(['jump-to-event', 'stats-top-state-change']);
+const isSinglePanelMode = computed(() => Boolean(props.singlePanelId));
 const cardStatsRootRef = ref(null);
 const panelMount = useProgressivePanelMount([
   'panel-dist', 'panel-festival', 'panel-related', 'panel-duo',
   'panel-special', 'panel-lineup', 'panel-support', 'panel-attr-summary',
   'panel-year', 'panel-matrix', 'panel-vs-matrix', 'panel-nuigurumi',
-]);
+], { isolatedPanelId: () => props.singlePanelId });
 const { isPanelMounted, mountedCount, preparePanel } = panelMount;
 
 const constants = useCardConstants({
@@ -527,6 +531,7 @@ const cutoff = useCardCutoff({
 const navigation = useCardNavigation({
   emit,
   panelMount,
+  isSinglePanelMode,
   get navigationCatalog() { return navigationCatalog; },
   cardStatsRootRef,
   get responsiveLayout() { return responsiveLayout; },
@@ -757,8 +762,20 @@ useCardEffects({
   attributeMatrices,
   mountedCount,
   isPanelMounted,
+  isSinglePanelMode,
   emit,
 });
+
+let appliedSinglePanelCutoff = false;
+watch(() => props.singlePanelCutoff, (nextCutoff) => {
+  if (Number.isInteger(nextCutoff) && nextCutoff > 0) {
+    appliedSinglePanelCutoff = true;
+    cutoff.applyTopBarDisplayEventId(nextCutoff);
+  } else if (appliedSinglePanelCutoff) {
+    appliedSinglePanelCutoff = false;
+    cutoff.resetTopBarDisplayEventId();
+  }
+}, { immediate: true });
 
 const { ATTRS, ATTR_LABELS, DUO_FILTER_OPTIONS, RELATED_FES_UNITS, supportUnitTitleLogoMap, SUPPORT_WL_ATTR } = constants;
 const { getCharAbbr, unitLogoMap, getCharColor, VS_NAMES, UNIT_COLORS } = metadata;

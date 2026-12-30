@@ -47,6 +47,7 @@ export function useCardNavigation(inputs) {
   const getScrollContainer = getDefaultScrollContainer;
 
   const pickActiveNavTargetIdByViewport = () => {
+    if (inputs.isSinglePanelMode?.value) return '';
     const host = getScrollContainer();
     const hostRect = host.getBoundingClientRect();
     const anchorY = hostRect.top + Math.min(140, Math.max(72, hostRect.height * 0.2));
@@ -106,7 +107,7 @@ export function useCardNavigation(inputs) {
   };
 
   const syncActiveNavByViewport = () => {
-    if (viewportPreserveLock > 0 || isStatsNavigationPending()) return;
+    if (inputs.isSinglePanelMode?.value || viewportPreserveLock > 0 || isStatsNavigationPending()) return;
     try {
       const nextId = pickActiveNavTargetIdByViewport();
       if (nextId && activeNavId.value !== nextId) {
@@ -118,7 +119,7 @@ export function useCardNavigation(inputs) {
   };
 
   const scheduleNavSync = () => {
-    if (navSyncRaf || !inputs.cardStatsRootRef.value?.isConnected) return;
+    if (inputs.isSinglePanelMode?.value || navSyncRaf || !inputs.cardStatsRootRef.value?.isConnected) return;
     navSyncRaf = requestAnimationFrame(() => {
       navSyncRaf = 0;
       if (inputs.cardStatsRootRef.value?.isConnected) syncActiveNavByViewport();
@@ -278,6 +279,7 @@ export function useCardNavigation(inputs) {
       sectionObserver.disconnect();
       sectionObserver = null;
     }
+    if (inputs.isSinglePanelMode?.value) return;
 
     await nextTick();
     if (seq !== sectionObserverBindSeq || !inputs.cardStatsRootRef.value?.isConnected) {

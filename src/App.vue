@@ -1,7 +1,8 @@
 <template>
-  <div class="main-app">
+  <div class="main-app" :class="{ 'is-single-panel': isSinglePanelMode }">
     <LiquidGlassFilters />
     <div
+      v-if="!hideAppShellChrome"
       class="nav-tabs"
       :class="{
         'is-stats-top-compact': isStatsTopNavCompact
@@ -73,6 +74,7 @@
     </div>
 
     <AppMobileNavigationDock
+  v-if="!hideAppShellChrome"
   :tab-gestures="tabGestures"
   :tab-catalog="tabCatalog"
   :tab-navigation="tabNavigation"
@@ -81,11 +83,12 @@
 />
 
     <AppUpdateBanner
+  v-if="!isSinglePanelMode"
   :version-updates="versionUpdates"
 />
 
     <UiSurfaceTransition kind="dialog">
-    <div v-if="showAppUpdatePromptDialog" class="app-update-modal-mask" @click.self="dismissAppUpdateBanner" @keydown.esc.stop="shellLifecycle.handleGlobalKeyDown">
+    <div v-if="!isSinglePanelMode && showAppUpdatePromptDialog" class="app-update-modal-mask" @click.self="dismissAppUpdateBanner" @keydown.esc.stop="shellLifecycle.handleGlobalKeyDown">
       <AppUpdatePromptContent
   :version-updates="versionUpdates"
 />
@@ -93,7 +96,7 @@
 
     </UiSurfaceTransition>
     <UiSurfaceTransition kind="dialog">
-    <div v-if="showAppReleaseLogModal" class="app-update-modal-mask" @click.self="closeAppReleaseLogModal" @keydown.esc.stop="shellLifecycle.handleGlobalKeyDown">
+    <div v-if="!isSinglePanelMode && showAppReleaseLogModal" class="app-update-modal-mask" @click.self="closeAppReleaseLogModal" @keydown.esc.stop="shellLifecycle.handleGlobalKeyDown">
       <AppReleaseLogContent
   :version-updates="versionUpdates"
 />
@@ -119,7 +122,7 @@
       :class="{ 'history-mode': currentTab === 'history' }"
       @scroll.passive="handleContentScroll"
     >
-      <keep-alive v-if="isAppDataReady">
+      <keep-alive v-if="isAppDataReady && !isSinglePanelMode">
         <component 
           ref="tabComponentRef"
           :key="currentTab"
@@ -141,12 +144,35 @@
           @sync-preview-event-id="handlePreviewSyncEventId"
         />
       </keep-alive>
+      <component
+        v-else-if="isAppDataReady"
+        ref="tabComponentRef"
+        :key="currentTab"
+        :is="tabs[currentTab]"
+        :all-events="currentTab === 'specialPredict' ? historyData : totalEventData"
+        :all-cards="totalCardsData"
+        :all-songs="songsData"
+        :all-characters="charactersData"
+        :nuigurumi-data="nuigurumiData"
+        :all-base-cards="baseCards"
+        :prediction-schedule-order="predictionScheduleOrder"
+        :predict-sources="predictSources"
+        :active-predict-source-id="activePredictSourceId"
+        :predict-user-name="predictUserName"
+        :jump-event-id="historyJumpEventId"
+        :jump-event-seq="historyJumpSeq"
+        v-bind="singlePanelComponentProps"
+        @jump-to-event="handleStatsJumpToEvent"
+        @stats-top-state-change="scheduleStatsTopControlStateSync"
+        @sync-preview-event-id="handlePreviewSyncEventId"
+      />
       <AppDataLoadingIndicator
   :resource-loading="resourceLoading"
 />
     </div>
 
     <AppBackToTopButton
+  v-if="!hideAppShellChrome"
   :tab-navigation="tabNavigation"
   :tab-catalog="tabCatalog"
 />
@@ -166,8 +192,9 @@ import AppReleaseLogContent from './features/app-shell/AppReleaseLogContent.vue'
 import AppCaptureStatusContent from './features/app-shell/AppCaptureStatusContent.vue';
 import AppDataLoadingIndicator from './features/app-shell/AppDataLoadingIndicator.vue';
 import AppBackToTopButton from './features/app-shell/AppBackToTopButton.vue';
-import { onBeforeUnmount, provide } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref } from "vue";
 import LiquidGlassFilters from "./components/ui/LiquidGlassFilters.vue";
+import { buildSinglePanelSearch, parseSinglePanelSearch, resolveSinglePanelTarget } from './services/singlePanelMode.js';
 import { useAppTabCatalog } from './features/app-shell/useAppTabCatalog.js';
 import { useAppTabNavigation } from './features/app-shell/useAppTabNavigation.js';
 import { useAppPredictionFiles } from './features/app-shell/useAppPredictionFiles.js';
@@ -190,8 +217,30 @@ const appSettings = createAppSettings();
 provide(APP_SETTINGS_KEY, appSettings);
 onBeforeUnmount(connectAppAppearance(appSettings));
 
-const tabCatalog = useAppTabCatalog({
+const singlePanelTarget = ref(parseSinglePanelSearch(typeof window !== 'undefined' ? window.location.search : ''));
+const isSinglePanelMode = computed(() => Boolean(singlePanelTarget.value?.active));
+const hideAppShellChrome = computed(() => Boolean(singlePanelTarget.value?.hideShell));
+const singlePanelComponentProps = computed(() => {
+  const target = singlePanelTarget.value;
+  if (!target?.active || target.tab !== currentTab.value) return {};
+  if (target.tab === 'stats') {
+    return { singlePanelId: target.panelId, singlePanelCutoff: target.cutoff };
+  }
+  if (target.tab === 'songs') {
+    return { singlePanelId: target.panelId };
+  }
+  if (target.tab === 'history') {
+    return {
+      singlePanelView: target.historyView,
+      singlePanelPrecedentMode: target.precedentMode,
+      singlePanelEventId: target.eventId,
+    };
+  }
+  return {};
+});
 
+const tabCatalog = useAppTabCatalog({
+  singlePanelTarget
 });
 
 const tabNavigation = useAppTabNavigation({
@@ -257,6 +306,7 @@ const statsControls = useAppStatsControls({
 });
 
 const versionUpdates = useAppVersionUpdates({
+  isSinglePanelMode,
   get historyCapture() { return historyCapture; },
   get tabNavigation() { return tabNavigation; }
 });
@@ -286,6 +336,7 @@ const predictionPayload = useAppPredictionPayload({
 });
 
 const shellLifecycle = useAppShellLifecycle({
+  isSinglePanelMode,
   get responsiveNavigation() { return responsiveNavigation; },
   get tabGestures() { return tabGestures; },
   get resourceLoading() { return resourceLoading; },
@@ -342,6 +393,52 @@ provide('deletePredictEvent', (id) => {
   predictiveEvents.value = predictiveEvents.value.filter((event) => (
     getEventKey(resolvePredictEventIdForCurrentSchedule(event)) !== targetKey
   ));
+});
+
+const applyResolvedSinglePanel = (nextTarget, { replaceUrl = true } = {}) => {
+  singlePanelTarget.value = nextTarget;
+  if (nextTarget?.active) {
+    if (Object.prototype.hasOwnProperty.call(tabs, nextTarget.tab)) {
+      currentTab.value = nextTarget.tab;
+    }
+    sourceMenu.closeSourceMenu();
+  }
+  if (replaceUrl && typeof window !== 'undefined') {
+    try {
+      const nextSearch = buildSinglePanelSearch(nextTarget, window.location.search);
+      const nextUrl = `${window.location.pathname}${nextSearch}${window.location.hash}`;
+      window.history.replaceState(window.history.state, '', nextUrl);
+    } catch {
+      // Ignore restricted history API contexts.
+    }
+  }
+  return nextTick();
+};
+
+const setSinglePanel = (input) => {
+  const nextTarget = input && typeof input === 'object'
+    ? resolveSinglePanelTarget(input.panel ?? input.targetId ?? input.panelId, input)
+    : resolveSinglePanelTarget(input);
+  return applyResolvedSinglePanel(nextTarget, { replaceUrl: true });
+};
+
+const syncSinglePanelFromLocation = () => {
+  const nextTarget = parseSinglePanelSearch(window.location.search);
+  void applyResolvedSinglePanel(nextTarget, { replaceUrl: false });
+};
+
+onMounted(() => {
+  if (typeof window === 'undefined') return;
+  window.pjskSetSinglePanel = setSinglePanel;
+  window.pjskGetSinglePanel = () => (singlePanelTarget.value ? { ...singlePanelTarget.value } : null);
+  window.addEventListener('popstate', syncSinglePanelFromLocation);
+});
+
+onBeforeUnmount(() => {
+  if (typeof window === 'undefined') return;
+  if (window.pjskSetSinglePanel === setSinglePanel) delete window.pjskSetSinglePanel;
+  if (window.pjskGetSinglePanel) delete window.pjskGetSinglePanel;
+  window.removeEventListener('popstate', syncSinglePanelFromLocation);
 });
 
 // Register original effects in their original order after explicit feature composition.

@@ -1,5 +1,9 @@
 <template>
-  <div ref="historyWrapperRef" class="event-history-wrapper" :class="{ 'with-editor': isEditorOpen && !isBottomPredictEditorMode, 'with-editor-space': navigation.isEditorSpaceReserved.value && !isBottomPredictEditorMode, 'is-editor-open': isEditorOpen, 'is-editor-layout-transitioning': navigation.isEditorLayoutTransitioning.value }">
+  <div v-if="isStandalonePrecedent" class="event-history-standalone-precedent">
+    <HistoryPrecedentPanel standalone :precedents="precedents" :presentation="presentation" :card-media="cardMedia" :song-media="songMedia"
+      :capture-modal="historyCaptureModal" :capture-policy="capturePolicy" :capture-assets="captureAssets" />
+  </div>
+  <div v-else ref="historyWrapperRef" class="event-history-wrapper" :class="{ 'with-editor': isEditorOpen && !isBottomPredictEditorMode, 'with-editor-space': navigation.isEditorSpaceReserved.value && !isBottomPredictEditorMode, 'is-editor-open': isEditorOpen, 'is-editor-layout-transitioning': navigation.isEditorLayoutTransitioning.value }">
     <!-- Fixed preview panels must stay anchored to the viewport throughout the fade. -->
     <UiSurfaceTransition kind="fade">
       <div
@@ -153,12 +157,13 @@
       />
     </div>
   </div>
-  <div v-if="isEditorLoading || editorLoadError" class="history-editor-load-status" role="status" aria-live="polite">
+  <div v-if="!isStandalonePrecedent && (isEditorLoading || editorLoadError)" class="history-editor-load-status" role="status" aria-live="polite">
     <span>{{ isEditorLoading ? '正在加载预测编辑器…' : editorLoadError }}</span>
     <button v-if="editorLoadError" class="pjsk-ui-action control-pill" @click="retryPredictEditor">重试</button>
     <button v-if="editorLoadError" class="pjsk-ui-action control-pill" @click="cancelPendingEditorOpen">关闭</button>
   </div>
   <HistoryPredictSwitchDialog
+  v-if="!isStandalonePrecedent"
   :prediction-editor="predictionEditor"
 />
 </template>
@@ -178,7 +183,7 @@ import HistoryPredictSwitchDialog from '../features/event-history/HistoryPredict
 
 import EventHistoryFilterToolbar from '../features/event-history/EventHistoryFilterToolbar.vue';
 import { useHistoryEditorLoading } from '../features/event-history/useHistoryEditorLoading.js';
-import { inject } from 'vue';
+import { computed, inject, watch } from 'vue';
 import { useHistoryClock } from '../features/event-history/useHistoryClock.js';
 import { useHistoryFormatting } from '../features/event-history/useHistoryFormatting.js';
 import { useHistoryFiltering } from '../features/event-history/useHistoryFiltering.js';
@@ -218,8 +223,12 @@ const props = defineProps({
   allBaseCards: { type: Array, default: () => [] },
   predictionScheduleOrder: { type: Object, default: null },
   jumpEventId: { type: [Number, String], default: null },
-  jumpEventSeq: { type: Number, default: 0 }
+  jumpEventSeq: { type: Number, default: 0 },
+  singlePanelView: { type: String, default: '' },
+  singlePanelPrecedentMode: { type: String, default: '' },
+  singlePanelEventId: { type: String, default: '' }
 });
+const isStandalonePrecedent = computed(() => props.singlePanelView === 'precedent');
 const emit = defineEmits(['sync-preview-event-id']);
 const deletePredictEvent = inject('deletePredictEvent');
 const historyCaptureModal = inject('historyCaptureModal');
@@ -447,6 +456,7 @@ const { isCompactFilterBar, isBottomPredictEditorMode } = filterLayout;
 const lifecycle = useHistoryLifecycle({
   emit,
   editorLoading,
+  isStandalonePrecedent,
   get precedents() { return precedents; },
   get filtering() { return filtering; },
   get progressiveRender() { return progressiveRender; },
@@ -498,6 +508,18 @@ const cardMedia = useHistoryCardMedia({
   get songMedia() { return songMedia; },
 });
 const { getBirthdayCardImageSrc, onBirthdayCardImageError, onBirthdayCardImageLoad, getVisibleCardTooltipImageList, onCardTooltipImageError } = cardMedia;
+
+watch(
+  [isStandalonePrecedent, () => props.singlePanelPrecedentMode, () => props.singlePanelEventId, () => props.allEvents.length],
+  ([standalone, nextMode, nextEventId]) => {
+    if (!standalone) return;
+    const validMode = ['details', 'event', 'search'].includes(nextMode) ? nextMode : 'search';
+    precedents.open(null, nextEventId ? String(nextEventId) : undefined);
+    precedents.mode.value = validMode;
+    precedents.visibleCount.value = validMode === 'event' ? 8 : 5;
+  },
+  { immediate: true }
+);
 
 // Register watchers and lifecycle in source order after all feature state exists.
 previewLayout.connectSyncPreviewCharSelectExpandedState();

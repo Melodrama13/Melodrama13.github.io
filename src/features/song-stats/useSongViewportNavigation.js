@@ -45,6 +45,7 @@ export function useSongViewportNavigation({
   navTargetIds,
   mountedCount,
   panelMount,
+  isSinglePanelMode,
   songStatsRootRef,
   updateAnvoFillContentWidth,
   anvoFillDisplay,
@@ -54,6 +55,7 @@ export function useSongViewportNavigation({
   findAnchorElementByKey
 }) {
 const pickActiveNavTargetIdByViewport = () => {
+  if (isSinglePanelMode?.value) return '';
   const host = getScrollContainer();
   const hostRect = host.getBoundingClientRect();
   const anchorY = hostRect.top + Math.min(140, Math.max(72, hostRect.height * 0.2));
@@ -96,7 +98,7 @@ const pickActiveNavTargetIdByViewport = () => {
 };
 
 const syncActiveNavByViewport = () => {
-  if (isStatsNavigationPending()) return;
+  if (isSinglePanelMode?.value || isStatsNavigationPending()) return;
   try {
     const nextId = pickActiveNavTargetIdByViewport();
     if (nextId && activeNavId.value !== nextId) {
@@ -108,7 +110,7 @@ const syncActiveNavByViewport = () => {
 };
 
 const scheduleNavSync = () => {
-  if (navSyncRaf.value || !songStatsRootRef.value?.isConnected) return;
+  if (isSinglePanelMode?.value || navSyncRaf.value || !songStatsRootRef.value?.isConnected) return;
   navSyncRaf.value = requestAnimationFrame(() => {
     navSyncRaf.value = 0;
     if (songStatsRootRef.value?.isConnected) syncActiveNavByViewport();
@@ -155,9 +157,11 @@ const updateMobileNavState = () => {
   viewportHeight.value = window.innerHeight;
   const isTopLayout = isViewportAtMost(window.innerWidth, UI_BREAKPOINTS.compactMax);
   const prev = navTopLayoutPrev.value;
-  const nextCollapsed = prev === null
-    ? isTopLayout
-    : (prev !== isTopLayout ? isTopLayout : navCollapsed.value);
+  const nextCollapsed = isSinglePanelMode?.value
+    ? true
+    : (prev === null
+      ? isTopLayout
+      : (prev !== isTopLayout ? isTopLayout : navCollapsed.value));
   const applyState = () => {
     isNavTopLayout.value = isTopLayout;
     isMobileNav.value = isTopLayout;
@@ -210,6 +214,7 @@ const bindSectionObserver = async () => {
     sectionObserver.value.disconnect();
     sectionObserver.value = null;
   }
+  if (isSinglePanelMode?.value) return;
 
   await nextTick();
   if (seq !== sectionObserverBindSeq || !songStatsRootRef.value?.isConnected) {
@@ -257,7 +262,8 @@ const bindSectionObserver = async () => {
 };
 
 const connectSongViewportNavigationEffects = () => {
-watch([mountedCount, () => navTargetIds.value.join('|')], () => {
+watch([mountedCount, () => (isSinglePanelMode?.value ? '' : navTargetIds.value.join('|'))], () => {
+  if (isSinglePanelMode?.value) return;
   void bindSectionObserver();
 }, { flush: 'post' });
 };

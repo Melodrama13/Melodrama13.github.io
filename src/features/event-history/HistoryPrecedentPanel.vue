@@ -2,15 +2,15 @@
   <section id="history-precedent-panel" ref="panelElement" v-liquid-glass
     data-feature-view="history-precedent-panel" data-feature-page="history"
     class="precedent-panel ui-liquid-glass ui-liquid-glass--prominent ui-glass-optical-detail"
-    :class="{ 'needs-solid-backdrop': needsSolidBackdrop }"
+    :class="{ 'needs-solid-backdrop': needsSolidBackdrop, 'is-standalone': standalone }"
     role="region" aria-labelledby="precedent-panel-title" tabindex="-1"
-    data-html2canvas-ignore="true" @keydown.esc.stop.prevent="!isExportModalVisible && close()">
+    data-html2canvas-ignore="true" @keydown.esc.stop.prevent="!standalone && !isExportModalVisible && close()">
     <span class="precedent-native-shadow" aria-hidden="true"><span class="precedent-native-shadow-cast"></span></span>
     <span class="precedent-backdrop" aria-hidden="true"></span>
     <header class="precedent-header">
       <h2 id="precedent-panel-title"><History :size="18" aria-hidden="true" /><span class="precedent-title-copy">活动与先例</span></h2>
       <UiGlassTabs v-model="mode" class="precedent-segment" :items="detailTabs" label="活动信息页面" contained />
-      <button type="button" class="pjsk-ui-action precedent-close precedent-surface ui-liquid-glass ui-liquid-glass--chip" aria-label="收起活动与先例" @click="close()"><X :size="18" aria-hidden="true" /></button>
+      <button v-if="!standalone" type="button" class="pjsk-ui-action precedent-close precedent-surface ui-liquid-glass ui-liquid-glass--chip" aria-label="收起活动与先例" @click="close()"><X :size="18" aria-hidden="true" /></button>
     </header>
 
     <div class="precedent-scroll">
@@ -163,7 +163,8 @@ import { getQueryRuleGroups, MILESTONE_RULE_GROUPS as ruleOptionGroups } from '.
 const needsSolidBackdrop = /^Win/.test(globalThis.navigator?.platform) && globalThis.CSS?.supports('-webkit-backdrop-filter', 'blur(1px)');
 const detailTabs = Object.freeze([{ value: 'details', label: '活动详情' }, { value: 'search', label: '查先例' }, { value: 'event', label: '本期纪录' }]);
 const props = defineProps({ precedents: { type: Object, required: true }, presentation: { type: Object, required: true }, cardMedia: { type: Object, required: true }, songMedia: { type: Object, required: true },
-  captureModal: { type: Object, required: true }, capturePolicy: { type: Object, required: true }, captureAssets: { type: Object, required: true } });
+  captureModal: { type: Object, required: true }, capturePolicy: { type: Object, required: true }, captureAssets: { type: Object, required: true },
+  standalone: { type: Boolean, default: false } });
 const { mode, draft, appliedQuery, selectedEventId, selectedEventDetails, eventOptions, catalog, characterOptions, scopeOptions, skillLabels,
   attributeLabels, isValid, hasSearched, hasPendingChanges, result, draftColorBounds, quantityOptions, records, filteredRecords, recordSections, visibleCount,
   extraConditionCount, milestoneFilter, milestoneCategories, milestoneRules, captureExpandAll, captureSlice, isOpen,

@@ -35,18 +35,19 @@ const loadPreview = async () => {
 };
 
 const handleWindowResize = () => {
+  if (ports.isStandalonePrecedent?.value) return;
   ports.filterLayout.handleWindowResize();
   ports.progressiveRender.updateEventRowStructure();
 };
 const dismissHistoryOverlays = () => {
   ports.tooltips.closeInlineTooltips();
-  ports.precedents.close(false);
+  if (!ports.isStandalonePrecedent?.value) ports.precedents.close(false);
   ports.filtering.showFilter.value = false;
 };
 const handleHistoryOverlayKeydown = event => {
   if (event.key !== 'Escape' || event.defaultPrevented || !isHistoryPageActive) return;
   if (ports.tooltips.hasAnyInlineTooltipOpen()) ports.tooltips.closeInlineTooltips();
-  else if (ports.precedents.isOpen.value) ports.precedents.close();
+  else if (!ports.isStandalonePrecedent?.value && ports.precedents.isOpen.value) ports.precedents.close();
   else if (ports.filtering.showFilter.value) ports.filtering.showFilter.value = false;
   else return;
   event.preventDefault(); event.stopPropagation();
@@ -96,15 +97,17 @@ function consumeQueuedJump() {
 
 function registerMounted() {
   onMounted(() => {
-    ports.editorLoading.scheduleEditorPreload();
+    const standalone = Boolean(ports.isStandalonePrecedent?.value);
+    if (!standalone) ports.editorLoading.scheduleEditorPreload();
     unregisterTransientDismissal = registerTransientOverlayDismissal(dismissHistoryOverlays);
     attachActiveListeners();
-    if (typeof window !== 'undefined') {
+    if (typeof window !== 'undefined' && !standalone) {
       window.pjskSetEventHistoryFullRender = (enabled = true) => ports.progressiveRender.setFullEventRenderMode(enabled);
       window.pjskIsEventHistoryFullRender = () => ports.progressiveRender.isFullEventRenderMode.value;
     }
     ports.clock.refreshSpoilerClock();
     ports.clock.spoilerClockTimer = window.setInterval(ports.clock.refreshSpoilerClock, ports.clock.SPOILER_CLOCK_INTERVAL_MS);
+    if (standalone) return;
     void loadPreview();
     ports.filterLayout.updateCompactFilterState();
     ports.previewLayout.updatePreviewConfigOffset();
@@ -137,9 +140,10 @@ function registerDeactivated() {
 function registerActivated() {
   onActivated(() => {
     isHistoryPageActive = true;
+    attachActiveListeners();
+    if (ports.isStandalonePrecedent?.value) return;
     ports.progressiveRender.updateEventRowStructure();
     ports.editorLoading.scheduleEditorPreload();
-    attachActiveListeners();
     ports.tooltips.closeInlineTooltips();
     ports.navigation.queueJumpFromProps();
     if (ports.navigation.pendingJumpEventId.value || ports.navigation.hasUnhandledJumpFromProps()) {

@@ -34,7 +34,7 @@ onMounted(() => {
   ports.versionUpdates.releaseLogSkipBuildId.value = String(localStorage.getItem(ports.versionUpdates.APP_RELEASE_LOG_SKIP_KEY) || '').trim();
   ports.versionUpdates.syncReleaseLogSkipChecked();
   ports.versionUpdates.scheduleInitialAppVersionCheck();
-  if (typeof window !== 'undefined') {
+  if (typeof window !== 'undefined' && !ports.isSinglePanelMode?.value) {
     ports.versionUpdates.appVersionCheckTimer = window.setInterval(() => {
       void ports.versionUpdates.checkForAppUpdate();
     }, ports.versionUpdates.APP_VERSION_CHECK_INTERVAL_MS);
