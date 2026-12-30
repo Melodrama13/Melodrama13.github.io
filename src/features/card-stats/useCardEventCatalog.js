@@ -144,6 +144,7 @@ export function useCardEventCatalog(inputs) {
     isNumericEventId,
     safeMaxEventId,
     isCardWithinLimit,
+    getCardSourceDate,
     normalizeCardStatsAttribute,
     eventsById,
     referenceDateStr,

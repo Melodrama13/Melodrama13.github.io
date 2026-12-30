@@ -202,9 +202,6 @@ watch(popup, (element, _, onCleanup) => {
   gap: 3px 12px;
 }
 .birthday-info-card { grid-row: 1 / 3; }
-/* Size the single bow independently of the four-star strip. */
-.birthday-info-card :deep(.card-artwork__stars) { width: 13px; height: 13px; }
-.birthday-info-card :deep(.card-artwork__star) { flex-basis: 100%; width: 100%; }
 .birthday-info-title {
   display: flex;
   align-items: center;

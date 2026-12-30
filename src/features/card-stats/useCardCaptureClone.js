@@ -3,6 +3,99 @@ import { paintCaptureCheckboxes, syncCaptureCloneFormControls } from '../../serv
 import { syncCardYearCaptureLayout } from './cardYearCaptureLayout.js';
 import { getStaticCornerPaintElement } from '../../ui/staticCorners.js';
 
+// html-to-image starts one fetch per image at once, including duplicate stars
+// and frames. A full matrix exceeds Chromium's pending resource limit.
+async function embedSummaryImages(clone) {
+  const groups = new Map();
+  for (const image of clone.querySelectorAll('.attr-summary-card-table img[src]')) {
+    const url = image.src;
+    if (!url || url.startsWith('data:')) continue;
+    if (!groups.has(url)) groups.set(url, []);
+    groups.get(url).push(image);
+  }
+  const pending = groups.entries();
+  async function worker() {
+    for (const [url, images] of pending) {
+      try {
+        const response = await fetch(url);
+        if (!response.ok) continue;
+        const blob = await response.blob();
+        const dataUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        });
+        for (const image of images) image.src = dataUrl;
+      } catch {
+        // Leave the original URL for the renderer's normal retry / fallback.
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(12, groups.size) }, worker));
+}
+
+// Preserve the measured table as a single SVG subtree. Otherwise html-to-image
+// expands every inherited site variable on every star, frame and ribbon, which
+// can exhaust WebKit's render budget even for a single character.
+function preserveSummaryTables(clone) {
+  const tables = [...clone.querySelectorAll('.attr-summary-card-table')];
+  if (!tables.length) return;
+  // Outer capture wrappers carry inline `-webkit-text-fill-color` from html-to-image,
+  // which otherwise overrides every descendant `color` inside the preserved SVG table.
+  const styles = [':where(svg[data-summary-table]) * { -webkit-text-fill-color: currentColor; }'];
+  const collectRules = rules => {
+    for (const rule of rules) {
+      if (rule instanceof CSSMediaRule && matchMedia(rule.conditionText).matches) collectRules(rule.cssRules);
+      const selector = rule.selectorText;
+      if (!selector || !/\.(attr-summary-(card-table|axis|flow|tile|dash|count|tag)|is-latest-strip|card-artwork|card-limited-ribbon)/.test(selector)) continue;
+      if (selector.includes('data-theme')) {
+        if (document.documentElement.dataset.theme === 'dark') {
+          styles.push(rule.cssText.replace(/:root\[data-theme=["']dark["']\]/g, 'svg[data-summary-table]'));
+        }
+      } else {
+        styles.push(`:where(svg[data-summary-table]) ${rule.cssText}`);
+      }
+    }
+  };
+  for (const sheet of document.styleSheets) {
+    if (sheet.disabled || (sheet.href && new URL(sheet.href).origin !== location.origin)) continue;
+    try { collectRules(sheet.cssRules); } catch (error) {
+      if (error.name !== 'SecurityError') throw error;
+    }
+  }
+  const ns = 'http://www.w3.org/2000/svg';
+  const measured = tables.map(table => {
+    const rect = table.getBoundingClientRect();
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('data-summary-table', '');
+    svg.style.display = 'block';
+    svg.setAttribute('width', String(rect.width));
+    svg.setAttribute('height', String(rect.height));
+    const computed = getComputedStyle(table);
+    for (const prop of ['--attr-size', '--attr-gap', '--attr-muted', '--attr-num-ink', '--attr-head', '--attr-border', '--attr-paper', '--attr-axis-border', '--attr-axis-cell', '--attr-axis-head', '--ui-appearance-label']) {
+      svg.style.setProperty(prop, computed.getPropertyValue(prop));
+    }
+    // The exported SVG may resolve container units against a different viewport.
+    const tile = table.querySelector('.attr-summary-tile');
+    if (tile && table.classList.contains('by-matrix')) {
+      svg.style.setProperty('--attr-size', getComputedStyle(tile).width);
+    }
+    const style = document.createElementNS(ns, 'style');
+    style.textContent = styles.join('\n');
+    const content = document.createElementNS(ns, 'foreignObject');
+    if (table.closest('.is-latest-strip')) content.classList.add('is-latest-strip');
+    content.setAttribute('width', '100%');
+    content.setAttribute('height', '100%');
+    svg.append(style, content);
+    return { table, svg, content };
+  });
+  for (const { table, svg, content } of measured) {
+    table.replaceWith(svg);
+    content.append(table);
+  }
+}
+
 /** Owns card capture clone behavior for one mounted page instance.
  * Inputs are explicit feature interfaces; getters preserve lazy cross-feature reads.
  */
@@ -444,6 +537,40 @@ export function useCardCaptureClone(inputs) {
     .export-clone-root .record-table-scroll {
       overflow: visible !important;
     }
+    .export-clone-root .attr-summary-controls .desktop-tab-glider {
+      display: none !important;
+    }
+    .export-clone-root .attr-summary-controls .primary-tab-button.active {
+      background: var(--ui-appearance-surface, white) !important;
+    }
+    .export-clone-root .has-artwork .attr-summary-head-left,
+    .export-clone-root.has-artwork .attr-summary-head-left {
+      flex: 1 1 auto !important;
+      flex-wrap: nowrap !important;
+    }
+    @media (max-width: 768px) {
+      .export-clone-root .has-artwork .attr-summary-head-left,
+      .export-clone-root.has-artwork .attr-summary-head-left {
+        display: grid !important;
+        grid-template-columns: auto 1fr;
+        row-gap: 0;
+      }
+      .export-clone-root .has-artwork .attr-summary-avatar,
+      .export-clone-root.has-artwork .attr-summary-avatar {
+        grid-row: span 2;
+      }
+    }
+    @media (min-width: 769px) {
+      .export-clone-root.has-artwork .attr-summary-head-left,
+      .export-clone-root .attr-summary-grid:not(.is-strip-grid) .attr-summary-head-left {
+        display: grid !important;
+        grid-template-columns: auto auto 1fr;
+      }
+      .export-clone-root .attr-summary-filter {
+        flex: none !important;
+        flex-wrap: nowrap !important;
+      }
+    }
     /* html-to-image's foreignObject renderer can shrink inline-flex header
        content even though the live clone has a single row. Give non-duo
        exports an explicit flex basis before SVG serialization. */
@@ -527,11 +654,18 @@ export function useCardCaptureClone(inputs) {
     const cloneMatrixWraps = clone.querySelectorAll('.matrix-wrap');
     if (originalMatrixWraps.length && cloneMatrixWraps.length) {
       let fullMatrixWidthMax = 0;
+      let summaryOverflow = 0;
       cloneMatrixWraps.forEach((cloneMatrixWrap, idx) => {
         const originalMatrixWrap = originalMatrixWraps[idx];
         if (!originalMatrixWrap) return;
         const originalScroll = originalMatrixWrap.querySelector(':scope > .ui-static-corner-scroll') || originalMatrixWrap;
         const cloneScroll = cloneMatrixWrap.querySelector(':scope > .ui-static-corner-scroll');
+        if (originalMatrixWrap.classList.contains('attr-summary-card-wrap')) {
+          // Nested character cards have different column counts. Expand the root by
+          // the widest overflow and let each table reflow inside its own borders.
+          summaryOverflow = Math.max(summaryOverflow, originalScroll.scrollWidth - originalScroll.clientWidth);
+          return;
+        }
         const isDuoUnitWrap = originalMatrixWrap.classList.contains('duo-unit-wrap') || cloneMatrixWrap.classList.contains('duo-unit-wrap');
         const fullMatrixWidth = isDuoUnitWrap
           ? Math.max(originalMatrixWrap.clientWidth, originalMatrixWrap.getBoundingClientRect().width)
@@ -560,7 +694,7 @@ export function useCardCaptureClone(inputs) {
       });
 
       const panelPadding = 28;
-      clone.style.width = `${Math.max(Math.ceil(rect.width), fullMatrixWidthMax + panelPadding)}px`;
+      clone.style.width = `${Math.max(Math.ceil(rect.width) + summaryOverflow, fullMatrixWidthMax + panelPadding)}px`;
     }
 
     const originalSongLists = targetEl.querySelectorAll('.song-list');
@@ -597,6 +731,9 @@ export function useCardCaptureClone(inputs) {
       clone.style.width = `${expandedCloneWidth}px`;
     }
 
+    if (clone.matches('.attr-summary-panel') && clone.querySelector('.attr-summary-card-table')) {
+      await embedSummaryImages(clone);
+    }
     const host = document.createElement('div');
     host.className = 'export-clone-host';
     host.style.position = 'fixed';
@@ -646,6 +783,7 @@ export function useCardCaptureClone(inputs) {
     if (syncCardYearCaptureLayout(targetEl, clone)) {
       await inputs.captureExport.waitNextPaint();
     }
+    preserveSummaryTables(clone);
 
     const finalWidth = Math.max(clone.scrollWidth, clone.clientWidth, clone.getBoundingClientRect().width);
     const finalHeight = Math.max(clone.scrollHeight, clone.clientHeight, clone.getBoundingClientRect().height);

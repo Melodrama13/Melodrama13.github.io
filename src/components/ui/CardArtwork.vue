@@ -11,7 +11,7 @@
     <img v-if="showFrame && frameKey" class="card-artwork__frame" :src="`/elements/card_frame_${frameKey}_${artworkVersion}.png`" alt="" aria-hidden="true" loading="lazy" decoding="async" />
     <img v-if="showAttribute && attributeKey" class="card-artwork__attribute" :src="`/elements/attr_${attributeKey}_${artworkVersion}.png`"
       :alt="attributeLabel" :title="attributeLabel" loading="lazy" decoding="async" />
-    <span v-if="showStars && frameKey" class="card-artwork__stars" role="img" :aria-label="rarityLabel" :title="rarityLabel">
+    <span v-if="showStars && frameKey" class="card-artwork__stars" :class="{ 'card-artwork__stars--birthday': frameKey === 'birth' }" role="img" :aria-label="rarityLabel" :title="rarityLabel">
       <img v-for="star in starCount" :key="star" class="card-artwork__star" :src="starSrc" width="72" height="70" alt="" aria-hidden="true" loading="lazy" decoding="async" />
     </span>
     <img v-if="showUnit && unitKey" class="card-artwork__unit" :src="`/elements/unit_mini_${unitKey}.png`"
@@ -96,6 +96,9 @@ const onError = event => { imageFailed.value = true; emit('error', event); };
 .card-artwork__stars { position: absolute; left: 5%; bottom: 5%; display: flex; align-items: center; width: 58%; height: 17%; z-index: 4; pointer-events: none; }
 /* Use intrinsic proportions so PNG capture does not depend on object-fit support. */
 .card-artwork__star { flex: 0 0 25%; width: 25%; height: auto; object-fit: contain; }
+/* Match the single birthday bow's visual scale (13px on a 68px card ≈ 19.2%). */
+.card-artwork__stars--birthday { width: 19.2%; height: 19.2%; }
+.card-artwork__stars--birthday .card-artwork__star { flex: 0 0 100%; width: 100%; }
 .card-artwork__ribbon { z-index: 5; }
 .card-artwork--v2 .card-artwork__image, .card-artwork--v2 .card-artwork__fallback { inset: 0; width: 100%; height: 100%; border-radius: 6.6%; }
 .card-artwork--v2 .card-artwork__attribute { left: 0; top: 0; width: auto; height: 22.4%; }

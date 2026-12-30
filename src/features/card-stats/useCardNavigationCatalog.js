@@ -144,7 +144,7 @@ export function useCardNavigationCatalog(inputs) {
       },
       {
         id: 'panel-attr-summary',
-        title: '花色统计',
+        title: '花色技能统计',
         children: attrSummaryUnitNavChildren.value
       },
       {

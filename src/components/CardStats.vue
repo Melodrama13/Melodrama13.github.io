@@ -306,6 +306,13 @@
           :isExportingPng="isExportingPng"
           :exportElementPng="exportElementPng"
           :attrSummaryCards="attrSummaryCards"
+          v-model:attrSummaryShowCardImages="attrSummaryShowCardImages"
+          v-model:attrSummaryViewMode="attrSummaryViewMode"
+          v-model:attrSummaryLatestOnly="attrSummaryLatestOnly"
+          v-model:attrSummaryRarities="attrSummaryRarities"
+          :getAttrSummaryImageSrc="getAttrSummaryImageSrc"
+          :onMediaImageLoad="onMediaImageLoad"
+          :onMediaImageError="onMediaImageError"
           :getCharTint="getCharTint"
           :getMatrixUnitColor="getMatrixUnitColor"
           :getCharAbbr="getCharAbbr"
@@ -684,6 +691,7 @@ const captureRendering = useCardCaptureRendering({
 });
 
 const attributeSummary = useCardAttributeSummary({
+  get media() { return media; },
   get eventCatalog() { return eventCatalog; },
   get presentation() { return presentation; },
   get metadata() { return metadata; },
@@ -799,7 +807,10 @@ const {
   screenshotModalMessage, screenshotModalDetails, screenshotModalRetryTask, screenshotModalCancelTask,
   forceCancelScreenshotExport, retryScreenshotExport, closeScreenshotModal,
 } = captureModal;
-const { attrSummaryCards } = attributeSummary;
+const {
+  attrSummaryCards, attrSummaryShowCardImages, attrSummaryViewMode, attrSummaryLatestOnly,
+  attrSummaryRarities, getAttrSummaryImageSrc,
+} = attributeSummary;
 const { yearRarityOptions, yearRarities, yearCardTypeOptions, yearCardTypes, yearShowCardImages, yearShowCardDates, yearUseOperatingYear, yearNewYearNextYear, hideYearCharNames, yearPanels } = yearStats;
 const { includeVsInYearUnitSummary, includeVsInYearUnitSummaryIndeterminate, onIncludeVsInYearUnitSummaryChange, onYearVsUnitSummaryChange } = yearStats;
 const { exportElementPng } = captureExport;
@@ -828,3 +839,19 @@ defineExpose({
 <style scoped src="../features/card-stats/styles/cardStatsRecordTables.css"></style>
 <style scoped src="../styles/scoped/stats-navigation-responsive.css"></style>
 <style scoped src="../features/card-stats/styles/cardStatsResponsive.css"></style>
+
+<style scoped>
+/* The docked sidebar sits beside the cards. Keep its stationary background
+   separate from the scrolling layer instead of resampling it on each frame. */
+:global(:root[data-ui-glass-mode='refractive'] .pjsk-stats .stats-nav:not(.mobile-floating, :hover, :focus-within)) {
+  backdrop-filter: none !important;
+}
+/* When following the document, switching between indented and full-width
+   links must move and resize the indicator in the same frame. */
+.stats-layout:not(.mobile-nav-overlay) :deep(.stats-nav:not(:hover) .nav-active-glider.is-ready) {
+  transition-property: opacity;
+}
+.stats-layout:not(.mobile-nav-overlay, .nav-collapsed) > .stats-main {
+  transform: translateZ(0);
+}
+</style>

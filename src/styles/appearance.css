@@ -1003,6 +1003,40 @@
   color: var(--ui-appearance-label) !important;
   background-color: var(--ui-appearance-surface-soft) !important;
 }
+:root[data-theme='dark'] .attr-summary-card.has-artwork {
+  --attr-border: #46546b;
+  --attr-muted: #c4d2e4;
+  --attr-num-ink: #f8fafc;
+  --attr-paper: #1d293b;
+  --attr-head: #2b3a50;
+  --attr-axis-border: rgba(226, 232, 240, 0.14);
+  --attr-axis-cell: rgba(15, 23, 42, 0.22);
+  --attr-axis-head: rgba(15, 23, 42, 0.36);
+}
+:root[data-theme='dark'] :is(.attr-summary-controls, .attr-summary-empty) {
+  --attr-muted: #c4d2e4;
+  color: var(--ui-appearance-label);
+  background: var(--ui-appearance-surface-soft);
+}
+:root[data-theme='dark'] .attr-summary-card-table {
+  color: var(--ui-appearance-label);
+}
+/* Match the matrix view with attribute tints directly. An ancestor [style] selector
+   invalidates table cells whenever wheel input changes the host's scroll anchoring. */
+:root[data-theme='dark'] .attr-summary-card-table.by-matrix tbody tr > :is(th, td) {
+  background-image: linear-gradient(rgba(15, 23, 42, .84), rgba(15, 23, 42, .84));
+}
+:root[data-theme='dark'] .attr-summary-tag {
+  background: rgba(15, 23, 42, 0.52);
+  border-color: rgba(226, 232, 240, 0.14);
+}
+:root[data-theme='dark'] .attr-summary-tag[data-skill="score_up"] { --tag-dot: #60a5fa; --tag-ink: #dbeafe; }
+:root[data-theme='dark'] .attr-summary-tag[data-skill="p_score"] { --tag-dot: #fbbf24; --tag-ink: #fef3c7; }
+:root[data-theme='dark'] .attr-summary-tag[data-skill="fes"] { --tag-dot: #a78bfa; --tag-ink: #ede9fe; }
+:root[data-theme='dark'] .attr-summary-tag[data-skill="unit_score"] { --tag-dot: #2dd4bf; --tag-ink: #ccfbf1; }
+:root[data-theme='dark'] .attr-summary-tag[data-skill="accuracy"] { --tag-dot: #94a3b8; --tag-ink: #e2e8f0; }
+:root[data-theme='dark'] .attr-summary-tag[data-skill="recovery"] { --tag-dot: #4ade80; --tag-ink: #dcfce7; }
+:root[data-theme='dark'] .attr-summary-tag[data-skill="birthday"] { --tag-dot: #f472b6; --tag-ink: #fce7f3; }
 :root[data-theme='dark'] :is(.attr-summary-table tbody tr.attr-summary-data-row td,
   .matrix-table td.row-char, .matrix-vs-unit-total-row td,
   .festival-card-tier-head, .festival-card-tier-cell, .festival-card-tier-cell-fes) {

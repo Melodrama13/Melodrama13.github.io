@@ -1,0 +1,311 @@
+.attr-summary-controls,
+.attr-summary-filter {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.attr-summary-controls {
+  gap: 12px 20px;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #f1f5f9;
+}
+
+.attr-summary-controls .stats-checkbox.is-disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.attr-summary-controls .ui-glass-tabs {
+  gap: 2px;
+  max-width: 100%;
+  margin-right: 4px;
+}
+
+.attr-summary-controls :deep(.primary-tab-button) {
+  flex: 1 1 auto;
+  min-height: 30px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+
+.attr-summary-filter > span { color: var(--attr-muted, #64748b); }
+.attr-summary-empty { text-align: center; padding: 24px 0; color: #475569; }
+
+.attr-summary-grid.is-wide-grid { grid-template-columns: minmax(0, 1fr); }
+.attr-summary-grid.is-matrix-grid,
+.attr-summary-grid.is-axis-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(var(--card-min, 430px), 48%)), 1fr));
+}
+.attr-summary-grid.is-matrix-grid {
+  /* Row header + outer borders/padding, then card slots and cell insets. */
+  --card-min: max(430px, calc(70px + var(--matrix-slots) * 51px + var(--matrix-columns) * 9px));
+}
+.attr-summary-grid.is-axis-grid { --card-min: 540px; }
+.attr-summary-grid.is-strip-grid { grid-template-columns: repeat(auto-fit, minmax(min(332px, 100%), 1fr)); }
+
+.attr-summary-card.has-artwork {
+  min-width: 0;
+  --attr-border: #d5deea;
+  --attr-muted: #53657c;
+  --attr-num-ink: #0f172a;
+  --attr-paper: #fff;
+  --attr-head: #f1f5f9;
+  --attr-axis-border: rgba(15, 23, 42, 0.10);
+  --attr-axis-cell: rgba(255, 255, 255, 0.24);
+  --attr-axis-head: rgba(255, 255, 255, 0.38);
+  --attr-size: 56px;
+  --attr-gap: 3px;
+}
+
+.has-artwork .attr-summary-head-left { flex-wrap: wrap; row-gap: 3px; }
+.has-artwork .attr-summary-name { flex-shrink: 0; }
+.is-strip-grid .attr-summary-head-left {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  row-gap: 0;
+}
+.is-strip-grid .attr-summary-avatar { grid-row: span 2; }
+.attr-summary-caption {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--attr-muted);
+  white-space: nowrap;
+}
+
+/* Native continuous corner preset (`table`) is attached via `matrix-wrap`.
+   Avoid hard-coding `border-radius` so inner scroll masks never double-clip. */
+.attr-summary-card-wrap.matrix-wrap {
+  border: 1px solid var(--attr-border);
+  overflow: hidden;
+}
+.attr-summary-card-wrap.is-axis-view {
+  border-color: var(--attr-axis-border);
+}
+.attr-summary-card-wrap.matrix-wrap > .ui-static-corner-scroll {
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overscroll-behavior-x: contain;
+}
+.attr-summary-card-wrap.is-axis-view > .ui-static-corner-scroll {
+  overflow: hidden;
+}
+.attr-summary-card-wrap.is-matrix-view { container-type: inline-size; }
+.attr-summary-card-wrap.is-matrix-view > .ui-static-corner-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  /* Share one slot/column budget across the whole section so tiles match size. */
+  --usable: calc(100cqi - 50px - var(--matrix-columns) * 9px);
+  --attr-size: clamp(48px, var(--usable) / var(--matrix-slots) - var(--attr-gap), 64px);
+}
+
+.attr-summary-card-table {
+  width: 100%;
+  table-layout: auto;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: #25344a;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.4;
+  background: var(--attr-paper);
+  font-variant-numeric: tabular-nums;
+}
+
+.attr-summary-card-table:is(.by-attribute, .by-skill) {
+  background: transparent;
+}
+
+.attr-summary-card-table :is(th, td) {
+  padding: 4px;
+  box-sizing: border-box;
+  text-align: center;
+  vertical-align: middle;
+  background: var(--attr-summary-row-bg, var(--attr-paper));
+}
+
+.attr-summary-card-table:is(.by-attribute, .by-skill) tbody tr > td {
+  background: var(--attr-axis-cell);
+}
+.attr-summary-card-table:is(.by-attribute, .by-skill) tbody tr > th {
+  background: var(--attr-axis-head);
+}
+
+.attr-summary-card-table th { width: 48px; white-space: nowrap; }
+.attr-summary-card-table.by-skill th { width: 62px; }
+.attr-summary-card-table thead th {
+  background: var(--attr-head);
+  padding-block: 6px;
+  font-size: 13px;
+  font-weight: 800;
+}
+.attr-summary-card-table thead th:first-child { min-width: 48px; }
+/* Allow horizontal scrolling before a dense cell needs a third line. */
+.attr-summary-card-table thead th:not(:first-child) {
+  width: calc(var(--ideal-cards) * (var(--attr-size) + var(--attr-gap)) + 6px);
+  min-width: max(54px, calc(var(--min-cards) * (var(--attr-size) + var(--attr-gap)) + 7px));
+}
+.attr-summary-card-table thead th.is-sparse-col {
+  width: calc(var(--attr-size) + 9px);
+  min-width: calc(var(--attr-size) + 9px);
+}
+.attr-summary-card-table :is(thead th, tr:not(:last-child) > *) { border-bottom: 1px solid var(--attr-border); }
+.attr-summary-card-table :is(th, td) + :is(th, td) { border-left: 1px solid var(--attr-border); }
+.attr-summary-card-table:is(.by-attribute, .by-skill) tr:not(:last-child) > * { border-bottom-color: var(--attr-axis-border); }
+.attr-summary-card-table:is(.by-attribute, .by-skill) :is(th, td) + :is(th, td) { border-left-color: var(--attr-axis-border); }
+.attr-summary-card-table th span {
+  color: var(--attr-num-ink);
+  font-family: 'DIN Alternate', 'Avenir Next', 'Segoe UI', sans-serif;
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.attr-summary-axis {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  line-height: 1.15;
+}
+
+.attr-summary-axis img { width: 24px; height: 24px; flex: none; }
+.attr-summary-flow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--attr-gap);
+  align-content: flex-start;
+  align-items: center;
+}
+
+.by-matrix .attr-summary-flow { justify-content: center; }
+.attr-summary-tile { position: relative; width: var(--attr-size); flex: none; }
+.attr-summary-placeholder { display: block; aspect-ratio: 1; }
+.attr-summary-dash { margin: auto; color: var(--attr-muted); opacity: .6; }
+
+/* Compact pure-number corner badge tucked inside the top-right corner above the ribbon text. */
+.attr-summary-count-badge {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  z-index: 6;
+  min-width: 14px;
+  height: 13px;
+  padding: 0 3px;
+  border-radius: 3px 4px 3px 6px;
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 13px;
+  text-align: center;
+  color: #ffffff;
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-sizing: border-box;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Neutral translucent micro-pill with a subtle semantic dot for by-attribute view. */
+.attr-summary-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  margin-top: 3px;
+  height: 16px;
+  padding: 0 2px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--tag-ink, #1e3a5f);
+  background: rgba(255, 255, 255, 0.76);
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+.attr-summary-tag::before {
+  content: '';
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 999px;
+  flex: none;
+  background: var(--tag-dot, #2563eb);
+}
+
+.attr-summary-tag[data-skill="score_up"] { --tag-dot: #2563eb; --tag-ink: #1e3a5f; }
+.attr-summary-tag[data-skill="p_score"] { --tag-dot: #d97706; --tag-ink: #7c2d12; }
+.attr-summary-tag[data-skill="fes"] { --tag-dot: #7c3aed; --tag-ink: #4c1d95; }
+.attr-summary-tag[data-skill="unit_score"] { --tag-dot: #0d9488; --tag-ink: #134e4a; }
+.attr-summary-tag[data-skill="accuracy"] { --tag-dot: #64748b; --tag-ink: #334155; }
+.attr-summary-tag[data-skill="recovery"] { --tag-dot: #16a34a; --tag-ink: #14532d; }
+.attr-summary-tag[data-skill="birthday"] { --tag-dot: #db2777; --tag-ink: #831843; }
+
+.is-latest-strip { --attr-size: 56px; }
+.is-latest-strip .attr-summary-card-table {
+  display: block;
+  background: transparent;
+}
+.is-latest-strip tbody {
+  display: grid;
+  grid-template-columns: repeat(var(--strip-count), minmax(0, 1fr));
+  gap: 0;
+  background: transparent;
+}
+
+.is-latest-strip tr {
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  min-width: 0;
+}
+.is-latest-strip tr + tr {
+  border-left: 1px solid var(--attr-axis-border);
+}
+.is-latest-strip .attr-summary-card-table tr > :is(th, td) {
+  width: 100%;
+  padding: 5px 3px;
+  border: 0;
+}
+.is-latest-strip .attr-summary-card-table tr > th {
+  border-bottom: 1px solid var(--attr-axis-border);
+}
+
+.is-latest-strip .attr-summary-axis { flex-direction: row; gap: 3px; font-size: 13px; font-weight: 800; }
+.is-latest-strip .attr-summary-axis img { width: 22px; height: 22px; }
+.is-latest-strip .attr-summary-flow { justify-content: center; }
+.is-latest-strip .attr-summary-tile { width: min(100%, 72px); max-width: 100%; }
+.is-latest-strip .attr-summary-dash {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 72px;
+  aspect-ratio: 1;
+  line-height: 1;
+}
+
+@media (max-width: 768px) {
+  .attr-summary-card.has-artwork { --attr-size: 48px; --attr-gap: 2px; }
+  .attr-summary-card-wrap.is-matrix-view > .ui-static-corner-scroll { --attr-size: 48px; }
+  .attr-summary-controls { padding: 10px; gap: 12px; }
+  .attr-summary-controls :deep(.primary-tab-button) { padding: 0 7px; }
+  .attr-summary-filter { gap: 9px; }
+  .attr-summary-card-table { font-size: 12px; }
+  .attr-summary-card-table thead th { font-size: 12px; }
+  .attr-summary-card-table th span { font-size: 12.5px; }
+  .attr-summary-card-table :is(th, td) { padding: 3px; }
+  .attr-summary-axis img { width: 21px; height: 21px; }
+  .is-latest-strip .attr-summary-card-table tr > :is(th, td) { padding: 4px 2px; }
+  .is-latest-strip .attr-summary-axis { font-size: 12.5px; }
+  .is-latest-strip .attr-summary-axis img { width: 20px; height: 20px; }
+}
