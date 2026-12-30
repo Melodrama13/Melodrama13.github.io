@@ -185,6 +185,7 @@ export function useCardCaptureExport(inputs) {
         ? targetEl.querySelectorAll('.year-stats-card-entry').length
         : 0;
       const sections = getCardCaptureSections(renderEl);
+      const imageRenderBudget = cloneImages.length * 40;
       const sectionRenderBudget = sections.length ? cloneImages.length * 40 + sections.length * 600 : 0;
       const pixelRatioPlan = inputs.captureRendering.buildCapturePixelRatioPlan(deviceTier);
       const finishCaptureAttempt = canvas => {
@@ -208,7 +209,7 @@ export function useCardCaptureExport(inputs) {
           const renderTimeoutMs = Math.min(
             56000,
             // Section rendering still embeds every image even when the canvas is small.
-            Math.max(12000, yearCardCount * 40, sectionRenderBudget, Math.round(inputs.captureRendering.computeRenderTimeoutMs({
+            Math.max(12000, yearCardCount * 40, imageRenderBudget, sectionRenderBudget, Math.round(inputs.captureRendering.computeRenderTimeoutMs({
               deviceTier,
               heavyMediaCount,
               width,

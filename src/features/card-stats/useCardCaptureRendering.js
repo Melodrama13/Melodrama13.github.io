@@ -36,7 +36,10 @@ export function useCardCaptureRendering(inputs) {
 
   const computeRenderTimeoutMs = ({ deviceTier, heavyMediaCount, width, height, scale }) => {
     const totalMegaPixels = (Math.max(1, width) * Math.max(1, height) * Math.max(1, scale) * Math.max(1, scale)) / 1000000;
-    const heavyBoost = heavyMediaCount >= 18 ? 1200 : 0;
+    const safeHeavyMediaCount = Math.max(0, Number(heavyMediaCount) || 0);
+    const heavyBoost = safeHeavyMediaCount > 0
+      ? Math.min(24000, Math.max(safeHeavyMediaCount >= 18 ? 1200 : 0, Math.round(safeHeavyMediaCount * 100)))
+      : 0;
     if (totalMegaPixels <= 4) return 4200 + heavyBoost;
     if (totalMegaPixels <= 8) return 5600 + heavyBoost;
     if (totalMegaPixels <= 14) return 7200 + heavyBoost;
