@@ -111,11 +111,52 @@ const normalizePrecedentMode = (rawMode) => {
   return PRECEDENT_MODES.has(mode) ? mode : 'search';
 };
 
+export const MIN_SINGLE_PANEL_SCALE = 0.5;
+export const MAX_SINGLE_PANEL_SCALE = 2;
+
+let activeSinglePanelScale = null;
+
+export const parseSinglePanelScale = (rawScale) => {
+  if (rawScale === null || rawScale === undefined) return null;
+  const text = String(rawScale).trim();
+  if (!text) return null;
+  const parsed = Number(text);
+  if (!Number.isFinite(parsed) || parsed < MIN_SINGLE_PANEL_SCALE || parsed > MAX_SINGLE_PANEL_SCALE) {
+    return null;
+  }
+  return Math.round(parsed * 100) / 100;
+};
+
+export const setActiveSinglePanelScale = (scale) => {
+  activeSinglePanelScale = parseSinglePanelScale(scale);
+  return activeSinglePanelScale;
+};
+
+export const getActiveSinglePanelScale = () => activeSinglePanelScale;
+
+export const applyCaptureScaleLimit = (defaultScales, scaleOverride = activeSinglePanelScale) => {
+  const base = Array.isArray(defaultScales)
+    ? defaultScales.filter((value) => Number.isFinite(value) && value > 0)
+    : [];
+  const limit = parseSinglePanelScale(scaleOverride);
+  if (limit === null) return [...base];
+  const maxAllowed = base.length ? Math.max(...base) : limit;
+  const start = Math.min(limit, maxAllowed);
+  const seen = new Set();
+  return [start, ...base.filter((value) => value < start)].filter((value) => {
+    const key = String(value);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+};
+
 export function resolveSinglePanelTarget(rawPanel, options = {}) {
   const targetId = String(rawPanel ?? '').trim();
   if (!targetId) return null;
 
   const cutoff = parsePositiveInteger(options?.cutoff);
+  const scale = parseSinglePanelScale(options?.scale);
 
   if (CARD_TOP_LEVEL_SET.has(targetId)) {
     return {
@@ -124,6 +165,7 @@ export function resolveSinglePanelTarget(rawPanel, options = {}) {
       panelId: targetId,
       targetId,
       cutoff,
+      scale,
       hideShell: true,
     };
   }
@@ -137,6 +179,7 @@ export function resolveSinglePanelTarget(rawPanel, options = {}) {
       panelId: cardSubParent,
       targetId,
       cutoff,
+      scale,
       hideShell: true,
     };
   }
@@ -147,6 +190,7 @@ export function resolveSinglePanelTarget(rawPanel, options = {}) {
       tab: 'songs',
       panelId: targetId,
       targetId,
+      scale,
       hideShell: true,
     };
   }
@@ -158,6 +202,7 @@ export function resolveSinglePanelTarget(rawPanel, options = {}) {
       tab: 'songs',
       panelId: songSubParent,
       targetId,
+      scale,
       hideShell: true,
     };
   }
@@ -175,6 +220,7 @@ export function resolveSinglePanelTarget(rawPanel, options = {}) {
       historyView: 'precedent',
       precedentMode,
       eventId,
+      scale,
       hideShell: true,
     };
   }
@@ -188,6 +234,7 @@ export function resolveSinglePanelTarget(rawPanel, options = {}) {
       historyView: 'list',
       precedentMode: '',
       eventId: '',
+      scale,
       hideShell: false,
     };
   }
@@ -199,6 +246,7 @@ export function resolveSinglePanelTarget(rawPanel, options = {}) {
       tab: 'specialPredict',
       panelId: 'special-predict',
       targetId,
+      scale,
       hideShell: true,
     };
   }
@@ -212,6 +260,7 @@ export function parseSinglePanelSearch(search = '') {
     mode: params.get('mode'),
     event: params.get('event'),
     cutoff: params.get('cutoff'),
+    scale: params.get('scale'),
   });
 }
 
@@ -221,6 +270,7 @@ export function buildSinglePanelSearch(target, baseSearch = '') {
   params.delete('mode');
   params.delete('event');
   params.delete('cutoff');
+  params.delete('scale');
 
   if (target?.active) {
     params.set('panel', target.targetId || target.panelId);
@@ -234,6 +284,10 @@ export function buildSinglePanelSearch(target, baseSearch = '') {
       if (target.eventId) {
         params.set('event', String(target.eventId));
       }
+    }
+    const scale = parseSinglePanelScale(target.scale);
+    if (scale !== null) {
+      params.set('scale', String(scale));
     }
   }
 

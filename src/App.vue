@@ -192,9 +192,9 @@ import AppReleaseLogContent from './features/app-shell/AppReleaseLogContent.vue'
 import AppCaptureStatusContent from './features/app-shell/AppCaptureStatusContent.vue';
 import AppDataLoadingIndicator from './features/app-shell/AppDataLoadingIndicator.vue';
 import AppBackToTopButton from './features/app-shell/AppBackToTopButton.vue';
-import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from "vue";
 import LiquidGlassFilters from "./components/ui/LiquidGlassFilters.vue";
-import { buildSinglePanelSearch, parseSinglePanelSearch, resolveSinglePanelTarget } from './services/singlePanelMode.js';
+import { buildSinglePanelSearch, parseSinglePanelSearch, resolveSinglePanelTarget, setActiveSinglePanelScale } from './services/singlePanelMode.js';
 import { useAppTabCatalog } from './features/app-shell/useAppTabCatalog.js';
 import { useAppTabNavigation } from './features/app-shell/useAppTabNavigation.js';
 import { useAppPredictionFiles } from './features/app-shell/useAppPredictionFiles.js';
@@ -218,6 +218,9 @@ provide(APP_SETTINGS_KEY, appSettings);
 onBeforeUnmount(connectAppAppearance(appSettings));
 
 const singlePanelTarget = ref(parseSinglePanelSearch(typeof window !== 'undefined' ? window.location.search : ''));
+watch(singlePanelTarget, (target) => {
+  setActiveSinglePanelScale(target?.active ? target.scale : null);
+}, { immediate: true });
 const isSinglePanelMode = computed(() => Boolean(singlePanelTarget.value?.active));
 const hideAppShellChrome = computed(() => Boolean(singlePanelTarget.value?.hideShell));
 const singlePanelComponentProps = computed(() => {
@@ -435,6 +438,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+  setActiveSinglePanelScale(null);
   if (typeof window === 'undefined') return;
   if (window.pjskSetSinglePanel === setSinglePanel) delete window.pjskSetSinglePanel;
   if (window.pjskGetSinglePanel) delete window.pjskGetSinglePanel;

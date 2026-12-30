@@ -5,6 +5,7 @@ import { encodeCapturePng, downloadCapturePng } from '../../services/capture/cap
 import { runCaptureRenderAttempts } from '../../services/capture/captureRenderAttempts.js';
 import { isWebKitCapture, renderCaptureSections } from '../../services/capture/captureSections.js';
 import { getSiteMediaRecovery } from '../../utils/mediaImageRecovery.js';
+import { applyCaptureScaleLimit } from '../../services/singlePanelMode.js';
 import { collectVisibleCaptureImages, createPrecedentCaptureClone, precedentPngName } from './historyPrecedentCaptureClone.js';
 import { loadWorldLinkChapters } from './worldLinkChapters.js';
 import { normalizeMilestoneRules } from './milestoneRules.js';
@@ -21,7 +22,7 @@ async function renderPng(clone, recordCount, { capturePolicy, captureAssets }, {
   const split = isWebKitCapture(shell) || (recordCount ? recordCount >= 6 || height > 3200 : height > 3600);
   const sections = split ? clone.sections : [];
   const deviceTier = capturePolicy.getHistoryCaptureDeviceTier();
-  const scales = [2, 1.5, 1].filter(scale => height * scale <= 16384);
+  const scales = applyCaptureScaleLimit([2, 1.5, 1]).filter(scale => height * scale <= 16384);
   if (!scales.length) scales.push(16384 / height);
 
   return runCaptureRenderAttempts({

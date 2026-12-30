@@ -1,4 +1,5 @@
 import { UI_BREAKPOINTS, isViewportAtMost } from '../../ui/breakpoints.js';
+import { applyCaptureScaleLimit } from '../../services/singlePanelMode.js';
 
 /** Owns card capture rendering behavior for one mounted page instance.
  * Inputs are explicit feature interfaces; getters preserve lazy cross-feature reads.
@@ -170,12 +171,12 @@ export function useCardCaptureRendering(inputs) {
       ? [target, 1]
       : [target, 1];
     const seen = new Set();
-    return ladder.filter((value) => {
+    return applyCaptureScaleLimit(ladder.filter((value) => {
       const key = String(value);
       if (seen.has(key)) return false;
       seen.add(key);
       return true;
-    });
+    }));
   };
 
   const CAPTURE_IMAGE_PLACEHOLDER = 'data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=';

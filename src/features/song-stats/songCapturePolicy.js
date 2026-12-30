@@ -1,4 +1,5 @@
 import { isViewportAtMost, UI_BREAKPOINTS } from '../../ui/breakpoints.js';
+import { applyCaptureScaleLimit } from '../../services/singlePanelMode.js';
 
 export const getCaptureDeviceTier = () => {
   const width = Number(window?.innerWidth || 0);
@@ -33,12 +34,12 @@ export const buildCapturePixelRatioPlan = (deviceTier) => {
     ? [target, 1]
     : [target, 1];
   const seen = new Set();
-  return ladder.filter((value) => {
+  return applyCaptureScaleLimit(ladder.filter((value) => {
     const key = String(value);
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
-  });
+  }));
 };
 
 export const isEventLikeCaptureError = (error) => {

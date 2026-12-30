@@ -1,4 +1,5 @@
 import { isViewportAtMost, UI_BREAKPOINTS } from '../../ui/breakpoints.js';
+import { applyCaptureScaleLimit } from '../../services/singlePanelMode.js';
 
 /** Capture Policy owns its per-instance state and behavior.
  * Named peer ports are explicit, lazy references to preserve cross-feature initialization.
@@ -89,14 +90,14 @@ const buildHistoryScaleCandidates = ({ bounds, deviceTier, deviceScale, useExper
       : [baseScale, 1.75, 1.5, 1.25, 1];
   }
   const seen = new Set();
-  return ladder
+  return applyCaptureScaleLimit(ladder
     .map((value) => Math.max(1, Number(value.toFixed(2))))
     .filter((value) => {
       const key = String(value);
       if (seen.has(key)) return false;
       seen.add(key);
       return true;
-    });
+    }));
 };
 
 

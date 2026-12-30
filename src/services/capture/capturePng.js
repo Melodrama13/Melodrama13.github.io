@@ -1,4 +1,5 @@
 import { runCaptureRenderAttempts } from './captureRenderAttempts.js';
+import { applyCaptureScaleLimit } from '../singlePanelMode.js';
 
 /** Encode and release the pixel buffer so a smaller attempt can reuse its memory. */
 export async function encodeCapturePng(canvas, isCancelled = () => false) {
@@ -27,7 +28,7 @@ export function downloadCapturePng(blob, filename) {
 export function renderCapturePng(render, isCancelled = () => false, {
   onAttemptStart, onAttemptEncoding, onAttemptError
 } = {}) {
-  const scales = [2, 1];
+  const scales = applyCaptureScaleLimit([2, 1]);
   return runCaptureRenderAttempts({
     attemptCount: scales.length,
     prepareAttempt: index => {
