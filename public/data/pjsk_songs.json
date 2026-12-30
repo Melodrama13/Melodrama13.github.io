@@ -31915,6 +31915,14 @@
           "草薙宁宁",
           "神代类"
         ]
+      },
+      {
+        "vocal_id": 2165,
+        "type": "another_vocal",
+        "released_at": "2026/12/30",
+        "characters": [
+          "凤笑梦"
+        ]
       }
     ]
   },
@@ -34643,6 +34651,22 @@
           "桃井爱莉",
           "日野森雫"
         ]
+      },
+      {
+        "vocal_id": 2166,
+        "type": "another_vocal",
+        "released_at": "2026/12/30",
+        "characters": [
+          "桐谷遥"
+        ]
+      },
+      {
+        "vocal_id": 2167,
+        "type": "another_vocal",
+        "released_at": "2026/12/30",
+        "characters": [
+          "KAITO"
+        ]
       }
     ]
   },
@@ -36292,6 +36316,52 @@
     ]
   },
   {
+    "id": 768,
+    "title": "骸骨楽団とリリア",
+    "pronunciation": "がいこつがくだんとりりあ",
+    "composer": "トーマ",
+    "lyricist": "トーマ",
+    "arranger": "トーマ",
+    "isNewlyWrittenMusic": false,
+    "releaseDate": "2027-01-03 15:00:00",
+    "categories": [
+      "3DMV"
+    ],
+    "units": [
+      "all",
+      "ws"
+    ],
+    "difficulties": {
+      "easy": 8,
+      "normal": 12,
+      "hard": 18,
+      "expert": 24,
+      "master": "30+"
+    },
+    "vocals": [
+      {
+        "vocal_id": 1325,
+        "type": "original_song",
+        "released_at": "2027/1/3",
+        "characters": [
+          "初音未来"
+        ]
+      },
+      {
+        "vocal_id": 2171,
+        "type": "sekai",
+        "released_at": "2027/1/3",
+        "characters": [
+          "KAITO",
+          "天马司",
+          "凤笑梦",
+          "草薙宁宁",
+          "神代类"
+        ]
+      }
+    ]
+  },
+  {
     "id": 769,
     "title": "PERFECT GREEN。",
     "pronunciation": "ぱーふぇくとぐりーん",
@@ -36336,6 +36406,52 @@
           "小豆泽心羽",
           "白石杏",
           "东云彰人"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 771,
+    "title": "クローバー♧クラブ -C♧C-",
+    "pronunciation": "くろーばーくらぶしーしー",
+    "composer": "ゆうゆ",
+    "lyricist": "ゆうゆ",
+    "arranger": "ゆうゆ",
+    "isNewlyWrittenMusic": false,
+    "releaseDate": "2026-12-31 15:00:00",
+    "categories": [
+      "3DMV"
+    ],
+    "units": [
+      "all",
+      "mmj"
+    ],
+    "difficulties": {
+      "easy": 7,
+      "normal": 13,
+      "hard": 18,
+      "expert": 24,
+      "master": 29
+    },
+    "vocals": [
+      {
+        "vocal_id": 1328,
+        "type": "original_song",
+        "released_at": "2026/12/31",
+        "characters": [
+          "初音未来"
+        ]
+      },
+      {
+        "vocal_id": 2169,
+        "type": "sekai",
+        "released_at": "2026/12/31",
+        "characters": [
+          "MEIKO",
+          "花里实乃里",
+          "桐谷遥",
+          "桃井爱莉",
+          "日野森雫"
         ]
       }
     ]
@@ -37241,6 +37357,41 @@
     ]
   },
   {
+    "id": 806,
+    "title": "テレパシ",
+    "pronunciation": "てれぱし",
+    "composer": "DECO*27",
+    "lyricist": "DECO*27",
+    "arranger": "tepe",
+    "isNewlyWrittenMusic": false,
+    "releaseDate": "2027-01-05 15:00:00",
+    "categories": [
+      "image"
+    ],
+    "units": [
+      "all",
+      "vs",
+      "vocaloid"
+    ],
+    "difficulties": {
+      "easy": 9,
+      "normal": 13,
+      "hard": 19,
+      "expert": 26,
+      "master": 31
+    },
+    "vocals": [
+      {
+        "vocal_id": 1850,
+        "type": "original_song",
+        "released_at": "2027/1/5",
+        "characters": [
+          "初音未来"
+        ]
+      }
+    ]
+  },
+  {
     "id": 809,
     "title": "敗走",
     "pronunciation": "はいそう",
@@ -37491,6 +37642,145 @@
     ]
   },
   {
+    "id": 821,
+    "title": "デイバイデイズ",
+    "pronunciation": "でいばいでいず",
+    "composer": "syudou",
+    "lyricist": "syudou",
+    "arranger": "syudou",
+    "isNewlyWrittenMusic": false,
+    "releaseDate": "2027-01-02 15:00:00",
+    "categories": [
+      "original"
+    ],
+    "units": [
+      "all",
+      "vbs"
+    ],
+    "difficulties": {
+      "easy": 7,
+      "normal": 12,
+      "hard": 17,
+      "expert": 26,
+      "master": "30+"
+    },
+    "vocals": [
+      {
+        "vocal_id": 1865,
+        "type": "original_song",
+        "released_at": "2027/1/2",
+        "characters": [
+          "初音未来",
+          "可不"
+        ]
+      },
+      {
+        "vocal_id": 2170,
+        "type": "sekai",
+        "released_at": "2027/1/2",
+        "characters": [
+          "MEIKO",
+          "小豆泽心羽",
+          "白石杏",
+          "东云彰人",
+          "青柳冬弥"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 822,
+    "title": "今はいいんだよ。",
+    "pronunciation": "いまはいいんだよ",
+    "composer": "MIMI",
+    "lyricist": "MIMI",
+    "arranger": "MIMI",
+    "isNewlyWrittenMusic": false,
+    "releaseDate": "2027-01-04 15:00:00",
+    "categories": [
+      "image"
+    ],
+    "units": [
+      "all",
+      "nc"
+    ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 10,
+      "hard": 16,
+      "expert": 22,
+      "master": 26
+    },
+    "vocals": [
+      {
+        "vocal_id": 1866,
+        "type": "original_song",
+        "released_at": "2027/1/4",
+        "characters": [
+          "可不"
+        ]
+      },
+      {
+        "vocal_id": 2172,
+        "type": "sekai",
+        "released_at": "2027/1/4",
+        "characters": [
+          "镜音连",
+          "宵崎奏",
+          "朝比奈真冬",
+          "东云绘名",
+          "晓山瑞希"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 823,
+    "title": "メンタルチェンソー",
+    "pronunciation": "めんたるちぇんそー",
+    "composer": "かいりきベア",
+    "lyricist": "かいりきベア",
+    "arranger": "かいりきベア",
+    "isNewlyWrittenMusic": false,
+    "releaseDate": "2026-12-30 15:00:00",
+    "categories": [
+      "image"
+    ],
+    "units": [
+      "all",
+      "ln"
+    ],
+    "difficulties": {
+      "easy": 8,
+      "normal": 13,
+      "hard": 18,
+      "expert": 26,
+      "master": 30
+    },
+    "vocals": [
+      {
+        "vocal_id": 1867,
+        "type": "original_song",
+        "released_at": "2026/12/30",
+        "characters": [
+          "初音未来"
+        ]
+      },
+      {
+        "vocal_id": 2168,
+        "type": "sekai",
+        "released_at": "2026/12/30",
+        "characters": [
+          "初音未来",
+          "星乃一歌",
+          "天马咲希",
+          "望月穗波",
+          "日野森志步"
+        ]
+      }
+    ]
+  },
+  {
     "id": 824,
     "title": "Palette",
     "pronunciation": "ぱれっと",
@@ -37717,6 +38007,41 @@
           "天马咲希",
           "望月穗波",
           "日野森志步"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 832,
+    "title": "アイラ",
+    "pronunciation": "あいら",
+    "composer": "n-buna",
+    "lyricist": "n-buna",
+    "arranger": "n-buna",
+    "isNewlyWrittenMusic": false,
+    "releaseDate": "2027-01-01 15:00:00",
+    "categories": [
+      "image"
+    ],
+    "units": [
+      "all",
+      "vs",
+      "vocaloid"
+    ],
+    "difficulties": {
+      "easy": 8,
+      "normal": 13,
+      "hard": 17,
+      "expert": 23,
+      "master": "29+"
+    },
+    "vocals": [
+      {
+        "vocal_id": 1876,
+        "type": "original_song",
+        "released_at": "2027/1/1",
+        "characters": [
+          "GUMI"
         ]
       }
     ]
