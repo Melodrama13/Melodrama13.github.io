@@ -1,4 +1,5 @@
 import { ref, shallowRef } from 'vue';
+import { emitCaptureStatusEvent } from '../../services/capture/captureStatusEvents.js';
 
 /** Owns card capture modal behavior for one mounted page instance.
  * Inputs are explicit feature interfaces; getters preserve lazy cross-feature reads.
@@ -37,6 +38,7 @@ export function useCardCaptureModal(inputs) {
     screenshotModalDetails.value = details;
     screenshotModalRetryTask.value = typeof retryTask === 'function' ? retryTask : null;
     screenshotModalCancelTask.value = typeof cancelTask === 'function' ? cancelTask : null;
+    emitCaptureStatusEvent({ scope: 'cards', state, title, message, details });
     if (autoCloseMs > 0) {
       screenshotModalAutoCloseTimer = setTimeout(() => {
         if (!isExportingPng.value) {

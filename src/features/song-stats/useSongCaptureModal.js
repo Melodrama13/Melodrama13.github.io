@@ -2,6 +2,7 @@ import { ref } from 'vue';
 import { createExportLifecycle } from '../../utils/songCapturePolicy.js';
 import { createCaptureCancelContext } from '../../services/capture/captureTaskControl.js';
 import { createCaptureDiagnostics } from '../../services/capture/captureDiagnostics.js';
+import { emitCaptureStatusEvent } from '../../services/capture/captureStatusEvents.js';
 
 /** Per-instance state owned by SongCaptureModal. */
 export function createSongCaptureModalState() {
@@ -73,6 +74,7 @@ const setScreenshotModalState = ({ state = 'capturing', title = '', message = ''
   screenshotModalDetails.value = details;
   screenshotModalRetryTask.value = typeof retryTask === 'function' ? retryTask : null;
   screenshotModalCancelTask.value = typeof cancelTask === 'function' ? cancelTask : null;
+  emitCaptureStatusEvent({ scope: 'songs', state, title, message, details });
   if (autoCloseMs > 0) {
     screenshotModalAutoCloseTimer.value = setTimeout(() => {
       if (!isExportingPng.value) {

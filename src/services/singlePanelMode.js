@@ -113,8 +113,13 @@ const normalizePrecedentMode = (rawMode) => {
 
 export const MIN_SINGLE_PANEL_SCALE = 0.5;
 export const MAX_SINGLE_PANEL_SCALE = 2;
+export const MIN_SINGLE_PANEL_WIDTH = 320;
+export const MAX_SINGLE_PANEL_WIDTH = 2400;
+export const MIN_SINGLE_PANEL_RENDER_TIMEOUT_MS = 5000;
+export const MAX_SINGLE_PANEL_RENDER_TIMEOUT_MS = 180000;
 
 let activeSinglePanelScale = null;
+let activeSinglePanelRenderTimeout = null;
 
 export const parseSinglePanelScale = (rawScale) => {
   if (rawScale === null || rawScale === undefined) return null;
@@ -127,12 +132,46 @@ export const parseSinglePanelScale = (rawScale) => {
   return Math.round(parsed * 100) / 100;
 };
 
+export const parseSinglePanelWidth = (rawWidth) => {
+  if (rawWidth === null || rawWidth === undefined) return null;
+  const text = String(rawWidth).trim();
+  if (!text) return null;
+  const parsed = Number(text);
+  if (!Number.isInteger(parsed) || parsed < MIN_SINGLE_PANEL_WIDTH || parsed > MAX_SINGLE_PANEL_WIDTH) {
+    return null;
+  }
+  return parsed;
+};
+
+export const parseSinglePanelRenderTimeout = (rawTimeout) => {
+  if (rawTimeout === null || rawTimeout === undefined) return null;
+  const text = String(rawTimeout).trim();
+  if (!text) return null;
+  const parsed = Number(text);
+  if (!Number.isInteger(parsed) || parsed < MIN_SINGLE_PANEL_RENDER_TIMEOUT_MS || parsed > MAX_SINGLE_PANEL_RENDER_TIMEOUT_MS) {
+    return null;
+  }
+  return parsed;
+};
+
 export const setActiveSinglePanelScale = (scale) => {
   activeSinglePanelScale = parseSinglePanelScale(scale);
   return activeSinglePanelScale;
 };
 
 export const getActiveSinglePanelScale = () => activeSinglePanelScale;
+
+export const setActiveSinglePanelRenderTimeout = (timeoutMs) => {
+  activeSinglePanelRenderTimeout = parseSinglePanelRenderTimeout(timeoutMs);
+  return activeSinglePanelRenderTimeout;
+};
+
+export const getActiveSinglePanelRenderTimeout = () => activeSinglePanelRenderTimeout;
+
+export const applyCaptureRenderTimeoutOverride = (defaultTimeoutMs, override = activeSinglePanelRenderTimeout) => {
+  const parsed = parseSinglePanelRenderTimeout(override);
+  return parsed !== null ? parsed : defaultTimeoutMs;
+};
 
 export const applyCaptureScaleLimit = (defaultScales, scaleOverride = activeSinglePanelScale) => {
   const base = Array.isArray(defaultScales)
@@ -157,6 +196,8 @@ export function resolveSinglePanelTarget(rawPanel, options = {}) {
 
   const cutoff = parsePositiveInteger(options?.cutoff);
   const scale = parseSinglePanelScale(options?.scale);
+  const width = parseSinglePanelWidth(options?.width);
+  const renderTimeout = parseSinglePanelRenderTimeout(options?.renderTimeout);
 
   if (CARD_TOP_LEVEL_SET.has(targetId)) {
     return {
@@ -166,6 +207,8 @@ export function resolveSinglePanelTarget(rawPanel, options = {}) {
       targetId,
       cutoff,
       scale,
+      width,
+      renderTimeout,
       hideShell: true,
     };
   }
@@ -180,6 +223,8 @@ export function resolveSinglePanelTarget(rawPanel, options = {}) {
       targetId,
       cutoff,
       scale,
+      width,
+      renderTimeout,
       hideShell: true,
     };
   }
@@ -191,6 +236,8 @@ export function resolveSinglePanelTarget(rawPanel, options = {}) {
       panelId: targetId,
       targetId,
       scale,
+      width,
+      renderTimeout,
       hideShell: true,
     };
   }
@@ -203,6 +250,8 @@ export function resolveSinglePanelTarget(rawPanel, options = {}) {
       panelId: songSubParent,
       targetId,
       scale,
+      width,
+      renderTimeout,
       hideShell: true,
     };
   }
@@ -221,6 +270,8 @@ export function resolveSinglePanelTarget(rawPanel, options = {}) {
       precedentMode,
       eventId,
       scale,
+      width,
+      renderTimeout,
       hideShell: true,
     };
   }
@@ -235,6 +286,8 @@ export function resolveSinglePanelTarget(rawPanel, options = {}) {
       precedentMode: '',
       eventId: '',
       scale,
+      width,
+      renderTimeout,
       hideShell: false,
     };
   }
@@ -247,6 +300,8 @@ export function resolveSinglePanelTarget(rawPanel, options = {}) {
       panelId: 'special-predict',
       targetId,
       scale,
+      width,
+      renderTimeout,
       hideShell: true,
     };
   }
@@ -261,6 +316,8 @@ export function parseSinglePanelSearch(search = '') {
     event: params.get('event'),
     cutoff: params.get('cutoff'),
     scale: params.get('scale'),
+    width: params.get('width'),
+    renderTimeout: params.get('renderTimeout'),
   });
 }
 
@@ -271,6 +328,8 @@ export function buildSinglePanelSearch(target, baseSearch = '') {
   params.delete('event');
   params.delete('cutoff');
   params.delete('scale');
+  params.delete('width');
+  params.delete('renderTimeout');
 
   if (target?.active) {
     params.set('panel', target.targetId || target.panelId);
@@ -288,6 +347,14 @@ export function buildSinglePanelSearch(target, baseSearch = '') {
     const scale = parseSinglePanelScale(target.scale);
     if (scale !== null) {
       params.set('scale', String(scale));
+    }
+    const width = parseSinglePanelWidth(target.width);
+    if (width !== null) {
+      params.set('width', String(width));
+    }
+    const renderTimeout = parseSinglePanelRenderTimeout(target.renderTimeout);
+    if (renderTimeout !== null) {
+      params.set('renderTimeout', String(renderTimeout));
     }
   }
 

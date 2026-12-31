@@ -8,6 +8,10 @@
   grid-template-columns: 1fr;
 }
 
+.stats-layout.is-single-panel, :global(:is([data-feature-page="cards"], [data-feature-page="songs"], [data-feature-page="history"]) :is(.stats-layout.is-single-panel)), :global(:is(.stats-layout.is-single-panel):is([data-feature-page="cards"], [data-feature-page="songs"], [data-feature-page="history"])) {
+  max-width: var(--single-panel-max-width, none);
+}
+
 .stats-layout:not(.nav-collapsed) .stats-main, :global(:is([data-feature-page="cards"], [data-feature-page="songs"], [data-feature-page="history"]) :is(.stats-layout:not(.nav-collapsed) .stats-main)), :global(:is(.stats-layout:not(.nav-collapsed) .stats-main):is([data-feature-page="cards"], [data-feature-page="songs"], [data-feature-page="history"])) {
   grid-column: 2;
 }

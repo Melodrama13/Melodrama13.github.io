@@ -2,6 +2,7 @@ import { ref, computed, nextTick } from "vue";
 import { dismissTransientOverlays } from "../../ui/transientOverlays.js";
 import { createCaptureDiagnostics } from '../../services/capture/captureDiagnostics.js';
 import { createCaptureCancelContext as createScreenshotExportCancelContext, isCaptureCancelledError } from '../../services/capture/captureTaskControl.js';
+import { emitCaptureStatusEvent } from '../../services/capture/captureStatusEvents.js';
 
 /** Owns application history capture with per-instance state and explicit peer interfaces. */
 export function useAppHistoryCapture(ports = {}) {
@@ -65,6 +66,7 @@ const setScreenshotExportModalState = ({ state = 'capturing', title = '', messag
   screenshotExportModalDetails.value = details;
   screenshotExportModalRetryTask.value = typeof retryTask === 'function' ? retryTask : null;
   screenshotExportModalCancelTask.value = typeof cancelTask === 'function' ? cancelTask : null;
+  emitCaptureStatusEvent({ scope: 'history', state, title, message, details });
   if (autoCloseMs > 0) {
     screenshotExportModalAutoCloseTimer = setTimeout(() => {
       screenshotExportModalVisible.value = false;

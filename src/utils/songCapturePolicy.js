@@ -1,3 +1,5 @@
+import { applyCaptureRenderTimeoutOverride, getActiveSinglePanelRenderTimeout } from '../services/singlePanelMode.js';
+
 export const MAX_RENDER_TIMEOUT_MS = 40_000;
 export const EXPORT_HARD_TIMEOUT_MS = 120_000;
 export const MIN_EXPORT_MARGIN_MS = 10_000;
@@ -190,7 +192,7 @@ export const computeRenderTimeoutMs = ({
   else if (totalMegaPixels <= 32) baseTimeout = 10_800;
   else baseTimeout = deviceTier === 'phone' ? 14_000 : (deviceTier === 'tablet' ? 15_500 : 14_500);
 
-  return Math.min(MAX_RENDER_TIMEOUT_MS, baseTimeout + heavyBoost);
+  return applyCaptureRenderTimeoutOverride(Math.min(MAX_RENDER_TIMEOUT_MS, baseTimeout + heavyBoost));
 };
 
 export const buildRenderAttemptTimeouts = ({
@@ -201,6 +203,13 @@ export const buildRenderAttemptTimeouts = ({
   pixelRatioPlan = [2, 1]
 } = {}) => {
   const pixelRatios = Array.from(pixelRatioPlan || []).slice(0, 2);
+  const overrideTimeoutMs = getActiveSinglePanelRenderTimeout();
+  if (overrideTimeoutMs !== null) {
+    return pixelRatios.map((pixelRatio) => ({
+      pixelRatio,
+      timeoutMs: overrideTimeoutMs
+    }));
+  }
   const rawAttempts = pixelRatios.map((pixelRatio, attemptIdx) => {
     const timeoutMs = computeRenderTimeoutMs({
       deviceTier,

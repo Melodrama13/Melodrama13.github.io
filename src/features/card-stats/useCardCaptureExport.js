@@ -8,6 +8,7 @@ import { renderCaptureSections } from '../../services/capture/captureSections.js
 import { getCaptureBackgroundColor } from '../../services/capture/captureStyleContext.js';
 import { encodeCapturePng, downloadCapturePng } from '../../services/capture/capturePng.js';
 import { createCaptureDiagnostics } from '../../services/capture/captureDiagnostics.js';
+import { applyCaptureRenderTimeoutOverride } from '../../services/singlePanelMode.js';
 
 /** Owns card capture export behavior for one mounted page instance.
  * Inputs are explicit feature interfaces; getters preserve lazy cross-feature reads.
@@ -206,7 +207,7 @@ export function useCardCaptureExport(inputs) {
           const pixelRatio = pixelRatioPlan[attemptIdx];
           const canvasWidth = Math.max(1, Math.round(width * pixelRatio));
           const canvasHeight = Math.max(1, Math.round(height * pixelRatio));
-          const renderTimeoutMs = Math.min(
+          const renderTimeoutMs = applyCaptureRenderTimeoutOverride(Math.min(
             56000,
             // Section rendering still embeds every image even when the canvas is small.
             Math.max(12000, yearCardCount * 40, imageRenderBudget, sectionRenderBudget, Math.round(inputs.captureRendering.computeRenderTimeoutMs({
@@ -215,7 +216,7 @@ export function useCardCaptureExport(inputs) {
               width,
               height,
               scale: pixelRatio
-            }) * (1.35 + (attemptIdx * 0.25))))
+            }) * (1.35 + (attemptIdx * 0.25)))))
           );
 
           capture.startAttempt({

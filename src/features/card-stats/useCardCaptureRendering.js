@@ -1,5 +1,5 @@
 import { UI_BREAKPOINTS, isViewportAtMost } from '../../ui/breakpoints.js';
-import { applyCaptureScaleLimit } from '../../services/singlePanelMode.js';
+import { applyCaptureRenderTimeoutOverride, applyCaptureScaleLimit } from '../../services/singlePanelMode.js';
 
 /** Owns card capture rendering behavior for one mounted page instance.
  * Inputs are explicit feature interfaces; getters preserve lazy cross-feature reads.
@@ -40,13 +40,17 @@ export function useCardCaptureRendering(inputs) {
     const heavyBoost = safeHeavyMediaCount > 0
       ? Math.min(24000, Math.max(safeHeavyMediaCount >= 18 ? 1200 : 0, Math.round(safeHeavyMediaCount * 100)))
       : 0;
-    if (totalMegaPixels <= 4) return 4200 + heavyBoost;
-    if (totalMegaPixels <= 8) return 5600 + heavyBoost;
-    if (totalMegaPixels <= 14) return 7200 + heavyBoost;
-    if (totalMegaPixels <= 22) return 9000 + heavyBoost;
-    if (totalMegaPixels <= 32) return 10800 + heavyBoost;
-    const tierCap = deviceTier === 'phone' ? 14000 : (deviceTier === 'tablet' ? 15500 : 14500);
-    return tierCap + heavyBoost;
+    let defaultTimeoutMs;
+    if (totalMegaPixels <= 4) defaultTimeoutMs = 4200 + heavyBoost;
+    else if (totalMegaPixels <= 8) defaultTimeoutMs = 5600 + heavyBoost;
+    else if (totalMegaPixels <= 14) defaultTimeoutMs = 7200 + heavyBoost;
+    else if (totalMegaPixels <= 22) defaultTimeoutMs = 9000 + heavyBoost;
+    else if (totalMegaPixels <= 32) defaultTimeoutMs = 10800 + heavyBoost;
+    else {
+      const tierCap = deviceTier === 'phone' ? 14000 : (deviceTier === 'tablet' ? 15500 : 14500);
+      defaultTimeoutMs = tierCap + heavyBoost;
+    }
+    return applyCaptureRenderTimeoutOverride(defaultTimeoutMs);
   };
 
   const withRenderTimeout = async (promise, timeoutMs, cancelPromise = null) => {

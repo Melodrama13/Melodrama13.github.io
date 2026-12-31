@@ -1,5 +1,5 @@
 import { isViewportAtMost, UI_BREAKPOINTS } from '../../ui/breakpoints.js';
-import { applyCaptureScaleLimit } from '../../services/singlePanelMode.js';
+import { applyCaptureRenderTimeoutOverride, applyCaptureScaleLimit } from '../../services/singlePanelMode.js';
 
 /** Capture Policy owns its per-instance state and behavior.
  * Named peer ports are explicit, lazy references to preserve cross-feature initialization.
@@ -50,9 +50,9 @@ const computeHistoryCaptureTimeoutMs = ({ deviceTier, width, height, scale }) =>
   else if (deviceTier === 'phone') timeoutMs = 14500;
   else if (deviceTier === 'tablet') timeoutMs = 16000;
 
-  if (deviceTier === 'phone') return Math.max(timeoutMs + 2500, 9000);
-  if (deviceTier === 'tablet') return Math.max(timeoutMs + 1800, 8500);
-  return Math.max(timeoutMs + 1800, 9000);
+  if (deviceTier === 'phone') return applyCaptureRenderTimeoutOverride(Math.max(timeoutMs + 2500, 9000));
+  if (deviceTier === 'tablet') return applyCaptureRenderTimeoutOverride(Math.max(timeoutMs + 1800, 8500));
+  return applyCaptureRenderTimeoutOverride(Math.max(timeoutMs + 1800, 9000));
 };
 
 const buildHistoryScaleCandidates = ({ bounds, deviceTier, deviceScale, useExperimentalHQ }) => {

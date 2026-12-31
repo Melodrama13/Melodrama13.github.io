@@ -1,5 +1,5 @@
 <template>
-  <div class="main-app" :class="{ 'is-single-panel': isSinglePanelMode }">
+  <div class="main-app" :class="{ 'is-single-panel': isSinglePanelMode }" :style="singlePanelStyle">
     <LiquidGlassFilters />
     <div
       v-if="!hideAppShellChrome"
@@ -194,7 +194,7 @@ import AppDataLoadingIndicator from './features/app-shell/AppDataLoadingIndicato
 import AppBackToTopButton from './features/app-shell/AppBackToTopButton.vue';
 import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from "vue";
 import LiquidGlassFilters from "./components/ui/LiquidGlassFilters.vue";
-import { buildSinglePanelSearch, parseSinglePanelSearch, resolveSinglePanelTarget, setActiveSinglePanelScale } from './services/singlePanelMode.js';
+import { buildSinglePanelSearch, parseSinglePanelSearch, resolveSinglePanelTarget, setActiveSinglePanelRenderTimeout, setActiveSinglePanelScale } from './services/singlePanelMode.js';
 import { useAppTabCatalog } from './features/app-shell/useAppTabCatalog.js';
 import { useAppTabNavigation } from './features/app-shell/useAppTabNavigation.js';
 import { useAppPredictionFiles } from './features/app-shell/useAppPredictionFiles.js';
@@ -220,8 +220,12 @@ onBeforeUnmount(connectAppAppearance(appSettings));
 const singlePanelTarget = ref(parseSinglePanelSearch(typeof window !== 'undefined' ? window.location.search : ''));
 watch(singlePanelTarget, (target) => {
   setActiveSinglePanelScale(target?.active ? target.scale : null);
+  setActiveSinglePanelRenderTimeout(target?.active ? target.renderTimeout : null);
 }, { immediate: true });
 const isSinglePanelMode = computed(() => Boolean(singlePanelTarget.value?.active));
+const singlePanelStyle = computed(() => (singlePanelTarget.value?.active && singlePanelTarget.value?.width
+  ? { '--single-panel-max-width': `${singlePanelTarget.value.width}px` }
+  : null));
 const hideAppShellChrome = computed(() => Boolean(singlePanelTarget.value?.hideShell));
 const singlePanelComponentProps = computed(() => {
   const target = singlePanelTarget.value;
@@ -439,6 +443,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   setActiveSinglePanelScale(null);
+  setActiveSinglePanelRenderTimeout(null);
   if (typeof window === 'undefined') return;
   if (window.pjskSetSinglePanel === setSinglePanel) delete window.pjskSetSinglePanel;
   if (window.pjskGetSinglePanel) delete window.pjskGetSinglePanel;
