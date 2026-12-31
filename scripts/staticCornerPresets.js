@@ -2,7 +2,8 @@
 const CONTINUOUS_CORNER_ROLES = {
   panel: ['card-panel','preview-config-panel','preview-panel','filter-panel','precedent-panel','card-detail-tooltip','tooltip-content','birthday-info-popover',
     'source-menu','app-update-modal','app-screenshot-modal','source-export-confirm','screenshot-export-modal','song-screenshot-modal','predict-switch-dialog-card','predict-drawer','special-toolbar','special-lock-inner'],
-  group: ['stats-subsection','support-card','lineup-card','festival-card','duo-unit-row','duo-matrix-wrap','attr-summary-card','record-block','special-limited-unit-segment',
+  // Unit segments share one outline per row. Their container queries own the outer corners.
+  group: ['stats-subsection','support-card','lineup-card','festival-card','duo-unit-row','duo-matrix-wrap','attr-summary-card','record-block',
     'preview-char-select','preview-daily-card','preview-char-attr-card','event-item','birthday-row','birthday-info-card','event-detail-overview','event-detail-card','editor-card','empty-hint',
     'configuration-card','precedent-record','source-list','io-drop-zone','special-toolbar-group','special-toolbar-actions','special-toolbar-colors','special-toolbar-text',
     'song-stat-card','song-role-card','song-anvo-card','song-duo-unit-card','song-oc-event-unit-card','song-vs-event-unit-card','song-3dmv-unit-card','song-2dmv-unit-card',
@@ -101,7 +102,7 @@ export const STATIC_CORNER_VARIANTS=[
   {selector:':is(#panel-duo-stats,#panel-oc-book-stats,#panel-special)',preset:'groupStackPanel'},
 ];
 export const STATIC_CORNER_PILL_SELECTOR='.preview-config-panel.is-collapsed,.preview-panel.is-collapsed,.special-toolbar-actions:not(.has-cover)';
-export const STATIC_CORNER_CLIP_SELECTOR='.song-cover-album-card,.song-cover-album-extra,.special-limited-unit-segment,.score-attr-wrap,.attr-summary-table,table.count-table,table.festival-card-table';
+export const STATIC_CORNER_CLIP_SELECTOR='.song-cover-album-card,.song-cover-album-extra,.score-attr-wrap,.attr-summary-table,table.count-table,table.festival-card-table';
 // Every declaration mirrored by the compiler is still owned by its original UI.
 export const STATIC_CORNER_PAINT_CLASSES=new Set([...STATIC_CORNER_CLASS_ROLES.keys(),
  'ui-liquid-glass','ui-liquid-glass--prominent','ui-liquid-glass--regular','ui-liquid-glass--modal','ui-glass-optical-detail','ui-liquid-glass--chip',

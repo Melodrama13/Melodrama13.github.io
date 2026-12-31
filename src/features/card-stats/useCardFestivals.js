@@ -1,6 +1,7 @@
 import { ref, computed, reactive } from 'vue';
 import { calculateCardFestivalStatistics, createFestivalCharacterRules } from './cardFestivalStatistics.js';
 import { CARD_STATISTICS_DEFAULTS } from './cardStatisticsRules.js';
+import { buildFestivalCardViews, buildFestivalNoFourCharsMap } from './cardFestivalCardViews.js';
 
 /** Owns card festivals behavior for one mounted page instance.
  * Inputs are explicit feature interfaces; getters preserve lazy cross-feature reads.
@@ -9,6 +10,9 @@ export function useCardFestivals(inputs) {
   const hideFestivalCharNames = ref(true);
 
   const festivalShowCardImages = ref(false);
+  const festivalCardViewMode = ref('year');
+  const festivalCardLatestOnly = ref(false);
+  const festivalCardRarities = ref(['4']);
 
   const festivalMergeToggles = reactive({
     新年: CARD_STATISTICS_DEFAULTS.festivalMergeHigherRanks,
@@ -158,8 +162,42 @@ export function useCardFestivals(inputs) {
     includeFes: shouldCountFestivalFes,
   }));
 
+  const cardViews = computed(() => {
+    if (!festivalShowCardImages.value || festivalCardViewMode.value === 'year') return null;
+    return buildFestivalCardViews({
+      stats: festivalCharStats.value,
+      cards: inputs.props.allCards || [],
+      groups: inputs.unitGroups,
+      rarities: festivalCardRarities.value,
+      latestOnly: festivalCardLatestOnly.value,
+      attrLabels: inputs.constants.ATTR_LABELS,
+      mode: inputs.presentation.navCardImageMode.value,
+    });
+  });
+  const festivalNoFourCharsByFestival = computed(() => {
+    if (!festivalShowCardImages.value || festivalCardViewMode.value !== 'year') return {};
+    const allNames = Object.keys(inputs.metadata.CHAR_ORDER)
+      .sort((a, b) => (inputs.metadata.CHAR_ORDER[a] || 999) - (inputs.metadata.CHAR_ORDER[b] || 999));
+    return buildFestivalNoFourCharsMap({
+      stats: festivalCharStats.value,
+      allNames,
+    });
+  });
+
+  const getFestivalCardViewImageSrc = item => inputs.media.buildCardImageSrc(item.cardId, item.baseName, {
+    card: item.rawCard, rarity: String(item.frameRarity),
+  });
+
   return {
     festivalCharStats,
+    festivalNoFourCharsByFestival,
+    festivalCardViewMode,
+    festivalCardLatestOnly,
+    festivalCardRarities,
+    festivalUnitViews: computed(() => cardViews.value?.unitViews || []),
+    festivalCharacterMatrix: computed(() => cardViews.value?.characterMatrix || []),
+    hasMultipleFestivalRarities: computed(() => cardViews.value?.hasMultipleRarities || false),
+    getFestivalCardViewImageSrc,
     getStepFestivalAvatarStyle,
     festivalShowCardImages,
     hideFestivalCharNames,

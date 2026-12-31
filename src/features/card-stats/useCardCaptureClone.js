@@ -3,6 +3,27 @@ import { paintCaptureCheckboxes, syncCaptureCloneFormControls } from '../../serv
 import { syncCardYearCaptureLayout } from './cardYearCaptureLayout.js';
 import { getStaticCornerPaintElement } from '../../ui/staticCorners.js';
 
+// WebKit drops the checkbox's SVG background inside the exported foreignObject.
+function paintFestivalCheckmarks(clone) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const ink = document.documentElement.dataset.theme === 'dark' ? '#042f2e' : '#fff';
+  for (const box of clone.querySelectorAll('.ui-export-checkbox[data-choice-state="checked"]')) {
+    box.style.backgroundImage = 'none';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 14 14');
+    svg.style.cssText = 'display:block;width:14px;height:14px;margin:-1px';
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', 'M3.6 7.1 6 9.5 10.5 4.8');
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', ink);
+    path.setAttribute('stroke-width', '1.8');
+    path.setAttribute('stroke-linecap', 'round');
+    path.setAttribute('stroke-linejoin', 'round');
+    svg.append(path);
+    box.append(svg);
+  }
+}
+
 // html-to-image starts one fetch per image at once, including duplicate stars
 // and frames. A full matrix exceeds Chromium's pending resource limit.
 async function embedSummaryImages(clone) {
@@ -193,18 +214,12 @@ export function useCardCaptureClone(inputs) {
 
   const getTightFlexContentWidth = (el) => {
     if (!(el instanceof HTMLElement)) return 0;
-    const style = window.getComputedStyle(el);
-    const visibleChildren = Array.from(el.children).filter((child) => {
-      if (!(child instanceof HTMLElement)) return false;
-      const childStyle = window.getComputedStyle(child);
-      return childStyle.display !== 'none' && childStyle.visibility !== 'hidden';
-    });
-    const gap = parseCssPx(style.columnGap || style.gap);
-    const childrenWidth = visibleChildren.reduce((sum, child) => (
-      sum + Math.max(child.scrollWidth, child.getBoundingClientRect().width)
-    ), 0);
-    const gapsWidth = Math.max(0, visibleChildren.length - 1) * gap;
-    return childrenWidth + gapsWidth + getHorizontalBoxChrome(style);
+    // Exclude space taken by flex-grow on a wide screen when sizing a flat export.
+    const originalWidth = el.style.width;
+    el.style.width = 'max-content';
+    const width = Math.max(el.scrollWidth, el.getBoundingClientRect().width);
+    el.style.width = originalWidth;
+    return width;
   };
 
   const syncRecordBlockLayoutForExport = (sourceBlock, cloneBlock) => {
@@ -475,10 +490,11 @@ export function useCardCaptureClone(inputs) {
     syncCaptureCloneFormControls(targetEl, clone);
     syncCloneBackgroundStylesWithSource(targetEl, clone);
     syncSingleCardFillStylesWithSource(targetEl, clone);
-    if (clone.classList.contains('special-limited-matrix')) {
+    const flatMatrixSelector = '.special-limited-matrix, .festival-char-matrix';
+    if (clone.matches(flatMatrixSelector)) {
       clone.classList.add('is-export-flat');
     }
-    clone.querySelectorAll('.special-limited-matrix').forEach((matrixEl) => {
+    clone.querySelectorAll(flatMatrixSelector).forEach((matrixEl) => {
       if (matrixEl instanceof HTMLElement) {
         matrixEl.classList.add('is-export-flat');
       }
@@ -537,10 +553,10 @@ export function useCardCaptureClone(inputs) {
     .export-clone-root .record-table-scroll {
       overflow: visible !important;
     }
-    .export-clone-root .attr-summary-controls .desktop-tab-glider {
+    .export-clone-root :is(.attr-summary-controls, .festival-card-controls) .desktop-tab-glider {
       display: none !important;
     }
-    .export-clone-root .attr-summary-controls .primary-tab-button.active {
+    .export-clone-root :is(.attr-summary-controls, .festival-card-controls) .primary-tab-button.active {
       background: var(--ui-appearance-surface, white) !important;
     }
     .export-clone-root .has-artwork .attr-summary-head-left,
@@ -745,25 +761,30 @@ export function useCardCaptureClone(inputs) {
     host.style.pointerEvents = 'none';
     host.style.zIndex = '-1';
     paintCaptureCheckboxes(clone);
+    if (clone.querySelector('.festival-card-controls, .festival-unit-table, .festival-card-table')) {
+      paintFestivalCheckmarks(clone);
+      // On very narrow phones the six columns can scroll inside the live table.
+      if (clone.querySelector('.festival-unit-table')) clone.style.minWidth = '340px';
+    }
     host.appendChild(clone);
     document.body.appendChild(host);
     await inputs.captureExport.waitNextPaint();
 
-    const specialLimitedExportMatrix = clone.querySelector('.special-limited-matrix.is-export-flat');
-    if (specialLimitedExportMatrix instanceof HTMLElement) {
+    const flatMatrix = clone.querySelector(flatMatrixSelector);
+    if (flatMatrix instanceof HTMLElement) {
       clone.style.height = 'auto';
       clone.style.minHeight = '0';
-      specialLimitedExportMatrix.style.height = 'auto';
-      specialLimitedExportMatrix.style.minHeight = '0';
-      const blockHead = clone.querySelector('.block-head');
+      flatMatrix.style.height = 'auto';
+      flatMatrix.style.minHeight = '0';
+      const headers = flatMatrix.matches('.festival-char-matrix')
+        ? clone.querySelectorAll('.section-head, .festival-card-controls')
+        : [clone.querySelector('.block-head')];
       const flatMatrixWidth = Math.max(
-        specialLimitedExportMatrix.scrollWidth,
-        specialLimitedExportMatrix.clientWidth,
-        specialLimitedExportMatrix.getBoundingClientRect().width
+        flatMatrix.scrollWidth,
+        flatMatrix.clientWidth,
+        flatMatrix.getBoundingClientRect().width
       );
-      const blockHeadWidth = blockHead instanceof HTMLElement
-        ? getTightFlexContentWidth(blockHead)
-        : 0;
+      const blockHeadWidth = Math.max(0, ...Array.from(headers, getTightFlexContentWidth));
       const cloneBoxStyle = window.getComputedStyle(clone);
       const exportChrome = cloneBoxStyle.boxSizing === 'border-box'
         ? getHorizontalBoxChrome(cloneBoxStyle)

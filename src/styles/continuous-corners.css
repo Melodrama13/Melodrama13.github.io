@@ -141,7 +141,7 @@
 :is(.export-clone-root, .song-export-clone-root) .ui-static-corner-scroll { max-height: none !important; overflow: visible !important; }
 
 /* Only already-clipped surfaces mask their contents. Popups remain uncut. */
-:is(.song-cover-album-card, .song-cover-album-extra, .special-limited-unit-segment, .score-attr-wrap, .attr-summary-table, table.count-table, table.festival-card-table)[data-ui-static-fallback] {
+:is(.song-cover-album-card, .song-cover-album-extra, .score-attr-wrap, .attr-summary-table, table.count-table, table.festival-card-table)[data-ui-static-fallback] {
   border-radius: 0 !important;
   -webkit-mask-box-image-source: var(--ui-static-fill-mask);
   -webkit-mask-box-image-slice: var(--ui-static-mask-slice) fill;

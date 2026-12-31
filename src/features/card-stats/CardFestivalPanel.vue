@@ -3,7 +3,7 @@
           <div class="section-head">
             <div class="section-head-left">
               <h2>节日人选</h2>
-              <label class="festival-card-mode-toggle stats-checkbox" title="勾选后，节日人选按年份展示卡面。">
+              <label class="festival-card-mode-toggle stats-checkbox" title="勾选后，可按年份、团体或角色展示节日卡面。">
                 <input aria-label="显示卡面" class="pjsk-ui-choice" v-model="festivalShowCardImages" type="checkbox" />
                 <UiCompactLabel text="显示卡面" compact="卡面" />
               </label>
@@ -23,7 +23,107 @@
             </div>
             <button class="pjsk-ui-action card-export-btn" :disabled="isExportingPng" @click="exportElementPng('panel-festival', '节日人选')">PNG</button>
           </div>
-          <div class="festival-grid">
+          <div v-if="festivalShowCardImages" class="festival-card-controls">
+            <UiGlassTabs v-model="festivalCardViewMode" contained :items="viewOptions" label="节日人选视图" />
+            <label class="stats-checkbox" :title="festivalCardViewMode === 'year' ? '每个节日只显示最近一个年份' : '每个角色在每个节日只显示筛选后最新的一张卡，角标为符合条件的总张数'">
+              <input v-model="festivalCardLatestOnly" class="pjsk-ui-choice" type="checkbox" />
+              仅显示最新
+            </label>
+            <label class="festival-fes-toggle stats-checkbox" :class="{ 'is-disabled': fesDisabled }"
+              :title="fesDisabled ? '仅在勾选四星时生效' : '统计半周年和周年的 FES 卡'">
+              <input aria-label="统计FES" class="pjsk-ui-choice" type="checkbox" :disabled="fesDisabled"
+                :checked="festivalFesEnabled" :indeterminate="festivalFesEnabledIndeterminate" @change="onFestivalFesEnabledChange" />
+              统计FES
+            </label>
+            <div v-if="festivalCardViewMode !== 'year'" class="festival-card-filter" role="group" aria-label="稀有度">
+              <span>稀有度</span>
+              <label v-for="option in FESTIVAL_RARITIES" :key="option.value" class="stats-checkbox">
+                <input v-model="festivalCardRarities" class="pjsk-ui-choice" type="checkbox" :value="option.value" />
+                {{ option.label }}
+              </label>
+            </div>
+          </div>
+          <p v-if="showFilteredCards && !festivalCardRarities.length" class="festival-card-empty" role="status">请至少选择一项稀有度</p>
+          <div v-else-if="showFilteredCards && festivalCardViewMode === 'unit'" class="festival-grid is-unit-card-view"
+            :class="{ 'is-latest-only': festivalCardLatestOnly }">
+            <div v-for="fest in festivalUnitViews" :key="fest.festival" :id="fest.anchorId"
+              :data-scroll-anchor="fest.anchorId" class="festival-card card-panel festival-unit-card">
+              <div class="festival-card-head">
+                <div class="festival-head-left">
+                  <h3>{{ fest.festival }}</h3>
+                  <span class="festival-unit-caption">{{ fest.caption }}</span>
+                  <label v-if="canToggleFestivalFes(fest.festival)" class="festival-fes-toggle stats-checkbox" :class="{ 'is-disabled': fesDisabled }"
+                    :title="fesDisabled ? '仅在勾选四星时生效' : undefined">
+                    <input aria-label="统计FES" class="pjsk-ui-choice" type="checkbox" :disabled="fesDisabled"
+                      :checked="festivalFesEnabled" :indeterminate="festivalFesEnabledIndeterminate" @change="onFestivalFesEnabledChange" />
+                    <UiCompactLabel text="统计FES" compact="FES" />
+                  </label>
+                </div>
+                <button class="pjsk-ui-action card-export-btn" :disabled="isExportingPng" @click="exportElementPng(fest.anchorId, `节日人选_${fest.festival}`)">PNG</button>
+              </div>
+              <div class="festival-unit-table-wrap">
+                <table class="festival-unit-table" :class="{ 'is-latest-only': festivalCardLatestOnly }" :aria-label="fest.festival">
+                  <thead>
+                    <tr>
+                      <th v-for="group in fest.groups" :key="group.unit" scope="col" :style="{ backgroundColor: group.tint }">
+                        <img class="festival-view-logo" :src="unitLogoMap[group.unit]" :alt="group.unit" :title="group.unit" />
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="(row, index) in fest.rows" :key="index">
+                      <td v-if="index === 4" class="festival-unit-blank" colspan="5" rowspan="2"></td>
+                      <template v-for="(char, column) in row" :key="column">
+                        <td v-if="char" :style="{ backgroundColor: char.cards.length ? char.softTint : char.emptyTint }">
+                          <div v-if="char.cards.length" class="festival-unit-cards">
+                            <CardArtwork v-for="card in char.cards" :key="card.key" v-bind="artworkProps(card)"
+                              @load="onMediaImageLoad" @error="onMediaImageError" />
+                            <span v-if="festivalCardLatestOnly && char.totalCount > 1" class="festival-latest-count"
+                              :aria-label="`共 ${char.totalCount} 张`">{{ char.totalCount }}</span>
+                          </div>
+                          <img v-else class="festival-unit-absent" :src="`/chibi_s/${getCharAbbr(char.name)}.webp`"
+                            :style="{ borderColor: char.color }" :alt="char.name" :title="`${char.name} · 暂无符合条件的节日卡`" />
+                        </td>
+                      </template>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div v-else-if="showFilteredCards && festivalCardViewMode === 'character'" class="festival-char-panel">
+            <div class="festival-char-matrix" :class="{ 'is-latest-only': festivalCardLatestOnly }">
+              <template v-for="segment in festivalCharacterMatrix" :key="segment.unit">
+                <span v-for="br in segment.breakBeforeClasses" :key="br" class="festival-char-line-break" :class="br" aria-hidden="true"></span>
+                <div class="festival-char-unit-segment" :class="`festival-char-segment-${segment.index}`" :style="segment.style">
+                  <div class="festival-char-spacer" aria-hidden="true"></div>
+                  <div class="festival-char-unit-band" :style="{ backgroundColor: segment.tint }">
+                    <img class="festival-view-logo" :src="unitLogoMap[segment.unit]" :alt="segment.unit" :title="segment.unit" />
+                  </div>
+                  <div class="festival-char-spacer" aria-hidden="true"></div>
+                  <div v-for="char in segment.characters" :key="char.name" class="festival-char-head"
+                    :style="{ '--fc-tint': char.tint }" :title="char.name">
+                    <img class="festival-char-avatar" :src="`/chibi_s/${getCharAbbr(char.name)}.webp`"
+                      :style="{ borderColor: char.color }" :alt="char.name" />
+                  </div>
+                  <template v-for="row in segment.rows" :key="row.festival">
+                    <div class="festival-char-row-label" :id="segment.index === 1 ? row.anchorId : undefined"
+                      :data-scroll-anchor="segment.index === 1 ? row.anchorId : undefined">{{ row.festival }}</div>
+                    <div v-for="cell in row.cells" :key="cell.name" class="festival-char-data-cell"
+                      :style="{ backgroundColor: cell.cards.length ? cell.softTint : cell.emptyTint }">
+                      <CardArtwork v-for="card in cell.cards" :key="card.key" v-bind="artworkProps(card)"
+                        @load="onMediaImageLoad" @error="onMediaImageError" />
+                      <span v-if="festivalCardLatestOnly && cell.totalCount > 1" class="festival-latest-count"
+                        :aria-label="`共 ${cell.totalCount} 张`">{{ cell.totalCount }}</span>
+                      <img v-if="!cell.cards.length" class="festival-unit-absent" :src="`/chibi_s/${getCharAbbr(cell.name)}.webp`"
+                        :style="{ borderColor: cell.color }" :alt="cell.name" :title="`${cell.name} · 暂无符合条件的节日卡`" />
+                    </div>
+                  </template>
+                </div>
+              </template>
+            </div>
+          </div>
+          <div v-else class="festival-grid">
             <div
               v-for="fest in festivalCharStats"
               :key="fest.festival"
@@ -137,7 +237,7 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <template v-for="yearRow in fest.yearRows" :key="`${fest.festival}-year-${yearRow.year}`">
+                  <template v-for="yearRow in visibleYears(fest.yearRows)" :key="`${fest.festival}-year-${yearRow.year}`">
                   <tr>
                     <td class="festival-card-year-cell" :rowspan="yearRow.fes.length ? 2 : 1">{{ yearRow.year }}</td>
                     <td :colspan="fest.fourSlotCount" class="festival-card-tier-cell festival-card-tier-cell-four">
@@ -226,7 +326,7 @@
                       </div>
                     </td>
                   </tr>
-                  <tr v-if="yearRow.fes.length" class="festival-card-fes-row">
+                  <tr v-if="yearRow.fes.length" class="festival-card-fes-row" :class="{ 'is-latest-year': festivalCardLatestOnly }">
                     <td :colspan="fest.fourSlotCount + 2" class="festival-card-tier-cell festival-card-tier-cell-four festival-card-tier-cell-fes">
                       <div class="festival-card-image-list festival-card-image-list-four festival-card-image-list-fes" :style="{ '--festival-card-slot-count': fest.fourSlotCount + 2, '--festival-card-cell-span': fest.fourSlotCount + 2 }">
                         <div
@@ -260,7 +360,31 @@
                     </td>
                   </tr>
                   </template>
-                  <tr class="festival-card-none-row">
+                  <tr v-if="!festivalCardLatestOnly || !fest.yearRows.length" class="festival-card-none-row festival-card-no-four-row">
+                    <td class="festival-card-year-cell festival-card-none-label">仅低星</td>
+                    <td :colspan="fest.fourSlotCount + 2" class="festival-card-none-cell">
+                      <div class="chars-cell festival-card-none-avatars" :class="{ 'festival-chars-empty-cell': !(festivalNoFourCharsByFestival?.[fest.festival] || []).length }">
+                        <template v-if="(festivalNoFourCharsByFestival?.[fest.festival] || []).length">
+                          <div
+                            v-for="char in festivalNoFourCharsByFestival[fest.festival]"
+                            :key="`${fest.festival}-no-four-card-mode-${char.name}`"
+                            class="char-avatar-box festival-avatar-box"
+                          >
+                            <div class="festival-avatar-wrap">
+                              <img
+                                :src="`/chibi_s/${getCharAbbr(char.name)}.webp`"
+                                :title="char.name"
+                                class="avatar-img"
+                                :style="getStepFestivalAvatarStyle(char.name)"
+                              />
+                            </div>
+                          </div>
+                        </template>
+                        <span v-else class="festival-empty">-</span>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr v-if="!festivalCardLatestOnly || !fest.yearRows.length" class="festival-card-none-row">
                     <td class="festival-card-year-cell festival-card-none-label">无</td>
                     <td :colspan="fest.fourSlotCount + 2" class="festival-card-none-cell">
                       <div class="chars-cell festival-card-none-avatars" :class="{ 'festival-chars-empty-cell': !fest.noneChars.length }">
@@ -292,9 +416,56 @@
 </template>
 
 <script setup>
+import { computed } from 'vue';
+import UiGlassTabs from '../../components/ui/UiGlassTabs.vue';
+import { FESTIVAL_RARITIES } from './cardFestivalCardViews.js';
 import UiCompactLabel from '../../components/ui/UiCompactLabel.vue';
 import CardArtwork from '../../components/ui/CardArtwork.vue';
-defineProps(["showDesktopNameControls","festivalMergeHigherRanks","festivalMergeHigherRanksIndeterminate","onFestivalMergeHigherRanksChange","isExportingPng","exportElementPng","festivalCharStats","festivalMergeToggles","canToggleFestivalFes","festivalFesEnabled","festivalFesEnabledIndeterminate","onFestivalFesEnabledChange","getFestivalTierCount","getFestivalTierIcon","getCharAbbr","getStepFestivalAvatarStyle","getFestivalUnitLogoByName","getFestivalDisplayNameLabel","onMediaImageLoad","onMediaImageError","ATTRS","ATTR_LABELS"]);
+const props = defineProps([
+  'festivalUnitViews', 'festivalCharacterMatrix', 'festivalNoFourCharsByFestival', 'getFestivalCardViewImageSrc', 'hasMultipleRarities',
+  'unitLogoMap', 'getCharSingleMark',
+  'showDesktopNameControls', 'festivalMergeHigherRanks', 'festivalMergeHigherRanksIndeterminate',
+  'onFestivalMergeHigherRanksChange', 'isExportingPng', 'exportElementPng', 'festivalCharStats',
+  'festivalMergeToggles', 'canToggleFestivalFes', 'festivalFesEnabled', 'festivalFesEnabledIndeterminate',
+  'onFestivalFesEnabledChange', 'getFestivalTierCount', 'getFestivalTierIcon', 'getCharAbbr',
+  'getStepFestivalAvatarStyle', 'getFestivalUnitLogoByName', 'getFestivalDisplayNameLabel',
+  'onMediaImageLoad', 'onMediaImageError', 'ATTRS', 'ATTR_LABELS',
+]);
+const festivalCardViewMode = defineModel('festivalCardViewMode');
+const festivalCardLatestOnly = defineModel('festivalCardLatestOnly');
+const festivalCardRarities = defineModel('festivalCardRarities');
 const festivalShowCardImages = defineModel('festivalShowCardImages');
 const hideFestivalCharNames = defineModel('hideFestivalCharNames');
+const viewOptions = [
+  { value: 'year', label: '按年份' },
+  { value: 'unit', label: '按团体' },
+  { value: 'character', label: '按角色' },
+];
+const showFilteredCards = computed(() => festivalShowCardImages.value && festivalCardViewMode.value !== 'year');
+const fesDisabled = computed(() => showFilteredCards.value && !festivalCardRarities.value.includes('4'));
+function visibleYears(rows) {
+  if (!festivalCardLatestOnly.value || rows.length < 2) return rows;
+  return [rows.findLast(row => Number(row.year) > 0) ?? rows.at(-1)];
+}
+const artworkProps = card => ({
+  title: card.title,
+  alt: `${card.baseName} 卡面`,
+  deferredSrc: props.getFestivalCardViewImageSrc(card),
+  rarity: card.frameRarity,
+  attribute: card.attr,
+  showAttribute: props.ATTRS.includes(card.attr),
+  trained: card.trained,
+  showStars: props.hasMultipleRarities,
+  unit: card.unit,
+  showUnit: Boolean(card.unit),
+  showRibbon: true,
+  ribbonLabel: card.ribbonLabel,
+  showPermanentRibbon: true,
+  isPermanent: card.isPermanent,
+  fallbackSrc: `/chibi_s/${props.getCharAbbr(card.name)}.webp`,
+  fallbackText: props.getCharSingleMark(card.baseName),
+  size: 'var(--fc-card-size)',
+});
 </script>
+
+<style scoped src="./styles/cardFestivalCardViews.css"></style>

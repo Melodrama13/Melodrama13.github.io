@@ -3093,6 +3093,7 @@ td.record-char, :global([data-feature-page="cards"] :is(td.record-char)), :globa
   overflow: hidden;
   border: 1px solid #d9e2ef;
   border-radius: var(--stats-radius-card);
+  corner-shape: superellipse(1.5);
   background: #fff;
 }
 

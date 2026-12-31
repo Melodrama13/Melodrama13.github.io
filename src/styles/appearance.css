@@ -1013,10 +1013,20 @@
   --attr-axis-cell: rgba(15, 23, 42, 0.22);
   --attr-axis-head: rgba(15, 23, 42, 0.36);
 }
-:root[data-theme='dark'] :is(.attr-summary-controls, .attr-summary-empty) {
+:root[data-theme='dark'] :is(.attr-summary-controls, .attr-summary-empty, .festival-card-controls, .festival-card-empty) {
   --attr-muted: #c4d2e4;
   color: var(--ui-appearance-label);
   background: var(--ui-appearance-surface-soft);
+}
+:root[data-theme='dark'] :is(.festival-unit-card, .festival-char-panel) {
+  --fc-border: #46546b;
+  --fc-muted: #c4d2e4;
+  --fc-paper: #1d293b;
+  --fc-head: #2b3a50;
+  --fc-label: var(--ui-appearance-label);
+}
+:root[data-theme='dark'] .festival-unit-absent {
+  background: var(--fc-head);
 }
 :root[data-theme='dark'] .attr-summary-card-table {
   color: var(--ui-appearance-label);
@@ -1142,7 +1152,7 @@
   filter: brightness(0) saturate(100%) invert(90%);
 }
 :root[data-theme='dark'] :is(.song-oc-unit-logo, .song-cover-album-group-logo,
-  .support-unit-title-logo, .festival-unit-logo, .festival-card-fes-logo-box,
+  .support-unit-title-logo, .festival-unit-logo, .festival-card-fes-logo-box, .festival-view-logo,
   .matrix-avatar-unit-logo, .record-unit-avatar, .duo-unit-logo,
   .mini-unit-logo, .special-limited-unit-logo, .matrix-vs-unit-total-logo) {
   /* Keep official artwork and its transparent silhouette. A thin edge light

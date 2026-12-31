@@ -72,6 +72,16 @@
 
         <CardFestivalPanel v-if="isPanelMounted('panel-festival')"
           v-model:festivalShowCardImages="festivalShowCardImages"
+          v-model:festivalCardViewMode="festivalCardViewMode"
+          v-model:festivalCardLatestOnly="festivalCardLatestOnly"
+          v-model:festivalCardRarities="festivalCardRarities"
+          :festivalUnitViews="festivalUnitViews"
+          :festivalCharacterMatrix="festivalCharacterMatrix"
+          :festivalNoFourCharsByFestival="festivalNoFourCharsByFestival"
+          :hasMultipleRarities="hasMultipleFestivalRarities"
+          :getFestivalCardViewImageSrc="getFestivalCardViewImageSrc"
+          :unitLogoMap="unitLogoMap"
+          :getCharSingleMark="getCharSingleMark"
           :showDesktopNameControls="showDesktopNameControls"
           v-model:hideFestivalCharNames="hideFestivalCharNames"
           :festivalMergeHigherRanks="festivalMergeHigherRanks"
@@ -586,6 +596,7 @@ const distribution = useCardDistribution({
 });
 
 const festivals = useCardFestivals({
+  get unitGroups() { return specialLimited.specialLimitedUnitGroups.value; },
   get metadata() { return metadata; },
   get constants() { return constants; },
   get presentation() { return presentation; },
@@ -785,6 +796,7 @@ watch(() => props.singlePanelCutoff, (nextCutoff) => {
   }
 }, { immediate: true });
 
+const { festivalCardViewMode, festivalCardLatestOnly, festivalCardRarities, festivalUnitViews, festivalCharacterMatrix, festivalNoFourCharsByFestival, hasMultipleFestivalRarities, getFestivalCardViewImageSrc } = festivals;
 const { ATTRS, ATTR_LABELS, DUO_FILTER_OPTIONS, RELATED_FES_UNITS, supportUnitTitleLogoMap, SUPPORT_WL_ATTR } = constants;
 const { getCharAbbr, unitLogoMap, getCharColor, VS_NAMES, UNIT_COLORS } = metadata;
 const { navGroups, getRelatedRecordTitle } = navigationCatalog;
