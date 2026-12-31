@@ -781,6 +781,55 @@
   color: #94a3b8;
 }
 
+:global(.preview-panel[data-preview-panel="vs-unit-score"] .preview-panel-options) {
+  padding: 0 0 1px;
+}
+
+:global(.preview-vs-score-tabs .ui-glass-tabs) {
+  display: flex;
+  width: 100%;
+  gap: 4px;
+}
+
+:global(.preview-vs-score-tabs) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 4px 7px;
+}
+
+:global(.preview-vs-score-tabs .ui-glass-tabs > .primary-tab-button) {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 24px;
+  padding: 0;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+:global([data-preview-panel="vs-unit-score"] .preview-vs-score-icons) {
+  display: flex;
+  flex-flow: column nowrap;
+  align-items: center;
+}
+
+:global(.preview-vs-score-head-attr),
+:global(.preview-vs-score-unit) {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+  vertical-align: middle;
+}
+
+:global(.preview-vs-score-avatar) {
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
 .preview-step, :global([data-feature-page="history"] :is(.preview-step)), :global(:is(.preview-step)[data-feature-page="history"]) {
   display: flex;
   align-items: flex-start;

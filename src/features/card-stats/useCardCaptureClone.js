@@ -553,10 +553,10 @@ export function useCardCaptureClone(inputs) {
     .export-clone-root .record-table-scroll {
       overflow: visible !important;
     }
-    .export-clone-root :is(.attr-summary-controls, .festival-card-controls) .desktop-tab-glider {
+    .export-clone-root :is(.attr-summary-controls, .festival-card-controls, .vs-score-controls) .desktop-tab-glider {
       display: none !important;
     }
-    .export-clone-root :is(.attr-summary-controls, .festival-card-controls) .primary-tab-button.active {
+    .export-clone-root :is(.attr-summary-controls, .festival-card-controls, .vs-score-controls) .primary-tab-button.active {
       background: var(--ui-appearance-surface, white) !important;
     }
     .export-clone-root .has-artwork .attr-summary-head-left,

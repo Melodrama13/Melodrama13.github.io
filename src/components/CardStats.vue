@@ -225,6 +225,12 @@
           :getVsScoreUnitHeadStyle="getVsScoreUnitHeadStyle"
           :getVsFourCountMiniCellClass="getVsFourCountMiniCellClass"
           :getVsScoreCellStyle="getVsScoreCellStyle"
+          v-model:vsUnitScoreViewMode="vsUnitScoreViewMode"
+          :vsUnitScoreCharAttrRows="vsUnitScoreCharAttrRows"
+          :vsUnitScoreAttrUnitRows="vsUnitScoreAttrUnitRows"
+          :getVsScoreAttrHeadStyle="getVsScoreAttrHeadStyle"
+          :getVsScoreCharAttrCellStyle="getVsScoreCharAttrCellStyle"
+          :getVsScoreAttrUnitCellStyle="getVsScoreAttrUnitCellStyle"
           :vsUnitScoreShowCardImages="vsUnitScoreShowCardImages"
           :onVsUnitScoreShowCardImagesChange="onVsUnitScoreShowCardImagesChange"
           :vsUnitScoreAttrByUnitRows="vsUnitScoreAttrByUnitRows"
@@ -800,6 +806,10 @@ const { festivalCardViewMode, festivalCardLatestOnly, festivalCardRarities, fest
 const { ATTRS, ATTR_LABELS, DUO_FILTER_OPTIONS, RELATED_FES_UNITS, supportUnitTitleLogoMap, SUPPORT_WL_ATTR } = constants;
 const { getCharAbbr, unitLogoMap, getCharColor, VS_NAMES, UNIT_COLORS } = metadata;
 const { navGroups, getRelatedRecordTitle } = navigationCatalog;
+const {
+  vsUnitScoreViewMode, vsUnitScoreCharAttrRows, vsUnitScoreAttrUnitRows,
+  getVsScoreAttrHeadStyle, getVsScoreCharAttrCellStyle, getVsScoreAttrUnitCellStyle,
+} = vsRecords;
 const { adjustDisplayEventId, displayEventIdDraft, onDisplayEventIdFocus, onDisplayEventIdInput, onDisplayEventIdBlur, resetTopBarDisplayEventId, getTopBarState, setTopBarDisplayEventIdDraft, applyTopBarDisplayEventId, adjustTopBarDisplayEventId, toggleTopBarNavCollapsed } = cutoff;
 const { navCollapsed, isNavTopLayout, setNavCollapsed, isMiniFloatingNav, isMobileNav, isGroupActive, handleParentNavClick, isGroupExpanded, activeNavId, handleChildNavClick, showDesktopNameControls, jumpToHistoryByEventRef } = navigation;
 const { suppressMatrixViewportAnchor, getAttrSummaryAttrRowStyle, matrixGroupClass, toggleMatrixSort, getMatrixSortIconSrc, attrMatrixRows, getMatrixUnitFrameClass, getAttrExtremeClass, attrMatrixTotalRow, virtualSingerMatrixRows, parseVsMatrixRowName, getVsMatrixValueClass, virtualSingerUnitTotalRows, getVsUnitTotalTint } = attributeMatrices;

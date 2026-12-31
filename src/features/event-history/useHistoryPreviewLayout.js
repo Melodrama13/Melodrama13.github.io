@@ -279,7 +279,7 @@ const getPreviewPanelBaseSize = (panelId) => {
   if (panelId === 'festival' || panelId === 'year') return { width: 236, height: 350 };
   if (panelId === 'vs-last-four') return { width: 236, height: 242 };
   if (panelId === 'vs-unit-four-count') return { width: 236, height: 242 };
-  if (panelId === 'vs-original') return { width: 236, height: 260 };
+  if (panelId === 'vs-original' || panelId === 'vs-unit-score') return { width: 236, height: 260 };
   if (panelId === 'reward') return { width: 208, height: 260 };
   return { width: 208, height: 260 };
 };

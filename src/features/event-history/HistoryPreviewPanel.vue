@@ -14,6 +14,9 @@
             <HistoryPreviewCollapseButton :collapsed="isPreviewPanelCollapsed(panel.id)" :label="panel.title" @toggle="togglePreviewPanelCollapsed(panel.id)" />
           </div>
           <div v-if="hasPreviewOptions" v-show="!isPreviewPanelCollapsed(panel.id)" class="preview-panel-options" role="group" :aria-label="`${panel.title}选项`" @mousedown.stop @touchstart.stop @click.stop>
+            <div v-if="panel.id === 'vs-unit-score'" class="preview-vs-score-tabs">
+              <UiGlassTabs v-model="previewVsUnitScoreViewMode" :items="vsUnitScoreViewOptions" contained label="团分统计视图" />
+            </div>
             <template v-if="panel.id === 'limited'">
               <label class="preview-head-toggle" title="计入发限WL卡。"><input class="pjsk-ui-choice" v-model="previewLimitedIncludeWl3" type="checkbox" /><span>WL</span></label>
               <label class="preview-head-toggle" title="计入歌限卡。"><input class="pjsk-ui-choice" v-model="previewLimitedIncludeSongLimited" type="checkbox" /><span>歌限</span></label>
@@ -142,7 +145,7 @@
               </table>
             </template>
             <template v-else-if="panel.id === 'vs-unit-score'">
-              <table class="preview-vs-score-table">
+              <table v-if="previewVsUnitScoreViewMode === 'char-unit'" class="preview-vs-score-table">
                 <thead>
                   <tr>
                     <th></th>
@@ -167,6 +170,43 @@
                         />
                       </div>
                       <span v-else class="preview-vs-score-empty">-</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <table v-else class="preview-vs-score-table">
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th v-for="column in scoreByCharacter ? PREVIEW_VS_NAMES : PREVIEW_VS_SCORE_ATTRS" :key="column">
+                      <img v-if="scoreByCharacter" class="preview-vs-mini-avatar"
+                        :src="`/chars/${getCharAbbr(column)}.png`" :alt="column" :title="column" />
+                      <img v-else class="preview-vs-score-head-attr" :src="scoreAttrIcon(column)"
+                        :alt="translateAttr(column)" :title="translateAttr(column)" />
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="row in scoreByCharacter ? previewVsUnitScoreCharAttrRows : previewVsUnitScoreAttrUnitRows"
+                    :key="row.attr || row.unit">
+                    <th>
+                      <img v-if="scoreByCharacter" class="preview-vs-score-head-attr" :src="scoreAttrIcon(row.attr)"
+                        :alt="translateAttr(row.attr)" :title="translateAttr(row.attr)" />
+                      <img v-else class="preview-vs-mini-unit-logo" :src="`/elements/unit_mini_${row.unit}.png`"
+                        :alt="row.unit" :title="row.unit.toUpperCase()" />
+                    </th>
+                    <td v-for="cell in row.cells" :key="cell.name || cell.attr">
+                      <span v-if="!cell.cards.length" class="preview-vs-score-empty">-</span>
+                      <div v-else class="preview-vs-score-icons">
+                        <template v-for="card in cell.cards" :key="`${card.name}-${card.unit}-${card.cardId}`">
+                          <img v-if="scoreByCharacter" class="preview-vs-score-unit"
+                            :src="`/elements/unit_mini_${card.unit}.png`" :title="card.title" :alt="card.unit" />
+                          <img v-else class="preview-vs-score-avatar"
+                            :src="`/chibi_s/${getCharAbbr(`${card.name} ${row.unit}`)}.webp`"
+                            :style="{ borderColor: getCharColor(card.name) }" :title="card.title" :alt="card.name"
+                            @error="onScoreAvatarError($event, card.name)" />
+                        </template>
+                      </div>
                     </td>
                   </tr>
                 </tbody>
@@ -321,6 +361,7 @@
 
 <script setup>
 import { computed } from 'vue';
+import UiGlassTabs from '../../components/ui/UiGlassTabs.vue';
 import { CARD_STATISTICS_EVENT_TYPES } from '../card-stats/cardStatisticsRules.js';
 import { CARD_YEAR_RARITY_OPTIONS } from '../card-stats/cardYearStats.js';
 import { CARD_YEAR_TYPE_OPTIONS } from '../card-stats/cardYearCardTypes.js';
@@ -338,11 +379,27 @@ const props = defineProps({
 });
 const { bringPreviewPanelToFront, isPreviewPanelCollapsed, togglePreviewPanelCollapsed, getPreviewPanelStyle, getPreviewStepsStyle, startDragPreview, startDragPreviewTouch, startResizePreview, startResizePreviewTouch } = props.previewLayout;
 const { previewYearRarities, previewYearCardTypes, previewYearUseOperatingYear, previewYearNewYearNextYear, previewIncludeCollabReward, previewThreeUseRewardCount, previewLimitedIncludeWl3, previewLimitedIncludeSongLimited, previewIncludeUnitScoreInPureScore, previewFestivalMergeHigherRanks, previewFestivalFesToggles, previewLimitedBanEventTypeFilter, previewBannerEventTypeFilter } = props.previewSelections;
-const hasPreviewOptions = computed(() => ['limited', 'banner', 'limited-ban', 'reward', 'three', 'two', 'pure-score', 'char-attr', 'festival', 'year'].includes(props.panel.id));
+const hasPreviewOptions = computed(() => ['limited', 'banner', 'limited-ban', 'reward', 'three', 'two', 'pure-score', 'char-attr', 'festival', 'year', 'vs-unit-score'].includes(props.panel.id));
 const { activePreviewFestivalName } = props.previewCutoff;
-const { PREVIEW_VS_NAMES, previewVsLastFourUnitRows, previewVsUnitFourCountUnitRows, previewVsUnitScoreUnitRows, previewVsOriginalRows, getPreviewVsMiniDataCellStyle, getPreviewVsFourCountCellStyle } = props.vsPreview;
+const {
+  PREVIEW_VS_NAMES, previewVsLastFourUnitRows, previewVsUnitFourCountUnitRows, previewVsUnitScoreUnitRows,
+  PREVIEW_VS_SCORE_ATTRS, previewVsUnitScoreViewMode, previewVsUnitScoreCharAttrRows, previewVsUnitScoreAttrUnitRows,
+  previewVsOriginalRows, getPreviewVsMiniDataCellStyle, getPreviewVsFourCountCellStyle,
+} = props.vsPreview;
 const { previewAttrFiveSummaryRows, previewAttrFiveRows, getPreviewAttrRowStyle } = props.previewStatistics;
 const { previewDailyLineupRows, getPreviewDailyPlanStyle, getPreviewDailyCardStyle, getPreviewDailyScoreCellClass } = props.dailyLineup;
 const { previewCharAttrRows, getPreviewCharAttrCardStyle, getPreviewCharAttrRowStyle } = props.characterAttributePreview;
-const { translateAttr, getCharAbbr, getFestivalPreviewUnitLogo } = props.presentation;
+const { translateAttr, getCharAbbr, getCharColor, getFestivalPreviewUnitLogo } = props.presentation;
+const vsUnitScoreViewOptions = [
+  { value: 'char-unit', label: '角色×团体' },
+  { value: 'char-attr', label: '角色×花色' },
+  { value: 'attr-unit', label: '花色×团体' },
+];
+const scoreByCharacter = computed(() => previewVsUnitScoreViewMode.value === 'char-attr');
+const scoreAttrIcon = attr => `/elements/attr_${attr.toLowerCase()}_v1.png`;
+function onScoreAvatarError(event, name) {
+  const image = event.currentTarget;
+  const fallback = `/chibi_s/${getCharAbbr(name)}.webp`;
+  if (image.getAttribute('src') !== fallback) image.src = fallback;
+}
 </script>

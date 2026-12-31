@@ -1,0 +1,87 @@
+.vs-score-controls {
+  display: flex;
+  justify-content: center;
+  padding: 6px 10px;
+  margin-bottom: 8px;
+  background: #f1f5f9;
+  border-radius: 999px;
+}
+
+.vs-score-controls .ui-glass-tabs {
+  width: 100%;
+  gap: 2px;
+}
+
+.vs-score-controls :deep(.primary-tab-button) {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 28px;
+  padding: 0 2px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.vs-score-head-attr {
+  width: 26px;
+  height: 26px;
+  vertical-align: middle;
+}
+
+.vs-unit-score-table.vs-score-projection:not(.is-card-mode) td {
+  padding: 7px 2px;
+}
+
+.vs-score-unit-wrap,
+.vs-score-avatar-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  min-height: 32px;
+}
+
+.vs-score-cell-unit-logo {
+  width: clamp(24px, calc(50% - 1px), 32px);
+  aspect-ratio: 1;
+  height: auto;
+  object-fit: contain;
+}
+
+.vs-score-cell-avatar {
+  box-sizing: border-box;
+  width: 31px;
+  height: 31px;
+  border: 1.8px solid;
+  border-radius: 50%;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 20%);
+}
+
+/* All views use the original six-column card size and stack one card per line. */
+.vs-unit-score-table.is-card-mode td .score-card-wrap {
+  max-width: 68px;
+  flex-direction: column;
+}
+
+.vs-unit-score-table.is-card-mode td .score-card-wrap .fes-card-thumb {
+  flex-basis: auto;
+}
+
+/* Five wider columns share the same space as six. Account for both cell
+   paddings and the collapsed border before scaling the content width. */
+.vs-unit-score-table.is-card-mode.is-attr-unit td .score-card-wrap {
+  --cell-inset: 7px;
+  width: calc((100% * 5 - var(--cell-inset)) / 6);
+}
+
+@media (max-width: 900px) {
+  .vs-unit-score-table.is-card-mode.is-attr-unit td .score-card-wrap { --cell-inset: 5px; }
+}
+
+@media (max-width: 768px) {
+  .vs-score-head-attr { width: 24px; height: 24px; }
+  .vs-score-cell-avatar { width: 24px; height: 24px; }
+  .vs-score-unit-wrap,
+  .vs-score-avatar-wrap { min-height: 24px; }
+  .vs-unit-score-table.vs-score-projection:not(.is-card-mode) td { padding: 5px 1px; }
+}

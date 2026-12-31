@@ -578,6 +578,8 @@
 :root[data-theme='dark'] .record-table td,
 :root[data-theme='dark'] .record-avatar,
 :root[data-theme='dark'] .fes-cell-avatar,
+:root[data-theme='dark'] .vs-score-cell-avatar,
+:root[data-theme='dark'] .preview-vs-score-avatar,
 :root[data-theme='dark'] .special-limited-unit-segment,
 :root[data-theme='dark'] .special-limited-char-avatar,
 :root[data-theme='dark'] .jump-link,
@@ -1013,7 +1015,7 @@
   --attr-axis-cell: rgba(15, 23, 42, 0.22);
   --attr-axis-head: rgba(15, 23, 42, 0.36);
 }
-:root[data-theme='dark'] :is(.attr-summary-controls, .attr-summary-empty, .festival-card-controls, .festival-card-empty) {
+:root[data-theme='dark'] :is(.attr-summary-controls, .attr-summary-empty, .festival-card-controls, .festival-card-empty, .vs-score-controls) {
   --attr-muted: #c4d2e4;
   color: var(--ui-appearance-label);
   background: var(--ui-appearance-surface-soft);
@@ -1154,7 +1156,8 @@
 :root[data-theme='dark'] :is(.song-oc-unit-logo, .song-cover-album-group-logo,
   .support-unit-title-logo, .festival-unit-logo, .festival-card-fes-logo-box, .festival-view-logo,
   .matrix-avatar-unit-logo, .record-unit-avatar, .duo-unit-logo,
-  .mini-unit-logo, .special-limited-unit-logo, .matrix-vs-unit-total-logo) {
+  .preview-vs-mini-unit-logo, .preview-vs-score-unit,
+  .mini-unit-logo, .vs-score-cell-unit-logo, .special-limited-unit-logo, .matrix-vs-unit-total-logo) {
   /* Keep official artwork and its transparent silhouette. A thin edge light
      makes black strokes legible without painting a rectangular white plate. */
   background-color: transparent;

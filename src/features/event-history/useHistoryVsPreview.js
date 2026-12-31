@@ -1,6 +1,7 @@
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { getWorldLinkStatTypes } from '../../domain/worldLink.js';
 import { calculateCardVsStatistics } from '../card-stats/cardVsStatistics.js';
+import { buildVsUnitScoreViews } from '../card-stats/cardVsUnitScoreViews.js';
 import { normalizeCardStatisticsAttribute, CARD_STATISTICS_ATTRIBUTES, CARD_STATISTICS_VS_NAMES } from '../card-stats/cardStatisticsRules.js';
 import { formatCardStatisticsDate } from '../card-stats/cardStatisticsScope.js';
 
@@ -71,6 +72,16 @@ const previewVsUnitFourCountUnitRows = computed(() => ports.previewSelections.PR
 
 const previewVsUnitScoreUnitRows = computed(() => sharedVsStatistics.value.scoreRows
   .map(({ unit, attrsByVs }) => ({ unit, attrsByVs })));
+
+const previewVsUnitScoreViewMode = ref('char-unit');
+const scoreViews = computed(() => buildVsUnitScoreViews(sharedVsStatistics.value.scoreRows, {
+  vsNames: PREVIEW_VS_NAMES,
+  unitOrder: ports.previewSelections.PREVIEW_BOX_UNITS,
+  attributes: CARD_STATISTICS_ATTRIBUTES,
+  attrLabels: { Pure: '绿草', Cool: '蓝星', Cute: '粉花', Happy: '橙心', Mysterious: '紫月' },
+}));
+const previewVsUnitScoreCharAttrRows = computed(() => scoreViews.value.charAttrRows);
+const previewVsUnitScoreAttrUnitRows = computed(() => scoreViews.value.attrUnitRows);
 
 const previewVsOriginalRows = computed(() => sharedVsStatistics.value.originalRows.map(({ type, attrsByVs }) => ({
   type: type === 'CFES' ? 'CF' : type === 'BFES' ? 'BF' : type,
@@ -163,6 +174,10 @@ return {
   previewVsLastFourUnitRows,
   previewVsUnitFourCountUnitRows,
   previewVsUnitScoreUnitRows,
+  PREVIEW_VS_SCORE_ATTRS: CARD_STATISTICS_ATTRIBUTES,
+  previewVsUnitScoreViewMode,
+  previewVsUnitScoreCharAttrRows,
+  previewVsUnitScoreAttrUnitRows,
   previewVsOriginalRows,
   getPreviewVsMiniDataCellStyle,
   getPreviewVsFourCountCellStyle,

@@ -1,5 +1,6 @@
 import { ref, computed } from 'vue';
 import { calculateCardVsStatistics } from './cardVsStatistics.js';
+import { buildVsUnitScoreViews } from './cardVsUnitScoreViews.js';
 
 /** Owns card vs records behavior for one mounted page instance.
  * Inputs are explicit feature interfaces; getters preserve lazy cross-feature reads.
@@ -18,6 +19,16 @@ export function useCardVsRecords(inputs) {
   const vsUnitFourCountShowCardImages = ref(false);
 
   const vsUnitScoreShowCardImages = ref(false);
+  const scoreView = ref('char-unit');
+  const vsUnitScoreViewMode = computed({
+    get: () => scoreView.value,
+    set: mode => {
+      if (mode === scoreView.value) return;
+      void inputs.navigation.withInteractionPinnedPosition(() => {
+        scoreView.value = mode;
+      });
+    },
+  });
 
   const vsOriginalStatShowCardImages = ref(false);
 
@@ -232,6 +243,14 @@ export function useCardVsRecords(inputs) {
   });
 
   const vsUnitScoreAttrByUnitRows = computed(() => sharedVsStatistics.value.scoreRows);
+  const scoreViews = computed(() => buildVsUnitScoreViews(vsUnitScoreAttrByUnitRows.value, {
+    vsNames: inputs.metadata.VS_NAMES,
+    unitOrder: inputs.constants.VS_UNIT_SORT_ORDER,
+    attributes: inputs.constants.ATTRS,
+    attrLabels: inputs.constants.ATTR_LABELS,
+  }));
+  const vsUnitScoreCharAttrRows = computed(() => scoreViews.value.charAttrRows);
+  const vsUnitScoreAttrUnitRows = computed(() => scoreViews.value.attrUnitRows);
 
   const vsUnitFourCountDetailRecords = computed(() => sharedVsStatistics.value.fourCountRecords);
 
@@ -347,10 +366,27 @@ export function useCardVsRecords(inputs) {
     backgroundColor: inputs.presentation.hexToRgba(inputs.metadata.getCharColor(name), 0.26)
   });
 
-  const getVsScoreCellStyle = (name, unit) => ({
-    backgroundImage: `linear-gradient(${inputs.presentation.hexToRgba(inputs.metadata.getCharColor(name), 0.12)}, ${inputs.presentation.hexToRgba(inputs.metadata.getCharColor(name), 0.12)}), linear-gradient(${inputs.presentation.hexToRgba(inputs.metadata.UNIT_COLORS[unit] || '#9ca3af', 0.12)}, ${inputs.presentation.hexToRgba(inputs.metadata.UNIT_COLORS[unit] || '#9ca3af', 0.12)})`,
-    backgroundColor: '#f8fafc'
+  const getVsScoreAttrHeadStyle = (attr) => ({
+    backgroundColor: inputs.presentation.hexToRgba(inputs.constants.ATTR_COLORS[attr] || '#94a3b8', 0.18)
   });
+
+  const scoreCellStyle = (first, second) => {
+    const a = inputs.presentation.hexToRgba(first, 0.12);
+    const b = inputs.presentation.hexToRgba(second, 0.12);
+    return {
+      backgroundImage: `linear-gradient(${a}, ${a}), linear-gradient(${b}, ${b})`,
+      backgroundColor: '#f8fafc'
+    };
+  };
+  const getVsScoreCellStyle = (name, unit) => scoreCellStyle(
+    inputs.metadata.getCharColor(name), inputs.metadata.UNIT_COLORS[unit] || '#9ca3af'
+  );
+  const getVsScoreCharAttrCellStyle = (name, attr) => scoreCellStyle(
+    inputs.metadata.getCharColor(name), inputs.constants.ATTR_COLORS[attr] || '#94a3b8'
+  );
+  const getVsScoreAttrUnitCellStyle = (attr, unit) => scoreCellStyle(
+    inputs.metadata.UNIT_COLORS[unit] || '#94a3b8', inputs.constants.ATTR_COLORS[attr] || '#94a3b8'
+  );
 
   const getVsOriginalStatCellStyle = (name) => ({
     backgroundImage: `linear-gradient(${inputs.presentation.hexToRgba(inputs.metadata.getCharColor(name), 0.14)}, ${inputs.presentation.hexToRgba(inputs.metadata.getCharColor(name), 0.14)})`,
@@ -409,6 +445,12 @@ export function useCardVsRecords(inputs) {
     getVsScoreUnitHeadStyle,
     getVsFourCountMiniCellClass,
     getVsScoreCellStyle,
+    getVsScoreAttrHeadStyle,
+    getVsScoreCharAttrCellStyle,
+    getVsScoreAttrUnitCellStyle,
+    vsUnitScoreViewMode,
+    vsUnitScoreCharAttrRows,
+    vsUnitScoreAttrUnitRows,
     onVsUnitScoreShowCardImagesChange,
     vsUnitScoreAttrByUnitRows,
     onVsOriginalStatShowCardImagesChange,
