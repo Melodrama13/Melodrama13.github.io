@@ -3,7 +3,7 @@ import { COUNT_LABELS } from './milestoneLabels.js';
 import { PRECEDENT_SKILL_LABELS } from './precedentRecords.js';
 
 export const isPeriodBanner = metric => ['banner', 'unitBanner'].includes(metric);
-export const hasLimitedSubdivision = query => ['four', 'banner'].includes(query.metric) && query.gachaType === 'limited';
+export const hasLimitedSubdivision = query => ['four', 'vsUnitFour', 'banner'].includes(query.metric) && query.gachaType === 'limited';
 export const periodKindLabel = kind => ({ year: '自然年', operating: '运营年', rollingYear: '动态年' }[kind] || '');
 export const PERIOD_SKILL_LABELS = { pureScore: '分卡', ...PRECEDENT_SKILL_LABELS, p_score: 'P分' };
 
@@ -25,6 +25,6 @@ export function periodMetricTitle(metric, filters = {}) {
   const activityPrefix = { box: '箱活', mix: '混活' }[activity] || '';
   const combined = { 'perm:box': '普箱', 'perm:mix': '普混', 'limited:box': '箱限', 'limited:mix': '混限' }[`${type}:${activity}`];
   const subdivision = hasLimitedSubdivision({ ...filters, metric }) ? { three: '百三', six: '百六' }[filters.limitedKind] || '' : '';
-  const label = metric === 'banner' ? 'Ban' : metric === 'unitBanner' ? '同团Ban' : metric === 'unitFour' ? '同团四星' : COUNT_LABELS[metric] || metric;
+  const label = { banner: 'Ban', unitBanner: '同团Ban', unitFour: '同团四星', vsUnitFour: '四星' }[metric] || COUNT_LABELS[metric] || metric;
   return `${subdivision}${combined || `${activityPrefix}${typePrefix}`}${label}${!banner && filters.skill ? PERIOD_SKILL_LABELS[filters.skill] || filters.skill : ''}`;
 }

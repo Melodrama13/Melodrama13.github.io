@@ -99,7 +99,8 @@ export function buildSearchExportSummary(query, rules, { resultThreshold, catalo
       const choices = field.options || field.groups?.flatMap(group => group.options) || [];
       const label = field.key === 'threshold' ? quantity : optionLabel(choices, raw ?? choices[0]?.value);
       chips.push(field.label + '：' + label);
-      if (field.key === 'scope' || field.key === 'character' && raw) subjectLabel = label;
+      if (field.key === 'affiliation') subjectLabel = [raw ? label : '五团', query.character].filter(Boolean).join('_');
+      else if (field.key === 'scope' || field.key === 'character' && raw && query.metric !== 'vsUnitFour') subjectLabel = label;
     }
   }
   return { family, familyLabel, projectLabel, orderLabel, subjectLabel, chips, slotChips, ruleGroups: ruleGroups(query, rules) };

@@ -130,7 +130,7 @@ function mergeDynamicMatches(records, query) {
   if (!isDynamicPeriod(query.periodKind)) return records;
   const groups = [], previousByEvidence = new Map();
   for (const record of records) {
-    const signature = JSON.stringify([record.name || record.scopeLabel, record.metric, record.value,
+    const signature = JSON.stringify([record.name, record.scopeLabel, record.metric, record.value,
       query.metric === 'unitFour' ? record.period.totalEvents : null,
       record.evidence.map(card => String(card.CardID)).sort(), record.matchingEventIds]);
     const previous = previousByEvidence.get(signature);
@@ -179,18 +179,33 @@ function queryNoMaleOutfitPeriods(catalog, query, periods) {
   return finishPeriodQuery({ records, threshold: 0, bounds: getObservedQuantityBounds(records, row => row.value), periods }, query);
 }
 
+function periodSubjects(catalog, query, unitMetric) {
+  if (query.metric === 'vsUnitFour') {
+    // Enumerate even absent pairs so zero counts and MIN retain their meaning.
+    const units = query.affiliation ? [...OC_UNITS, 'vs'].filter(unit => unit === query.affiliation) : OC_UNITS;
+    const singers = periodPeople(catalog, { scope: 'vs', character: query.character });
+    return units.flatMap(unit => singers.map(({ zh_name: name }) => ({ unit, name, label: `${unit.toUpperCase()} ${name}` })));
+  }
+  const people = periodPeople(catalog, query);
+  if (unitMetric) return [...new Set(people.map(person => person.unit))]
+    .filter(unit => query.metric !== 'unitBanner' || OC_UNITS.includes(unit))
+    .map(unit => ({ unit, label: unit.toUpperCase() }));
+  return people.filter(person => !/Banner|banner/.test(query.metric) || person.unit !== 'vs')
+    .map(person => ({ name: person.zh_name, label: person.zh_name }));
+}
+
 export function queryPeriodPrecedents(catalog, query, rules) {
   const periods = getQueryPeriods(catalog, query);
   if (query.metric === 'noMaleOutfit') return queryNoMaleOutfitPeriods(catalog, query, periods);
   const unitMetric = ['unitFour', 'unitBanner'].includes(query.metric);
-  const people = periodPeople(catalog, query);
-  const units = [...new Set(people.map(person => person.unit))].filter(unit => query.metric !== 'unitBanner' || OC_UNITS.includes(unit));
-  const subjects = unitMetric ? units.map(unit => ({ unit, label: unit.toUpperCase() })) : people.filter(person => !/Banner|banner/.test(query.metric) || person.unit !== 'vs').map(person => ({ name: person.zh_name, label: person.zh_name }));
+  const vsUnitFour = query.metric === 'vsUnitFour';
+  const subjects = periodSubjects(catalog, query, unitMetric);
   const contributions = getCountContributions(catalog, rules);
   const bindings = catalog.sourceEvents || catalog.events.map(source => source.event), periodMap = buildActivityPeriodMap(bindings);
   const festivalBannerEvents = new Set(catalog.events.filter(source => isRegularQueryEvent(source)
     && isFestivalLimitedSource(source)).map(source => String(source.event.id)));
-  const metric = query.metric === 'permBanner' ? 'banner' : query.metric || 'banner', contributionsByPerson = new Map();
+  const metric = vsUnitFour ? 'four' : query.metric === 'permBanner' ? 'banner' : query.metric || 'banner';
+  const contributionsByPerson = new Map();
   if (!unitMetric) for (const entry of contributions) {
     if (entry.metric !== metric || query.metric === 'permBanner' && entry.source.event.gacha_type !== '常驻') continue;
     if (!contributionsByPerson.has(entry.name)) contributionsByPerson.set(entry.name, new Map());
@@ -215,7 +230,8 @@ export function queryPeriodPrecedents(catalog, query, rules) {
         return matched.length ? [{ ...matched[0], cards: matched.map(entry => entry.card) }] : [];
       });
     else entries = sources.flatMap(source => contributionsByPerson.get(subject.name)?.get(String(source.event.id)) || [])
-      .filter(entry => isPeriodBanner(query.metric) || matchesCard(entry));
+      .filter(entry => (!vsUnitFour || coverageUnit(catalog, entry) === subject.unit)
+        && (isPeriodBanner(query.metric) || matchesCard(entry)));
     if (query.metric === 'unitFour') {
       const grouped = new Map();
       for (const entry of entries) {
@@ -235,7 +251,7 @@ export function queryPeriodPrecedents(catalog, query, rules) {
     const timedEntries = [...entries].sort((a, b) => (a.timestamp ?? a.source.timestamp) - (b.timestamp ?? b.source.timestamp));
     const first = timedEntries[0], last = timedEntries.at(-1);
     return { type: 'period', key: `period:${period.key}:${subject.label}:${query.metric}`, name: subject.name, scopeLabel: subject.unit?.toUpperCase(),
-      subject: { kind: subject.unit ? 'unit' : 'person', unit: subject.unit }, metric: query.metric, period: { ...period, totalEvents: countActivityPeriods(sources.map(source => source.event), bindings, periodMap) },
+      subject: { kind: vsUnitFour ? 'vsUnit' : unitMetric ? 'unit' : 'person', unit: subject.unit }, metric: query.metric, period: { ...period, totalEvents: countActivityPeriods(sources.map(source => source.event), bindings, periodMap) },
       queryFilters: { gachaType: query.gachaType, eventType: query.eventType, limitedKind: query.limitedKind, skill: query.skill },
       value: entries.length, after: entries.length, threshold: entries.length, evidence, triggerCards: [], contributors: [],
       matchingEventIds: eventSources.map(source => String(source.event.id)),

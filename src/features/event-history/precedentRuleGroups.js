@@ -56,7 +56,7 @@ export function getQueryRuleGroups(query) {
     if (query.metric === 'limited' || family === 'period' && query.gachaType === 'limited' && !isPeriodBanner(query.metric)
       && (!hasLimitedSubdivision(query) || !query.limitedKind)) cards.push(...shared(['includeSongLimited', 'includeWl3']));
     if (query.metric === 'fesLimited') cards.push(...shared(['includeFestivalFes']));
-    if (family === 'period' && query.metric === 'four' && query.gachaType === 'limited' && query.limitedKind === 'six') cards.push(...shared(['includeFestivalFes']));
+    if (family === 'period' && !isPeriodBanner(query.metric) && hasLimitedSubdivision(query) && query.limitedKind === 'six') cards.push(...shared(['includeFestivalFes']));
     if (query.metric === 'pureScore' || family === 'period' && query.skill === 'pureScore' && !isPeriodBanner(query.metric)) counts.push(...shared(['includeUnitScoreInPureScore']));
     if (['two', 'three'].includes(query.metric)) counts.push(...shared(['useRewardCountForLowStars']));
     if (['two', 'three', 'reward'].includes(query.metric)) counts.push(...shared(['includeCollabRewardCards']));

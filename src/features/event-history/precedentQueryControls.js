@@ -1,6 +1,7 @@
 import { ACHIEVEMENT_GROUPS, PERIOD_METRICS, SEQUENCE_METRICS } from './precedentQueryDefinitions.js';
 import { hasLimitedSubdivision, isPeriodBanner, PERIOD_SKILL_LABELS } from './precedentPeriodRules.js';
 import { QUANTITY_GAP_METRICS, QUANTITY_GAP_MIN } from './precedentQuantityGaps.js';
+import { OC_UNITS } from './milestoneShared.js';
 
 const options = labels => Object.entries(labels).map(([value, label]) => ({ value, label }));
 const select = (key, label, choices, ariaLabel = label) => ({ key, label, options: choices, ariaLabel });
@@ -68,7 +69,7 @@ export function getPrecedentQueryControls(state) {
     }
   } else if (family === 'period') {
     const project = { key: 'metric', label: '项目', ariaLabel: '期间项目', groups: [
-      { label: '卡片', options: ['four', 'three', 'two', 'reward', 'unitFour'].map(value => ({ value, label: PERIOD_METRICS[value] })) },
+      { label: '卡片', options: ['four', 'three', 'two', 'reward', 'unitFour', 'vsUnitFour'].map(value => ({ value, label: PERIOD_METRICS[value] })) },
       { label: '活动', options: ['banner', 'unitBanner'].map(value => ({ value, label: PERIOD_METRICS[value] })) },
       { label: '服装', options: [{ value: 'noMaleOutfit', label: PERIOD_METRICS.noMaleOutfit }] },
     ] };
@@ -79,8 +80,11 @@ export function getPrecedentQueryControls(state) {
     const windowField = q.periodKind === 'events' ? { key: 'periodLength', label: '期数', kind: 'number', ariaLabel: '连续期数' }
       : select('periodValue', '时段', [{ value: 'all', label: '全部' }, ...state.periodOptions.value.map(period => ({ value: period.key, label: `${period.label}${period.complete ? '' : ' · 非完整'}` }))], '统计时段');
     if (q.metric === 'noMaleOutfit') return { core: [project, cycle, windowField], secondary };
-    core = [project, scope, q.metric.startsWith('unit') ? select('coverage', '覆盖', [any('按次数'), ...(q.metric === 'unitFour' ? [{ value: 'all', label: '每期都有' }] : [])], '期间覆盖') : person(),
-      cycle, windowField, quantity];
+    const subjectFields = q.metric === 'vsUnitFour'
+      ? [select('affiliation', '附属团', [any('五团分别'), ...OC_UNITS.map(value => ({ value, label: value.toUpperCase() })), { value: 'vs', label: '原生VS' }]),
+        person('character', '虚拟歌手')]
+      : [scope, q.metric.startsWith('unit') ? select('coverage', '覆盖', [any('按次数'), ...(q.metric === 'unitFour' ? [{ value: 'all', label: '每期都有' }] : [])], '期间覆盖') : person()];
+    core = [project, ...subjectFields, cycle, windowField, q.metric === 'vsUnitFour' ? { ...quantity, label: '张数' } : quantity];
     secondary.push(select('eventType', '活动', activityOptions, '活动类型'), select('gachaType', isPeriodBanner(q.metric) ? '卡池' : '卡片', typeOptions, isPeriodBanner(q.metric) ? '卡池类型' : '卡片类型'));
     if (hasLimitedSubdivision(q)) secondary.push(select('limitedKind', '限定分类', [any(), ...options({ three: '百三', six: '百六' })]));
     if (!isPeriodBanner(q.metric)) secondary.push(skill(PERIOD_SKILL_LABELS));

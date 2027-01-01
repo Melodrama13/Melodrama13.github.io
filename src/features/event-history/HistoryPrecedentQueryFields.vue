@@ -1,5 +1,5 @@
 <template>
-  <div class="precedent-filter-grid" :class="{ 'is-secondary': secondary }" :style="columns" role="group" :aria-label="label">
+  <div class="precedent-filter-grid" :class="{ 'is-secondary': secondary, 'is-vs-unit': draft.metric === 'vsUnitFour' }" :style="columns" role="group" :aria-label="label">
     <label v-for="field in fields" :key="field.key" :data-query-field="field.key">
       <span>{{ field.label }}</span>
       <span class="precedent-field-surface precedent-surface ui-liquid-glass ui-liquid-glass--chip">
@@ -45,6 +45,7 @@ select { padding-right: 28px; text-overflow: ellipsis; }
   label { gap: 4px; }
   select, input { width: calc(100% / var(--precedent-field-scale)); height: calc(var(--precedent-field-height) / var(--precedent-field-scale)); margin-block: calc((var(--precedent-field-height) - var(--precedent-field-height) / var(--precedent-field-scale)) / 2); font-size: 16px; transform: scale(var(--precedent-field-scale)); transform-origin: left center; }
 }
+@container history-precedent (max-width: 350px) { .precedent-filter-grid.is-vs-unit:not(.is-secondary) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @container history-precedent (min-width: 540px) { .precedent-filter-grid { grid-template-columns: repeat(var(--query-medium-columns), minmax(0, 1fr)); } }
 @container history-precedent (min-width: 760px) { .precedent-filter-grid { grid-template-columns: repeat(var(--query-wide-columns), minmax(0, 1fr)); gap: 10px 12px; } }
 </style>

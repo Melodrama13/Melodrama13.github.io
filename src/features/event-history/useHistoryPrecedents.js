@@ -14,7 +14,7 @@ import { createConfigurationCard, isValidConfigurationCard } from './precedentPo
 import { QUANTITY_GAP_METRICS, QUANTITY_GAP_MIN } from './precedentQuantityGaps.js';
 
 const initialQuery = () => ({
-  type: 'attribute', scope: 'all', character: '', attribute: 'any', threshold: 'MAX',
+  type: 'attribute', scope: 'all', character: '', affiliation: '', attribute: 'any', threshold: 'MAX',
   skill: '', order: 'all', eventType: '', gachaType: '', operator: 'equal',
   metric: 'four', attributeMode: 'count', onlyMilestones: false, secondCharacter: '',
   direction: 'longest', unit: 'days', minInterval: '',
@@ -98,6 +98,7 @@ export function useHistoryPrecedents(ports) {
     return { event: { ...source.event, memberCards }, groups: groups.filter(group => group.cards.length) };
   });
   const characterOptions = computed(() => ports.props.allCharacters.filter(character =>
+    draft.type === 'period' && draft.metric === 'vsUnitFour' ? character.unit === 'vs' :
     draft.scope === 'all' || (draft.scope === 'oc' ? character.unit !== 'vs' : character.unit === draft.scope)));
   const family = computed(() => queryFamily(draft));
   const project = computed({ get: () => achievementProject(draft), set: value => { setAchievementProject(draft, value); resetSearch(); } });
@@ -268,6 +269,7 @@ export function useHistoryPrecedents(ports) {
       const period = record.period.kind === 'events' ? `${record.period.eventCount ?? record.period.totalEvents} 期`
         : `1 ${record.period.kind === 'month' ? '月' : '年'}`;
       if (record.metric === 'noMaleOutfit') return record.period.kind === 'events' ? `连续 ${period}未出男装` : '未出男装';
+      if (record.metric === 'vsUnitFour') return `${record.scopeLabel} ${record.name} · ${period} ${record.value} 张${periodMetricTitle(record.metric, record.queryFilters)}`;
       return `${record.name || record.scopeLabel} · ${period} ${record.value} ${periodMetricTitle(record.metric, record.queryFilters)}`;
     }
     if (record.type === 'attribute' && record.attribute === 'all') return `${prefix}五色各至少 ${record.threshold} 四星`;
@@ -413,6 +415,10 @@ export function useHistoryPrecedents(ports) {
     if (draft.type !== 'period') return;
     draft.threshold = 'MAX'; resetSearch();
     if (metric === 'noMaleOutfit') Object.assign(draft, { scope: 'all', character: '', eventType: '', gachaType: '', skill: '', operator: 'equal' });
+    if (metric === 'vsUnitFour') {
+      draft.scope = 'all';
+      if (!characterOptions.value.some(person => person.zh_name === draft.character)) draft.character = '';
+    } else draft.affiliation = '';
     if (metric === 'unitFour') draft.includeFes = true;
     if (draft.gachaType === 'fesLimited' && !['banner', 'unitBanner'].includes(metric)) draft.gachaType = '';
     if (metric !== 'unitFour') draft.coverage = '';
