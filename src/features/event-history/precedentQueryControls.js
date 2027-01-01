@@ -81,7 +81,7 @@ export function getPrecedentQueryControls(state) {
       : select('periodValue', '时段', [{ value: 'all', label: '全部' }, ...state.periodOptions.value.map(period => ({ value: period.key, label: `${period.label}${period.complete ? '' : ' · 非完整'}` }))], '统计时段');
     if (q.metric === 'noMaleOutfit') return { core: [project, cycle, windowField], secondary };
     const subjectFields = q.metric === 'vsUnitFour'
-      ? [select('affiliation', '附属团', [any('五团分别'), ...OC_UNITS.map(value => ({ value, label: value.toUpperCase() })), { value: 'vs', label: '原生VS' }]),
+      ? [select('affiliation', '附属团', [any('五团分别'), ...OC_UNITS.map(value => ({ value, label: value.toUpperCase() })), { value: 'vs', label: '原V' }]),
         person('character', '虚拟歌手')]
       : [scope, q.metric.startsWith('unit') ? select('coverage', '覆盖', [any('按次数'), ...(q.metric === 'unitFour' ? [{ value: 'all', label: '每期都有' }] : [])], '期间覆盖') : person()];
     core = [project, ...subjectFields, cycle, windowField, q.metric === 'vsUnitFour' ? { ...quantity, label: '张数' } : quantity];
